@@ -8,7 +8,7 @@ This file is the shared memory of the repository. Tool-private memory is not vis
 |---|---|
 | Latest release | `0.2.3` on npm (`latest`), tag `v0.2.3` |
 | Docs site | live at https://shahvatsalofficial.github.io/intentsutra-ai/ |
-| CI on `main` at `104bffd` | marked failed: the macOS job was cancelled; check the run again before relying on this |
+| CI on `main` at `ae0bd88` | passed, including macOS; Pages deployed. The earlier failure at `104bffd` was a cancelled macOS job |
 | Unreleased on `main` | check with `git log v0.2.3..main --oneline` |
 | In progress | nothing recorded |
 
