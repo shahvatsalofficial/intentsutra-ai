@@ -1,5 +1,7 @@
 # Release quality gate (not yet completed)
 
+For the actual release steps see `RELEASING.md`.
+
 - [ ] Dependency licenses reviewed and NOTICE files checked
 - [ ] Automated tests pass after clean install on Windows, macOS and Linux
 - [ ] Actual native IDE activation verified and version documented

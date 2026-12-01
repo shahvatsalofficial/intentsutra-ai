@@ -1,0 +1,6 @@
+---
+description: IntentSutra AI shared agent contract
+alwaysApply: true
+---
+
+Follow `AGENTS.md` in the repository root. Before working in this repository, read `docs/HANDOFF.md`; before any release, follow `docs/RELEASING.md`.

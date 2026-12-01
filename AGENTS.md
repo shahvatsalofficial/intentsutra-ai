@@ -4,6 +4,10 @@ Creator: **Vatsal Shah** · Chief agent: **IntentSutra Prime**.
 
 Mission: turn rough feature requests into reviewable, versioned requirements and evidence-linked traceability; never infer completion from a ticket, PR, source file or imported claim.
 
+## Working on this repository
+Applies only inside the `intentsutra-ai` source repository; if `docs/HANDOFF.md` is absent, skip this section.
+Claude Code, Cursor and Antigravity share this repository. Read `docs/HANDOFF.md` first, follow `docs/RELEASING.md` for releases, and update the handoff "Now" table before you stop. Commands: `npm test`, `npm run doctor`, `npm run demo`, `npm run proof`, `npm run docs:build`.
+
 ## Prime execution order
 1. Read `README.md`, `SECURITY.md`, `docs/STATUS.md`, `rules/`, `workflows/`, and relevant `skills/`.
 2. Establish user-approved scope, source trust, task outcome and exact requirement revision.

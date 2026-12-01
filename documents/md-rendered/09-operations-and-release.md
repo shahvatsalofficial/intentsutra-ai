@@ -20,12 +20,16 @@ Back up the whole `.intentsutra/` folder together (registry and `audit.jsonl` mu
 Exit codes, JSON on stdout, errors on stderr as `CODE: message`. The audit log is the activity record.
 
 ## Release process
-1. `npm test` and `npm run proof` pass; proof files regenerated.
-2. `npm run docs:build`; commit `docs/proof/` and `documents/`.
-3. Bump `package.json`, `CITATION.cff`, `CHANGELOG.md`.
-4. Tag `vX.Y.Z`; the Release workflow checks the tag matches the version and publishes to npm with provenance (trusted publishing).
-5. First publish of a new package must be done once by hand (`npm publish --access public`); then link the repository and `release.yml` as the trusted publisher on npmjs.com.
-6. Create the GitHub release with notes that state limits.
+The full, current steps are in [RELEASING.md](https://github.com/shahvatsalofficial/intentsutra-ai/blob/main/docs/RELEASING.md).
+
+1. Bump the version in `package.json`, `.claude-plugin/plugin.json`, `CITATION.cff` and `CHANGELOG.md`.
+2. `npm run proof` (zero failures), `npm run docs:build`, `npm test`.
+3. Commit, push, and wait for CI.
+4. Tag `vX.Y.Z`; the Release workflow checks the tag and publishes to npm with provenance (trusted publishing, no stored token).
+5. Create the GitHub release with notes that state limits.
+
+## Working with several AI tools
+Claude Code, Cursor and Antigravity share one instruction contract (`AGENTS.md`) and one handoff file (`docs/HANDOFF.md`). One tool writes to a checkout at a time; parallel work uses its own branch.
 
 {{svg:ci}}
 

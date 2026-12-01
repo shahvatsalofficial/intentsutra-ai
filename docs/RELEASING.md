@@ -1,0 +1,39 @@
+# Release process
+
+Same steps for Claude Code, Cursor, Antigravity and humans. Release only when the owner asks.
+
+## How publishing works
+Pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`. It runs the tests, checks that the tag matches `package.json`, skips if that version is already on npm, then publishes with npm trusted publishing (OIDC) and provenance. No npm token is stored. The trusted publisher on npmjs.com is `shahvatsalofficial/intentsutra-ai`, workflow `release.yml`, no environment.
+
+`pages.yml` publishes `documents/html/` when `documents/**` changes on `main`.
+
+## Steps
+Order matters: bump the version **before** the proof, so the proof records the version you ship.
+
+1. Clean start: `git status`, `git pull --ff-only`.
+2. Set the same new version in `package.json`, `.claude-plugin/plugin.json` and `CITATION.cff` (also `date-released`).
+3. Add a `## X.Y.Z — YYYY-MM-DD` entry at the top of `CHANGELOG.md`.
+4. `npm run proof`. Read the printed summary: `fail` must be `0` and the command must exit `0`.
+5. `npm run docs:build`.
+6. `npm test` (this includes the version-consistency and docs tests).
+7. Update the **Now** table in `docs/HANDOFF.md`.
+8. Commit, then `git push origin main`. Wait for CI and read each job.
+9. `git tag -a vX.Y.Z -m "IntentSutra AI X.Y.Z"` and `git push origin vX.Y.Z`.
+10. Create the GitHub release: `gh release create vX.Y.Z --notes "..."`. State the limits in the notes.
+
+## Verify
+```bash
+gh run list --limit 5
+npm view intentsutra-ai dist-tags.latest
+npx -y intentsutra-ai@X.Y.Z --version
+```
+Open the docs site and check `test-results/environment.json` shows the new version.
+
+## If something fails
+| Symptom | Action |
+|---|---|
+| Release run fails with E404 on `PUT` | the trusted publisher is missing or "Allow npm publish" is unticked on npmjs.com; the owner fixes it, then re-run the workflow |
+| Bad version already published | never reuse or move the tag; fix and release the next patch version |
+| macOS job `cancelled` | no runner was assigned; re-run the failed jobs |
+
+`docs/RELEASE_CHECKLIST.md` lists the broader quality gates that are **not** yet met.
