@@ -4,17 +4,18 @@ This file is the shared memory of the repository. Tool-private memory is not vis
 
 ## Now (update at the end of every session)
 
-| Item | State on 2026-12-01 |
+| Item | State on 2026-12-04 |
 |---|---|
 | Latest release | `0.2.3` on npm (`latest`), tag `v0.2.3` |
 | Docs site | live at https://shahvatsalofficial.github.io/intentsutra-ai/ |
 | CI on `main` at `ae0bd88` | passed, including macOS; Pages deployed. The earlier failure at `104bffd` was a cancelled macOS job |
 | Unreleased on `main` | check with `git log v0.2.3..main --oneline` |
-| In progress | nothing recorded |
+| In progress | PR 1 (`claude/security-quality`): CodeQL, Scorecard, Security and Quality workflows. Checks passed on the PR (macOS pending when written). Not merged. Scorecard and the release SBOM step have not run yet |
 
 Open decisions for the owner:
 - Whether the macOS CI job should become non-blocking. It is **not** applied. Do not change it without an explicit yes.
 - `main` has no branch protection.
+- Secret scanning, push protection and Dependabot alerts were enabled on 2026-12-04.
 - `0.2.3` was tagged before its proof pack was regenerated, so the proof inside that npm package reports version `0.2.2`. The next release fixes this.
 
 ## What the product is
