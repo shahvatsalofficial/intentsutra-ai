@@ -3,6 +3,10 @@
 **From Intent to Evidence. From Requirements to Confidence.**
 
 [![CI](https://github.com/shahvatsalofficial/intentsutra-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/shahvatsalofficial/intentsutra-ai/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/shahvatsalofficial/intentsutra-ai/actions/workflows/codeql.yml/badge.svg)](https://github.com/shahvatsalofficial/intentsutra-ai/actions/workflows/codeql.yml)
+[![Security](https://github.com/shahvatsalofficial/intentsutra-ai/actions/workflows/security.yml/badge.svg)](https://github.com/shahvatsalofficial/intentsutra-ai/actions/workflows/security.yml)
+[![Quality](https://github.com/shahvatsalofficial/intentsutra-ai/actions/workflows/quality.yml/badge.svg)](https://github.com/shahvatsalofficial/intentsutra-ai/actions/workflows/quality.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/shahvatsalofficial/intentsutra-ai/badge)](https://scorecard.dev/viewer/?uri=github.com/shahvatsalofficial/intentsutra-ai)
 [![npm](https://img.shields.io/npm/v/intentsutra-ai)](https://www.npmjs.com/package/intentsutra-ai)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 ![Dependencies: 0](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)

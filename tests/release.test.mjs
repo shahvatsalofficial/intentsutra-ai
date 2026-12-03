@@ -15,3 +15,12 @@ test('every agent entry file points to the shared contract and handoff', () => {
   assert.match(read('AGENTS.md'), /docs\/HANDOFF\.md/);
   for (const f of ['CLAUDE.md', 'GEMINI.md', '.cursor/rules/intentsutra.mdc']) assert.match(read(f), /AGENTS\.md/, f);
 });
+
+test('every GitHub Action is pinned to a full commit SHA', () => {
+  const dir = new URL('../.github/workflows/', import.meta.url);
+  let seen = 0;
+  for (const f of fs.readdirSync(dir)) {
+    for (const [, ref] of fs.readFileSync(new URL(f, dir), 'utf8').matchAll(/^\s*(?:- )?uses:\s*(\S+)/gm)) { seen++; assert.match(ref, /@[0-9a-f]{40}$/, `${f}: ${ref}`); }
+  }
+  assert.ok(seen > 10, `only ${seen} actions found`);
+});

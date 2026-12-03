@@ -12,5 +12,18 @@ Local CLI users can impersonate reviewer names: approvals are self-attested, not
 ## Future enterprise requirements
 OIDC/SAML, signed approvals, RBAC/ABAC, tenant isolation, PostgreSQL transaction boundaries, immutable object evidence, external append-only audit, KMS encryption, isolated connector workers, scoped OAuth, request quotas, backups and disaster-recovery drills.
 
+## Automated security and quality checks
+
+| Workflow | What it checks | When |
+|---|---|---|
+| CI | tests on Ubuntu, Windows, macOS; npm pack install; token grep | push, pull request |
+| CodeQL | JavaScript and workflow code scanning | push, pull request, weekly |
+| Security | dependency review, zero-dependency rule, actionlint, zizmor | push, pull request, weekly |
+| Quality | coverage floor, committed docs match sources, proof pack reproduces | push, pull request, weekly |
+| OpenSSF Scorecard | supply-chain posture score | push to main, weekly |
+| Release | tests, tag check, SBOM, npm publish with provenance | version tag |
+
+All third-party actions are pinned to commit SHAs and updated by Dependabot. A passing check is not a security certification.
+
 ## Reporting
 Report vulnerabilities privately through GitHub private vulnerability reporting (Security tab of https://github.com/shahvatsalofficial/intentsutra-ai). Do not post secrets in public issues. No security certification is claimed.

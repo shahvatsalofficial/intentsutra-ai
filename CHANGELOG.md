@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- CI: CodeQL, OpenSSF Scorecard, dependency review, zero-dependency check, actionlint and zizmor, coverage floor, docs-drift check, proof reproduction, SBOM on release. All actions pinned to commit SHAs.
+
 ## 0.2.3 — 2026-11-25
 - Fix: the proof script wiped docs/proof before running the docs test, so the recorded 0.2.2 run showed 1 failure. Proof now wipes it after the test run. Regenerated proof and documents: 122 tests, 120 passed, 0 failed, 2 skipped.
 
