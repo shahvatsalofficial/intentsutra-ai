@@ -1,5 +1,5 @@
-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import {spawnSync} from 'node:child_process';
-import {installIde,HOSTS} from '../packages/core/installer.mjs';import {temp,fixture,symlinkSync,run} from './helpers.mjs';
+import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import {spawnSync} from 'node:child_process';
+import {installIde,HOSTS} from '../packages/core/installer.mjs';import {temp,symlinkSync,run} from './helpers.mjs';
 const cases=[
  ['nine host adapters declared',()=>assert.equal(HOSTS.length,9)],
  ['unknown host rejected',()=>{const t=temp();try{assert.throws(()=>installIde(t.path,'unknown'),/Unknown host/);}finally{t.clean();}}],

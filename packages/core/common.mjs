@@ -9,7 +9,9 @@ function sortKeys(v) { if (Array.isArray(v)) return v.map(sortKeys); if(v && typ
 export const hashObject = o => sha256(canonical(o));
 export const now = () => new Date().toISOString();
 export const isPlainObject = v => v!==null && typeof v==='object' && !Array.isArray(v);
-export const escapeHtml = v => String(v??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// backslash first, so a "\" before a pipe cannot unescape it
+export const mdCell = s => String(s??'').replace(/\\/g,'\\\\').replace(/\|/g,'\\|').replace(/[\r\n]+/g,' ');
+export const escapeHtml =v => String(v??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const safeText = (v,max=1000) => String(v??'').slice(0,max).replace(/(?:sk-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9_]{12,}|(?:password|api[_-]?key|token|secret)\s*[:=]\s*\S+)/gi,'[REDACTED]');
 export function ensureRegularFile(p,max=2*1024*1024) {const st=fs.lstatSync(p); if(st.isSymbolicLink()||!st.isFile()) throw new IntentError('Refuse non-regular file or symlink','UNSAFE_FILE'); if(st.size>max) throw new IntentError('Input exceeds size limit','TOO_LARGE'); return st;}
 export function inside(root, candidate, mustExist=true) {
