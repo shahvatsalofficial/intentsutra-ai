@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';
-import {inside,readFileBounded,workspaceState,escapeHtml} from '../packages/core/common.mjs';
-import {init,ingest,link,approve} from '../packages/core/registry.mjs';
+import {inside,readFileBounded,workspaceState} from '../packages/core/common.mjs';
+import {init,ingest,link} from '../packages/core/registry.mjs';
 import {generate,htmlReport,markdownReport} from '../packages/core/reports.mjs';
 import {trace} from '../packages/core/trace.mjs';
 import {temp,fixture,withReq,req,symlinkSync,run} from './helpers.mjs';

@@ -5,12 +5,11 @@ import path from 'node:path';
 import {load} from './registry.mjs';
 import {verifyAudit} from './audit.mjs';
 import {traceRequirement} from './trace.mjs';
-import {hashObject, sha256, canonical, escapeHtml, writeTextAtomic, now, IntentError, readFileBounded} from './common.mjs';
+import {hashObject, sha256, canonical, escapeHtml, mdCell as md, writeTextAtomic, now, IntentError, readFileBounded} from './common.mjs';
 
 export const AUDIT_SCHEMA_VERSION = '1.0';
 const SEVERITY_ORDER = ['critical', 'high', 'medium', 'low', 'info'];
 const CONTENT_KEYS = ['title', 'actor', 'trigger', 'behavior', 'constraints', 'acceptance', 'sourceNote'];
-const md = s => String(s ?? '').replace(/\|/g, '\\|').replace(/[\r\n]+/g, ' ');
 
 function readEvents(file) {
   if (!fs.existsSync(file)) return [];

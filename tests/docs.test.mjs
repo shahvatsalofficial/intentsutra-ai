@@ -12,12 +12,15 @@ const pages = fs.existsSync(html) ? fs.readdirSync(html).filter(f => f.endsWith(
 
 test('docs site builds', () => assert.equal(build.status, 0, build.stderr));
 
+// split, not a regex tag filter: this only has to drop our own generated inline scripts
+const noScript = s => s.split('<script').map((p, i) => i ? p.slice(p.indexOf('</script>') + 9) : p).join('');
+
 test('every page is light by default, has a theme toggle and no unresolved placeholders', () => {
   assert.ok(pages.length >= 16, `only ${pages.length} pages`);
   for (const f of pages) {
     const s = fs.readFileSync(path.join(html, f), 'utf8');
     assert.match(s, /<html lang="en" data-theme="light">/, f);
-    assert.ok(!/\{\{[^}]*\}\}/.test(s.replace(/<script[\s\S]*?<\/script>/g, '')), `${f} has an unresolved {{ }}`);
+    assert.ok(!/\{\{[^}]*\}\}/.test(noScript(s)),`${f} has an unresolved {{ }}`);
     if (f !== '404.html') assert.match(s, /class="icon-btn theme-btn"/, f);
   }
 });
@@ -25,7 +28,7 @@ test('every page is light by default, has a theme toggle and no unresolved place
 test('every internal link and anchor resolves', () => {
   const ids = new Map(pages.map(f => [f, new Set([...fs.readFileSync(path.join(html, f), 'utf8').matchAll(/ id="([^"]+)"/g)].map(m => m[1]))]));
   for (const f of pages) {
-    const s = fs.readFileSync(path.join(html, f), 'utf8').replace(/<script[\s\S]*?<\/script>/g, '');
+    const s = noScript(fs.readFileSync(path.join(html, f), 'utf8'));
     for (const [, href] of s.matchAll(/ href="([^"]+)"/g)) {
       if (/^(https?:|#top$|data:|mailto:)/.test(href) || href.startsWith('/intentsutra-ai/')) continue;
       const [file, hash] = href.split('#');

@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {normalizeInput,parseMarkdown,unanswered,draftAcceptance,makeRequirement,validateRegistry} from '../packages/core/requirements.mjs';
-import {sha256,canonical,hashObject,safeText,escapeHtml,IntentError} from '../packages/core/common.mjs';
+import {sha256,hashObject,safeText,escapeHtml} from '../packages/core/common.mjs';
 import {req} from './helpers.mjs';
 const cases=[
  ['normalizes title whitespace',()=>assert.equal(normalizeInput({...req,title:'  A good title  '}).title,'A good title')],

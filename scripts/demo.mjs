@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {init,ingest,approve,link} from '../packages/core/registry.mjs';
+import {init,ingest,link} from '../packages/core/registry.mjs';
 import {trace} from '../packages/core/trace.mjs';
 import {generate} from '../packages/core/reports.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');const workspace=fs.mkdtempSync(path.join(os.tmpdir(),'intentsutra-demo-'));
