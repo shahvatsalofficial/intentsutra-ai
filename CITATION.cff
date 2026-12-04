@@ -6,8 +6,8 @@ type: software
 authors:
   - family-names: Shah
     given-names: Vatsal
-version: 0.2.3
-date-released: 2026-11-25
+version: 0.2.4
+date-released: 2026-12-04
 license: Apache-2.0
 url: "https://shahvatsalofficial.github.io/intentsutra-ai/"
 repository-code: "https://github.com/shahvatsalofficial/intentsutra-ai"

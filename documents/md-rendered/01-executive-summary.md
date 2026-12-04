@@ -2,7 +2,7 @@
 
 > What IntentSutra AI is, the problem it solves, what it deliberately does not do, and the evidence that it works.
 
-**IntentSutra AI** is a local-first, open-source command-line workbench that turns a rough feature request into versioned, reviewable requirements and then keeps an honest record of the evidence behind each one. Its single organizing rule: **it must be harder, not easier, to claim a requirement is complete without real, reviewable proof.** Version 0.2.3, Apache-2.0, created by Vatsal Shah.
+**IntentSutra AI** is a local-first, open-source command-line workbench that turns a rough feature request into versioned, reviewable requirements and then keeps an honest record of the evidence behind each one. Its single organizing rule: **it must be harder, not easier, to claim a requirement is complete without real, reviewable proof.** Version 0.2.4, Apache-2.0, created by Vatsal Shah.
 
 ## The problem
 Teams routinely treat a closed ticket, a merged pull request, a test file or a green status field as proof that a requirement is done. None of these is proof. Approvals get attached to text that later changed. Evidence goes stale silently. Auditors then cannot tell what was actually reviewed, by whom, against which version.
@@ -27,11 +27,11 @@ Teams routinely treat a closed ticket, a merged pull request, a test file or a g
 - It gives no legal advice and certifies nothing.
 
 ## Evidence this release works
-Recorded 2026-11-24T19:16:07.691Z on Node v24.15.0 (win32/x64):
+Recorded 2026-12-04T04:53:29.427Z on Node v24.15.0 (win32/x64):
 
 | Check | Result |
 |---|---|
-| Automated tests | 122 total, **120 passed**, 0 failed, 2 skipped |
+| Automated tests | 126 total, **124 passed**, 0 failed, 2 skipped |
 | Independent audit of the demo workspace | 11 of 11 checks passed; verdict `PASS` |
 | Same workspace after a silent registry edit | verdict `FAIL` (forgery detected) |
 | Fuzzing, fixed seed | 5398 generated inputs, 0 unexpected exceptions or undetected tampering |

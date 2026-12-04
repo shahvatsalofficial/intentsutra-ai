@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.4 — 2026-12-04
 - Fix: Markdown reports now escape backslashes before pipes, so requirement text cannot break out of a table cell. Quote escaping in diagram labels. Removed unused imports (CodeQL findings).
 - CI: CodeQL, OpenSSF Scorecard, dependency review, zero-dependency check, actionlint and zizmor, coverage floor, docs-drift check, proof reproduction, SBOM on release. All actions pinned to commit SHAs.
 

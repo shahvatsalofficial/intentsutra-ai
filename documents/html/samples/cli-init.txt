@@ -1,8 +1,8 @@
 $ intentsutra init
 {
   "schemaVersion": "1.0",
-  "projectId": "intent-9f1246ea15",
-  "createdAt": "2026-11-24T19:15:32.653Z",
+  "projectId": "intent-bac0b8a17f",
+  "createdAt": "2026-12-04T04:53:17.663Z",
   "requirements": []
 }
 

@@ -1,4 +1,4 @@
-# Shared context for Claude Code, Cursor and Antigravity
+| In progress | nothing recorded. Open: Scorecard findings || CI on `main` at `e4dfb6b` | CI, CodeQL, Security, Quality, Scorecard, Pages passed; 0 open CodeQL alerts || Latest release | `0.2.4` (verify with `npm view intentsutra-ai dist-tags.latest` and `gh release list`) |# Shared context for Claude Code, Cursor and Antigravity
 
 This file is the shared memory of the repository. Tool-private memory is not visible to the other tools, so anything the next session needs goes here.
 
@@ -16,7 +16,6 @@ Open decisions for the owner:
 - Whether the macOS CI job should become non-blocking. It is **not** applied. Do not change it without an explicit yes.
 - `main` has no branch protection.
 - Secret scanning, push protection and Dependabot alerts were enabled on 2026-12-04.
-- `0.2.3` was tagged before its proof pack was regenerated, so the proof inside that npm package reports version `0.2.2`. The next release fixes this.
 
 ## What the product is
 Local-first requirements-to-evidence traceability CLI. Node.js 22+, zero runtime dependencies. It never marks a requirement completed. See `README.md` and `docs/STATUS.md`.
