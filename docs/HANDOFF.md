@@ -1,4 +1,4 @@
-| In progress | nothing recorded. Open: Scorecard findings || CI on `main` at `e4dfb6b` | CI, CodeQL, Security, Quality, Scorecard, Pages passed; 0 open CodeQL alerts || Latest release | `0.2.4` (verify with `npm view intentsutra-ai dist-tags.latest` and `gh release list`) |# Shared context for Claude Code, Cursor and Antigravity
+# Shared context for Claude Code, Cursor and Antigravity
 
 This file is the shared memory of the repository. Tool-private memory is not visible to the other tools, so anything the next session needs goes here.
 
@@ -6,14 +6,14 @@ This file is the shared memory of the repository. Tool-private memory is not vis
 
 | Item | State on 2026-12-04 |
 |---|---|
-| Latest release | `0.2.3` on npm (`latest`), tag `v0.2.3` |
+| Latest release | `0.2.4` (verify with `npm view intentsutra-ai dist-tags.latest` and `gh release list`) |
 | Docs site | live at https://shahvatsalofficial.github.io/intentsutra-ai/ |
-| CI on `main` at `5f05a80` | CI, CodeQL, Security, Quality, Scorecard passed; Pages passed on a fresh run after two deploy errors |
-| Unreleased on `main` | check with `git log v0.2.3..main --oneline` |
-| In progress | PR on `claude/codeql-fixes` for the CodeQL alerts; check its state with `gh pr list`. Open: Scorecard findings. SBOM step not yet run |
+| CI on `main` at `e4dfb6b` | CI, CodeQL, Security, Quality, Scorecard, Pages passed; 0 open CodeQL alerts |
+| Unreleased on `main` | check with `git log v0.2.4..main --oneline` |
+| In progress | nothing recorded. Open: Scorecard findings |
 
 Open decisions for the owner:
-- Whether the macOS CI job should become non-blocking. It is **not** applied. Do not change it without an explicit yes.
+- The owner has Windows only; macOS is covered by the hosted CI job, which stays blocking. Do not change it without an explicit yes.
 - `main` has no branch protection.
 - Secret scanning, push protection and Dependabot alerts were enabled on 2026-12-04.
 
