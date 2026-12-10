@@ -1,9 +1,12 @@
 $ intentsutra doctor
 {
+  "version": "0.3.0",
   "node": "v24.15.0",
   "minimumNode22": true,
   "offline": true,
   "runtimeDependencies": 0,
+  "secretPatterns": 54,
+  "policySha256": "d515939b9498f5f966f56a5cab6cc998a9554ee3bf51b769f3401585fca60701",
   "ideAdapters": [
     "claude",
     "cursor",

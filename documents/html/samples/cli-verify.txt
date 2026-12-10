@@ -1,8 +1,0 @@
-$ intentsutra verify --report audit-sample/audit-report.json
-{
-  "valid": true,
-  "seal": "ea382794befe22392019320aaafac8b4e10eef6314638073ab1ccfe03e470b5c",
-  "verdict": "PASS"
-}
-
-[exit 0]

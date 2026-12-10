@@ -83,7 +83,7 @@ for (let i = 0; i < 200; i++) {
     fuzz.rendererCases++;
     if (/<img src=x|<script>alert|<svg\/onload/.test(htmlReport(rep) + auditHtml(a))) fuzz.rendererEscapeFailures++;
     markdownReport(rep); auditMarkdown(a);
-  } catch (e) { fuzz.rendererEscapeFailures++; note(e); } finally { fs.rmSync(d, {recursive: true, force: true}); }
+  } catch (e) { fuzz.rendererEscapeFailures++; note(e); } finally { try { fs.rmSync(d, {recursive: true, force: true, maxRetries: 5, retryDelay: 50}); } catch { /* Windows temp cleanup */ } }
 }
 fs.writeFileSync(path.join(OUT, 'fuzz-results.json'), JSON.stringify(fuzz, null, 2) + '\n');
 
@@ -91,7 +91,7 @@ fs.writeFileSync(path.join(OUT, 'fuzz-results.json'), JSON.stringify(fuzz, null,
 const demo = fs.mkdtempSync(path.join(os.tmpdir(), 'intsut-proof-'));
 fs.copyFileSync(path.join(ROOT, 'fixtures/team-invitations.json'), path.join(demo, 'team-invitations.json'));
 fs.writeFileSync(path.join(demo, 'impl.js'), '// synthetic implementation reference\n');
-fs.writeFileSync(path.join(demo, 'run-log.txt'), 'synthetic imported test-run log: 12 passed\n');
+fs.writeFileSync(path.join(demo, 'run-log.tap'), 'TAP version 13\n1..2\nok 1 - invite sends email\nok 2 - invite expires after 7 days\n');
 fs.writeFileSync(path.join(demo, 'release-note.txt'), 'synthetic imported release note\n');
 fs.writeFileSync(path.join(demo, 'v2.json'), JSON.stringify([{...base, behavior: 'Invitation expires after 7 days and can be revoked by an owner'}]));
 const sh = (name, args) => { const r = spawnSync(process.execPath, [cli, ...args], {cwd: demo, encoding: 'utf8'}); fs.writeFileSync(path.join(OUT, `cli-${name}.txt`), `$ intentsutra ${args.join(' ')}\n${r.stdout}${r.stderr ? '\n[stderr]\n' + r.stderr : ''}\n[exit ${r.status}]\n`); return r; };
@@ -104,7 +104,7 @@ sh('refusal-attest-without-evidence', ['attest', '--id', id, '--revision', '1', 
 sh('refusal-approve-without-confirmation', ['approve', '--id', id, '--revision', '1', '--reviewer', 'Asha', '--note', 'ok']);
 sh('approve', ['approve', '--id', id, '--revision', '1', '--reviewer', 'Asha', '--note', 'Reviewed acceptance with product owner', '--confirm-human']);
 sh('link-code', ['link', '--id', id, '--revision', '1', '--kind', 'code', '--ref', 'impl.js']);
-sh('link-test-run', ['link', '--id', id, '--revision', '1', '--kind', 'test-run', '--ref', 'run-log.txt', '--outcome', 'passed']);
+sh('link-test-run', ['link', '--id', id, '--revision', '1', '--kind', 'test-run', '--ref', 'run-log.tap']);
 sh('link-release', ['link', '--id', id, '--revision', '1', '--kind', 'release', '--ref', 'release-note.txt', '--outcome', 'released']);
 sh('attest', ['attest', '--id', id, '--revision', '1', '--reviewer', 'Asha', '--note', 'Evidence reviewed by hand', '--confirm-human']);
 sh('revise', ['revise', '--id', id, '--revision', '1', '--file', 'v2.json']);

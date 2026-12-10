@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0 — 2026-12-10
+### Added (Phase 0 — Trust, Correctness & Hardening)
+- **Concurrency & crash recovery**: exclusive workspace lock (`.intentsutra/lock`), write-ahead journal, crash recovery, and `intentsutra repair [--confirm-human]` with quarantine for damaged files.
+- **Shared secret engine & `scan-secrets`**: 54+ provider patterns, counted markers `[SECRET:kind]`, privacy modes (`balanced`, `strict`, `off`), and `intentsutra scan-secrets` (never prints values).
+- **Hidden Unicode defence & `verify-pack`**: detects tag characters, bidi controls, zero-width characters, and Latin+Cyrillic mixed-script homoglyphs; `--strip-invisible`, `--allow-mixed-script`, and `intentsutra verify-pack` (also enforced in CI).
+- **Fence-aware Markdown parser**: YAML front matter (`id`, `title`, `owner`, `priority`), tables, Given/When/Then blocks, nested bullets, user stories, multi-requirement files, and ignored-section warnings.
+- **Schema validation, `migrate` & enforced policy**: `schemas/registry.schema.json` with path error messages, `intentsutra migrate [--write]`, and `policies/approval-gates.json` enforced in code.
+- **Real test-result parsers**: JUnit XML, TAP, Jest/Vitest JSON, `go test -json`, Playwright JSON, Mochawesome, Cypress, and TRX; `test-run` outcomes are derived from the result file.
+- **Evidence hardening & corrections**: sensitive-file deny list (`.env`, private keys, etc.) with `--allow-sensitive`, empty-file refusal, and `revoke` / `unlink` / `supersede` with non-destructive `voids`.
+- **Ed25519 signing & `--against-workspace`**: `intentsutra keygen`, `audit --sign --key`, `verify --key --against-workspace`, and audit checks `AUD-12` through `AUD-17`.
+- **Manifest-based IDE installer**: `install-ide --dry-run / --check / --force` and `uninstall-ide` with host-native optional files and hidden-Unicode pack verification.
+- **CLI ergonomics & error catalogue**: `--key=value`, unknown-flag did-you-mean suggestions, `--` flag terminator, `--json` structured errors, `IS-E###` error IDs with next-step hints, `audit --fail-on fail|findings|never`, and shell completions (`bash`, `zsh`, `fish`, `powershell`).
+- **Brand kit & server**: official IntentSutra AI logo and favicons in `README.md` and GitHub Pages; `HEAD` support in the read-only loopback server.
+
 ## 0.2.4 — 2026-12-04
 - Fix: Markdown reports now escape backslashes before pipes, so requirement text cannot break out of a table cell. Quote escaping in diagram labels. Removed unused imports (CodeQL findings).
 - CI: CodeQL, OpenSSF Scorecard, dependency review, zero-dependency check, actionlint and zizmor, coverage floor, docs-drift check, proof reproduction, SBOM on release. All actions pinned to commit SHAs.

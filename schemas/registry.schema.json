@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "IntentSutra requirement registry v1.0 (enforced by the CLI on every load)",
+  "type": "object",
+  "required": ["schemaVersion", "projectId", "createdAt", "requirements"],
+  "properties": {
+    "schemaVersion": {"const": "1.0"},
+    "projectId": {"type": "string", "minLength": 1, "maxLength": 100},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "requirements": {"type": "array", "maxItems": 100000, "items": {"$ref": "#/$defs/requirement"}}
+  },
+  "$defs": {
+    "hex64": {"type": "string", "pattern": "^[a-f0-9]{64}$", "x-expect": "64 hex characters"},
+    "time": {"type": "string", "format": "date-time"},
+    "stringList": {"type": "array", "maxItems": 100, "items": {"type": "string", "maxLength": 10000}},
+    "requirement": {
+      "type": "object",
+      "required": ["id", "revision", "title", "contentHash", "questions", "draftAcceptance", "history", "approvals", "links", "attestations"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^REQ-[A-Z0-9-]{3,40}$", "x-expect": "an ID like REQ-ABC123"},
+        "revision": {"type": "integer", "minimum": 1},
+        "title": {"type": "string", "minLength": 3, "maxLength": 200},
+        "actor": {"type": "string", "maxLength": 10000},
+        "trigger": {"type": "string", "maxLength": 10000},
+        "behavior": {"type": "string", "maxLength": 10000},
+        "constraints": {"$ref": "#/$defs/stringList"},
+        "acceptance": {"$ref": "#/$defs/stringList"},
+        "sourceNote": {"type": "string", "maxLength": 10000},
+        "owner": {"type": "string", "maxLength": 200},
+        "priority": {"type": "string", "maxLength": 40},
+        "contentHash": {"$ref": "#/$defs/hex64"},
+        "questions": {"type": "array", "items": {"type": "object", "required": ["field", "question"], "properties": {"field": {"type": "string"}, "question": {"type": "string"}}}},
+        "draftAcceptance": {"type": "array", "items": {"type": "object", "required": ["id", "kind", "gherkin"], "properties": {"id": {"type": "string"}, "kind": {"type": "string"}, "gherkin": {"type": "string"}, "review": {"type": "string"}}}},
+        "history": {"type": "array", "items": {"type": "object", "required": ["revision", "contentHash", "changedAt"], "properties": {"revision": {"type": "integer", "minimum": 1}, "contentHash": {"$ref": "#/$defs/hex64"}, "changedAt": {"$ref": "#/$defs/time"}, "snapshot": {"type": "object"}}}},
+        "approvals": {"type": "array", "items": {"$ref": "#/$defs/approval"}},
+        "attestations": {"type": "array", "items": {"$ref": "#/$defs/attestation"}},
+        "links": {"type": "array", "items": {"$ref": "#/$defs/link"}},
+        "voids": {"type": "array", "items": {"$ref": "#/$defs/void"}},
+        "redactions": {"type": "array", "items": {"type": "object", "required": ["field", "kind", "count"], "properties": {"field": {"type": "string"}, "kind": {"type": "string"}, "count": {"type": "integer", "minimum": 1}}}},
+        "source": {"type": "object", "required": ["kind", "path", "sha256", "importedAt", "trust"], "properties": {"kind": {"type": "string"}, "path": {"type": "string"}, "sha256": {"$ref": "#/$defs/hex64"}, "importedAt": {"$ref": "#/$defs/time"}, "trust": {"type": "string"}}}
+      }
+    },
+    "approval": {
+      "type": "object",
+      "required": ["revision", "reviewer", "note", "time", "kind", "identityVerified"],
+      "properties": {
+        "revision": {"type": "integer", "minimum": 1},
+        "reviewer": {"type": "string", "minLength": 1, "maxLength": 200},
+        "note": {"type": "string", "maxLength": 2000},
+        "time": {"$ref": "#/$defs/time"},
+        "kind": {"const": "local-self-attested-approval"},
+        "identityVerified": {"const": false}
+      }
+    },
+    "attestation": {
+      "type": "object",
+      "required": ["revision", "reviewer", "note", "time", "kind", "identityVerified"],
+      "properties": {
+        "revision": {"type": "integer", "minimum": 1},
+        "reviewer": {"type": "string", "minLength": 1, "maxLength": 200},
+        "note": {"type": "string", "maxLength": 2000},
+        "time": {"$ref": "#/$defs/time"},
+        "kind": {"const": "local-self-attested-review"},
+        "identityVerified": {"const": false}
+      }
+    },
+    "link": {
+      "type": "object",
+      "required": ["kind", "ref", "revision", "time", "provenance", "outcome"],
+      "properties": {
+        "kind": {"enum": ["code", "test", "test-run", "release", "ticket", "pr"]},
+        "ref": {"type": "string", "minLength": 1, "maxLength": 400},
+        "revision": {"type": "integer", "minimum": 1},
+        "time": {"$ref": "#/$defs/time"},
+        "sha256": {"$ref": "#/$defs/hex64"},
+        "provenance": {"type": "string", "maxLength": 200},
+        "outcome": {"type": "string", "maxLength": 40},
+        "sensitiveOverride": {"type": "boolean"},
+        "testSummary": {
+          "type": "object",
+          "required": ["format", "total", "passed", "failed", "skipped"],
+          "properties": {
+            "format": {"type": "string"},
+            "tool": {"type": "string"},
+            "toolVersion": {"type": "string"},
+            "total": {"type": "integer", "minimum": 0},
+            "passed": {"type": "integer", "minimum": 0},
+            "failed": {"type": "integer", "minimum": 0},
+            "skipped": {"type": "integer", "minimum": 0},
+            "durationMs": {"type": "number", "minimum": 0}
+          }
+        }
+      }
+    },
+    "void": {
+      "type": "object",
+      "required": ["target", "index", "revision", "reason", "reviewer", "time", "kind", "identityVerified"],
+      "properties": {
+        "target": {"enum": ["approval", "attestation", "link"]},
+        "index": {"type": "integer", "minimum": 0},
+        "revision": {"type": "integer", "minimum": 1},
+        "reason": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "reviewer": {"type": "string", "minLength": 1, "maxLength": 200},
+        "time": {"$ref": "#/$defs/time"},
+        "kind": {"const": "local-self-attested-void"},
+        "identityVerified": {"const": false},
+        "replacedByLink": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

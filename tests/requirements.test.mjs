@@ -22,10 +22,10 @@ const cases=[
  ['stable generated requirement id',()=>assert.equal(makeRequirement({...req,id:undefined}).id,makeRequirement(req).id)],
  ['explicit ID is retained',()=>assert.equal(makeRequirement(req,req.id).id,req.id)],
  ['bad ID rejected',()=>assert.throws(()=>makeRequirement(req,'../oops'),/ID/)],
- ['registry duplicate rejected',()=>{const x=makeRequirement(req,req.id);assert.throws(()=>validateRegistry({schemaVersion:'1.0',requirements:[x,x]}),/duplicate/);} ],
- ['registry wrong version rejected',()=>assert.throws(()=>validateRegistry({schemaVersion:'2.0',requirements:[]}),/schema/)],
+ ['registry duplicate rejected',()=>{const x=makeRequirement(req,req.id);assert.throws(()=>validateRegistry({schemaVersion:'1.0',projectId:'intent-0000000000',createdAt:new Date().toISOString(),requirements:[x,x]}),/duplicate/);} ],
+ ['registry wrong version rejected',()=>assert.throws(()=>validateRegistry({schemaVersion:'2.0',requirements:[]}),/schema|Invalid registry/)],
  ['canonical hashing order invariant',()=>assert.equal(hashObject({a:1,b:2}),hashObject({b:2,a:1}))],
  ['hash is 64 hex',()=>assert.match(sha256('x'),/^[0-9a-f]{64}$/)],
- ['redacts tokens',()=>assert.match(safeText('token=supersecretvalue'),/REDACTED/)],
+ ['redacts tokens',()=>assert.match(safeText('token=SuperSecret99Value'),/\[SECRET:/)],
  ['escapes HTML',()=>assert.equal(escapeHtml('<script>"'), '&lt;script&gt;&quot;')]
 ];for(const [name,fn] of cases)test(name,fn);
