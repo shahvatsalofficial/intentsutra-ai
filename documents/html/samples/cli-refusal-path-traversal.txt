@@ -1,0 +1,8 @@
+$ intentsutra ingest --file ../outside.json
+
+[stderr]
+workspace: C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-HKIRMS
+IS-E020 PATH_ESCAPE: Path escapes approved workspace
+  next: Use a path inside the workspace folder.
+
+[exit 1]

@@ -1,0 +1,13 @@
+$ intentsutra verify --report audit-sample/audit-report.json
+{
+  "sealIntact": true,
+  "verdict": "PASS",
+  "note": "sealIntact only means the file was not edited by accident. Anyone can recompute a seal, so it does not prove who made the report or that it matches a real workspace. Use --key (signature) and --against-workspace for that.",
+  "signature": {
+    "present": false
+  },
+  "trusted": false,
+  "trustNote": "Not trusted: pass --key <public key> and/or --against-workspace to prove origin or match."
+}
+
+[exit 0]

@@ -90,5 +90,29 @@ test('CLI edge flags: duplicate flag, boolean=false, empty value, keygen, scan-s
     assert.equal(cli(['verify-pack'], t.path).status, 0);
     assert.equal(cli(['repair'], t.path).status, 0);
     assert.equal(cli(['migrate'], t.path).status, 0);
+    assert.equal(cli(['report'], t.path).status, 0);
+    assert.equal(cli(['audit', '--fail-on', 'never', '--quiet'], t.path).status, 0);
+    assert.equal(cli(['audit', '--fail-on', 'bad'], t.path).status, 1);
+    assert.equal(cli(['audit', '--sign'], t.path).status, 1);
+    assert.equal(cli(['completion', '--shell', 'bad'], t.path).status, 1);
+    assert.equal(cli(['list', '--privacy', 'bad'], t.path).status, 1);
+    assert.equal(cli(['list', '--help'], t.path).status, 0);
+    // Directory scan in scan-secrets
+    fs.mkdirSync(path.join(t.path, 'sub'), {recursive: true});
+    fs.writeFileSync(path.join(t.path, 'sub', 'ok.txt'), 'clean');
+    assert.equal(cli(['scan-secrets', '--path', 'sub'], t.path).status, 0);
+    // CLI revoke, unlink, supersede, install-ide --dry-run/--check, uninstall-ide
+    fixture(t.path, 'a.js', 'const a = 1;');
+    fixture(t.path, 'b.js', 'const b = 2;');
+    assert.equal(cli(['approve', '--id', t.id, '--revision', '1', '--reviewer', 'Asha', '--note', 'ok', '--confirm-human'], t.path).status, 0);
+    assert.equal(cli(['revoke', '--id', t.id, '--approval', '1', '--reviewer', 'Asha', '--reason', 'fix', '--confirm-human'], t.path).status, 0);
+    assert.equal(cli(['link', '--id', t.id, '--revision', '1', '--kind', 'code', '--ref', 'a.js'], t.path).status, 0);
+    assert.equal(cli(['supersede', '--id', t.id, '--revision', '1', '--link', '1', '--ref', 'b.js', '--reviewer', 'Asha', '--reason', 'new', '--confirm-human'], t.path).status, 0);
+    assert.equal(cli(['unlink', '--id', t.id, '--link', '2', '--reviewer', 'Asha', '--reason', 'rm', '--confirm-human'], t.path).status, 0);
+    const ideDir = path.join(t.path, 'ide-test');
+    assert.equal(cli(['install-ide', '--target', ideDir, '--host', 'cursor', '--dry-run'], t.path).status, 0);
+    assert.equal(cli(['install-ide', '--target', ideDir, '--host', 'cursor'], t.path).status, 0);
+    assert.equal(cli(['install-ide', '--target', ideDir, '--check'], t.path).status, 0);
+    assert.equal(cli(['uninstall-ide', '--target', ideDir], t.path).status, 0);
   } finally { t.clean(); }
 });

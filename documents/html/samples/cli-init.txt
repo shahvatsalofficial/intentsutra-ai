@@ -1,12 +1,9 @@
 $ intentsutra init
 {
   "schemaVersion": "1.0",
-  "projectId": "intent-dfcf1d7c0e",
-  "createdAt": "2026-12-10T17:36:42.583Z",
+  "projectId": "intent-bac0b8a17f",
+  "createdAt": "2026-12-04T04:53:17.663Z",
   "requirements": []
 }
-
-[stderr]
-workspace: C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-HKIRMS
 
 [exit 0]

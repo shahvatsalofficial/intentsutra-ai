@@ -1,0 +1,33 @@
+$ intentsutra audit --out audit-sample
+{
+  "valid": true,
+  "count": 8,
+  "lastHash": "e4bab140cef37a2f239940e575fcd472cee18f70aec03ea10c5efdeb14ff23d6",
+  "verdict": "PASS",
+  "summary": {
+    "requirements": 5,
+    "checks": 17,
+    "passed": 17,
+    "failed": 0,
+    "bySeverity": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "info": 0
+    },
+    "attested": 0,
+    "auditEvents": 8,
+    "auditChainHead": "e4bab140cef37a2f239940e575fcd472cee18f70aec03ea10c5efdeb14ff23d6"
+  },
+  "files": {
+    "json": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\intsut-proof-HKIRMS\\audit-sample\\audit-report.json",
+    "markdown": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\intsut-proof-HKIRMS\\audit-sample\\audit-report.md",
+    "html": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\intsut-proof-HKIRMS\\audit-sample\\audit-report.html"
+  }
+}
+
+[stderr]
+workspace: C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-HKIRMS
+
+[exit 0]

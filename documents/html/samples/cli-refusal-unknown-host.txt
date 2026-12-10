@@ -1,0 +1,7 @@
+$ intentsutra install-ide --host ../x --target C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-HKIRMS\ide
+
+[stderr]
+IS-E030 INVALID_HOST: Unknown host
+  next: Use one of the hosts listed by `intentsutra help`.
+
+[exit 1]
