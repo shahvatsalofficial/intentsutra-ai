@@ -12,6 +12,14 @@
     "required": true,
     "identityVerifiedInStarter": false
   },
+  "attestationRequires": {
+    "approvalForCurrentRevision": true,
+    "evidence": [
+      {"kind": "code", "outcome": null},
+      {"kind": "test-run", "outcome": "passed"},
+      {"kind": "release", "outcome": "released"}
+    ]
+  },
   "staleRevisionBlocksCurrentEvidence": true,
   "automatedReleaseClaim": false
 }

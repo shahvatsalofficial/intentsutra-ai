@@ -6,22 +6,25 @@ $ intentsutra impact --id REQ-TEAM-001
     {
       "revision": 1,
       "contentHash": "1b4b00646b3cedb20ca2bbe077ba7556775e10f300e0b74deea7600ce4539e16",
-      "changedAt": "2026-12-04T04:53:23.830Z"
+      "changedAt": "2026-12-10T17:38:54.686Z"
     }
   ],
   "staleApprovals": 1,
   "staleEvidence": [
     {
+      "n": 1,
       "kind": "code",
       "ref": "impl.js",
       "revision": 1
     },
     {
+      "n": 2,
       "kind": "test-run",
-      "ref": "run-log.txt",
+      "ref": "run-log.tap",
       "revision": 1
     },
     {
+      "n": 3,
       "kind": "release",
       "ref": "release-note.txt",
       "revision": 1

@@ -1,13 +1,17 @@
 {
   "schemaVersion": "1.0",
   "tool": "intentsutra-ai",
-  "generatedAt": "2026-12-04T04:53:26.732Z",
-  "projectId": "intent-bac0b8a17f",
+  "toolVersion": "0.3.0",
+  "generatedAt": "2026-12-10T17:41:05.934Z",
+  "source": {
+    "gitCommit": null
+  },
+  "projectId": "intent-dfcf1d7c0e",
   "verdict": "PASS",
   "summary": {
     "requirements": 5,
-    "checks": 11,
-    "passed": 11,
+    "checks": 17,
+    "passed": 17,
     "failed": 0,
     "bySeverity": {
       "critical": 0,
@@ -18,7 +22,7 @@
     },
     "attested": 0,
     "auditEvents": 8,
-    "auditChainHead": "bb1162893d3278934f7ef099c8db68ae54246abe685b3677e08cb1467ef0e7d0"
+    "auditChainHead": "e4bab140cef37a2f239940e575fcd472cee18f70aec03ea10c5efdeb14ff23d6"
   },
   "checks": [
     {
@@ -119,6 +123,60 @@
       "failures": [],
       "note": "No proof-by-proxy gaps found",
       "limitation": ""
+    },
+    {
+      "id": "AUD-12",
+      "title": "No hidden Unicode (tag characters, bidi controls, zero-width) in stored text",
+      "severity": "high",
+      "status": "pass",
+      "failures": [],
+      "note": "5 requirement(s) scanned",
+      "limitation": "Look-alike letters from other scripts are refused on import but are not re-scanned here."
+    },
+    {
+      "id": "AUD-13",
+      "title": "Passed test runs re-parse from their files (no empty, zero-test or all-skipped passes)",
+      "severity": "high",
+      "status": "pass",
+      "failures": [],
+      "note": "Every parsed test-run still yields its recorded outcome",
+      "limitation": ""
+    },
+    {
+      "id": "AUD-14",
+      "title": "Revoked items never count toward approval or attestation",
+      "severity": "high",
+      "status": "pass",
+      "failures": [],
+      "note": "All revocations are consistent and none is counted",
+      "limitation": ""
+    },
+    {
+      "id": "AUD-15",
+      "title": "Shipped approval policy keeps its safety invariants",
+      "severity": "critical",
+      "status": "pass",
+      "failures": [],
+      "note": "approval-gates.json requires human approval and never infers completion",
+      "limitation": ""
+    },
+    {
+      "id": "AUD-16",
+      "title": "No secret-like values stored in requirements or approvals",
+      "severity": "high",
+      "status": "pass",
+      "failures": [],
+      "note": "No secret patterns found in stored text",
+      "limitation": "Pattern matching is heuristic; a clean result does not prove no secret is present."
+    },
+    {
+      "id": "AUD-17",
+      "title": "Test outcomes were parsed, not typed by hand",
+      "severity": "medium",
+      "status": "pass",
+      "failures": [],
+      "note": "No hand-typed test outcomes",
+      "limitation": "Evidence linked before version 0.3.0 may carry a typed outcome."
     }
   ],
   "requirements": [
@@ -164,10 +222,10 @@
     }
   ],
   "limitations": [
-    "Local reviewer identity is self-attested; there is no SSO or signature.",
+    "Local reviewer identity is self-attested; there is no SSO. The seal is a plain hash: it detects accidental edits, not forgery. Only a signature (audit --sign) checked with the signer's public key, or verify --against-workspace, can show who made a report or that it matches the workspace.",
     "Imported test-run and release outcomes are user-supplied claims; this tool never executes tests.",
     "The audit chain is tamper-evident for edits, not tamper-proof against a full rewrite.",
     "Secret redaction is heuristic. A PASS verdict is not a certification, legal opinion or proof that software is correct."
   ],
-  "seal": "ea382794befe22392019320aaafac8b4e10eef6314638073ab1ccfe03e470b5c"
+  "seal": "39aff5e88e975f1bed15f73a6c31123bdadc9e4b43cc9aa1ee58cca3e9099c64"
 }

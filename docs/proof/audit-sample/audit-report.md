@@ -1,10 +1,10 @@
 # IntentSutra AI — Independent Audit Report
 
-**Verdict: PASS** · Project `intent-bac0b8a17f` · Generated 2026-12-04T04:53:26.732Z
+**Verdict: PASS** · Project `intent-dfcf1d7c0e` · Generated 2026-12-10T17:41:05.934Z
 
-Seal (SHA-256): `ea382794befe22392019320aaafac8b4e10eef6314638073ab1ccfe03e470b5c`
+Seal (SHA-256): `39aff5e88e975f1bed15f73a6c31123bdadc9e4b43cc9aa1ee58cca3e9099c64`
 
-Requirements 5 · Checks 11 · Passed 11 · Failed 0 · Audit events 8 · Human-attested 0
+Requirements 5 · Checks 17 · Passed 17 · Failed 0 · Audit events 8 · Human-attested 0
 
 > This is an evidence-integrity review. It is not a certification, a compliance opinion or proof that any requirement is implemented.
 
@@ -23,6 +23,12 @@ Requirements 5 · Checks 11 · Passed 11 · Failed 0 · Audit events 8 · Human-
 | AUD-09 | Source files are classified untrusted and hash-pinned | medium | PASS | All sources carry untrusted-input label and SHA-256 |
 | AUD-10 | Stale evidence is visible, not silently reused | info | PASS | 3 stale link(s) preserved as history across 1 requirement(s) |
 | AUD-11 | Evidence gaps and proof-by-proxy risks | medium | PASS | No proof-by-proxy gaps found |
+| AUD-12 | No hidden Unicode (tag characters, bidi controls, zero-width) in stored text | high | PASS | 5 requirement(s) scanned |
+| AUD-13 | Passed test runs re-parse from their files (no empty, zero-test or all-skipped passes) | high | PASS | Every parsed test-run still yields its recorded outcome |
+| AUD-14 | Revoked items never count toward approval or attestation | high | PASS | All revocations are consistent and none is counted |
+| AUD-15 | Shipped approval policy keeps its safety invariants | critical | PASS | approval-gates.json requires human approval and never infers completion |
+| AUD-16 | No secret-like values stored in requirements or approvals | high | PASS | No secret patterns found in stored text |
+| AUD-17 | Test outcomes were parsed, not typed by hand | medium | PASS | No hand-typed test outcomes |
 
 ## Findings
 
@@ -39,7 +45,7 @@ No findings.
 
 ## Limitations
 
-- Local reviewer identity is self-attested; there is no SSO or signature.
+- Local reviewer identity is self-attested; there is no SSO. The seal is a plain hash: it detects accidental edits, not forgery. Only a signature (audit --sign) checked with the signer's public key, or verify --against-workspace, can show who made a report or that it matches the workspace.
 - Imported test-run and release outcomes are user-supplied claims; this tool never executes tests.
 - The audit chain is tamper-evident for edits, not tamper-proof against a full rewrite.
 - Secret redaction is heuristic. A PASS verdict is not a certification, legal opinion or proof that software is correct.
@@ -49,3 +55,6 @@ No findings.
 - AUD-01: A local hash chain detects edits and mid-file deletion, not truncation of the newest events or a full rewrite by someone with write access.
 - AUD-03: A hash match proves the file is unchanged since linking; it does not prove the file demonstrates the requirement.
 - AUD-08: Consistency is checked by counts per requirement, not by cryptographic binding of each registry field.
+- AUD-12: Look-alike letters from other scripts are refused on import but are not re-scanned here.
+- AUD-16: Pattern matching is heuristic; a clean result does not prove no secret is present.
+- AUD-17: Evidence linked before version 0.3.0 may carry a typed outcome.

@@ -1,61 +1,210 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Vatsal Shah
 import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
-import {init, load, ingest, review, revise, approve, link, attest, getRequirement} from '../core/registry.mjs';
+import {init, load, ingest, review, revise, approve, link, attest, revoke, supersede, migrate, getRequirement} from '../core/registry.mjs';
 import {trace, impact} from '../core/trace.mjs';
 import {generate} from '../core/reports.mjs';
 import {verifyAudit} from '../core/audit.mjs';
-import {writeAuditReports, verifyAuditReport} from '../core/assurance.mjs';
+import {writeAuditReports, verifyAuditReport, generateSigningKey, keyId} from '../core/assurance.mjs';
 import {createServer} from '../server/server.mjs';
-import {installIde, HOSTS} from '../core/installer.mjs';
-import {IntentError, readJson} from '../core/common.mjs';
+import {installIde, checkInstall, uninstallIde, HOSTS} from '../core/installer.mjs';
+import {readJson, readFileBounded, workspaceState} from '../core/common.mjs';
+import {IntentError, errorInfo} from '../core/errors.mjs';
+import {repair} from '../core/store.mjs';
+import {verifyPack} from '../core/pack.mjs';
+import {scanWorkspace} from '../core/scan.mjs';
+import {loadPolicy} from '../core/policy.mjs';
+import {PRIVACY_MODES, PATTERN_COUNT} from '../core/secrets.mjs';
 
 const VERSION = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../package.json'), 'utf8')).version;
-const BOOLEAN_FLAGS = new Set(['confirm-human', 'force', 'quiet', 'version', 'help', 'strict']);
-const help = `IntentSutra AI v${VERSION} · by Vatsal Shah
-  init [--workspace .]
-  ingest --file brief.md|requirements.json [--workspace .]
-  list | review --id REQ-... | trace | impact --id REQ-...
-  revise --id REQ-... --file updated.md --revision <current>
-  approve --id REQ-... --revision N --reviewer NAME --note TEXT --confirm-human
-  link --id REQ-... --revision N --kind code|test|test-run|release|ticket|pr --ref FILE_OR_REFERENCE [--outcome passed|failed|unknown|released|blocked]
-  attest --id REQ-... --revision N --reviewer NAME --note TEXT --confirm-human
-  report [--out reports]
-  audit [--out audit-out] [--quiet] [--strict]   independent audit; writes audit-report.json/.md/.html
-  verify --report audit-report.json              check an audit report seal
-  doctor | --version
-  serve [--token TOKEN or INTENTSUTRA_TOKEN env] [--port 0]
-  install-ide --target PATH --host ${HOSTS.join('|')} [--force]
-Exit codes: 0 ok · 1 error or refused action · 2 audit FAIL with --strict.
-No cloud API key; no automatic requirement completion or stakeholder approval.`;
 
-function parse(argv) {
+// ---------- flag tables ----------
+const BOOLEAN_FLAGS = new Set(['confirm-human', 'force', 'quiet', 'version', 'help', 'strict', 'json', 'dry-run', 'check', 'write', 'sign', 'against-workspace', 'strip-invisible', 'allow-mixed-script', 'allow-sensitive']);
+const VALUE_FLAGS = new Set(['workspace', 'file', 'id', 'revision', 'reviewer', 'note', 'kind', 'ref', 'outcome', 'out', 'token', 'port', 'target', 'host', 'report', 'key', 'signature', 'privacy', 'reason', 'approval', 'attestation', 'link', 'fail-on', 'path', 'shell']);
+const PRIVACY = ['privacy', 'strip-invisible', 'allow-mixed-script'];
+const COMMON = ['workspace', 'json', 'quiet'];
+const COMMANDS = {
+  help: [], version: [], doctor: [],
+  init: [],
+  ingest: ['file', ...PRIVACY],
+  list: [],
+  review: ['id'],
+  trace: [],
+  impact: ['id'],
+  revise: ['id', 'file', 'revision', ...PRIVACY],
+  approve: ['id', 'revision', 'reviewer', 'note', 'confirm-human', 'privacy'],
+  link: ['id', 'revision', 'kind', 'ref', 'outcome', 'allow-sensitive', 'privacy'],
+  attest: ['id', 'revision', 'reviewer', 'note', 'confirm-human', 'privacy'],
+  revoke: ['id', 'reviewer', 'reason', 'approval', 'attestation', 'link', 'confirm-human', 'privacy'],
+  unlink: ['id', 'reviewer', 'reason', 'link', 'confirm-human', 'privacy'],
+  supersede: ['id', 'revision', 'link', 'ref', 'outcome', 'reviewer', 'reason', 'confirm-human', 'allow-sensitive', 'privacy'],
+  report: ['out'],
+  audit: ['out', 'fail-on', 'strict', 'sign', 'key'],
+  verify: ['report', 'key', 'signature', 'against-workspace'],
+  keygen: ['out'],
+  repair: ['confirm-human'],
+  migrate: ['write'],
+  'scan-secrets': ['path', 'privacy'],
+  'verify-pack': ['path'],
+  serve: ['token', 'port'],
+  'install-ide': ['target', 'host', 'force', 'dry-run', 'check'],
+  'uninstall-ide': ['target', 'force', 'dry-run'],
+  completion: ['shell']
+};
+const WRITES = new Set(['init', 'ingest', 'revise', 'approve', 'link', 'attest', 'revoke', 'unlink', 'supersede', 'report', 'audit', 'repair']);
+
+const help = `IntentSutra AI v${VERSION} · by Vatsal Shah
+Requirement traceability with human gates. No cloud, no API key, no runtime dependencies.
+
+Setup        init                         create .intentsutra/ in the workspace
+Requirements ingest --file brief.md|.json|.txt|.feature
+             list | review --id REQ-... | revise --id REQ-... --file new.md --revision N
+Humans       approve --id REQ-... --revision N --reviewer NAME --note TEXT --confirm-human
+             attest  --id REQ-... --revision N --reviewer NAME --note TEXT --confirm-human
+Evidence     link --id REQ-... --revision N --kind code|test|test-run|release|ticket|pr --ref FILE_OR_REFERENCE
+                  [--outcome passed|failed|unknown|released|blocked]   (test-run outcome is read from the result file)
+Corrections  revoke --id REQ-... (--approval N | --attestation N | --link N) --reviewer NAME --reason TEXT --confirm-human
+             unlink --id REQ-... --link N --reviewer NAME --reason TEXT --confirm-human
+             supersede --id REQ-... --revision N --link N --ref NEW_FILE --reviewer NAME --reason TEXT --confirm-human
+Views        trace | impact --id REQ-... | report [--out reports]
+Audit        audit [--out audit-out] [--fail-on fail|findings|never] [--sign --key private.pem] [--quiet]
+             verify --report audit-report.json [--key public.pem] [--signature file.sig.json] [--against-workspace]
+             keygen [--out DIR]           make an Ed25519 signing key pair
+Safety       scan-secrets [--path DIR]    list secret-like text in state, reports and linked evidence (values never printed)
+             verify-pack [--path ROOT]    check the shipped agent/skill/rule files for hidden characters
+Recovery     repair [--confirm-human]     clear a stale lock, finish a half-written change, fix a torn audit tail
+             migrate [--write]            bring an older or hand-edited registry to the current schema
+Tools        install-ide --target PATH --host ${HOSTS.join('|')} [--dry-run|--check|--force]
+             uninstall-ide --target PATH [--dry-run] [--force]
+             serve [--token TOKEN] [--port 0]   read-only loopback viewer
+             doctor | completion --shell bash|zsh|fish|powershell | --version | --help
+
+Global       --workspace DIR  --json (errors as JSON)  --quiet  --privacy ${PRIVACY_MODES.join('|')}
+Input        --strip-invisible removes hidden characters instead of refusing; --allow-mixed-script allows Latin+Cyrillic words
+Flags        --name value, --name=value; use --name=--text for a value that starts with "--"; "--" ends flags.
+Exit codes   0 ok · 1 error or action refused · 2 gate failed (audit FAIL, secrets found, pack unsafe)
+Error ids    every error prints IS-E### CODE and a next step; see docs/ERRORS.md.
+Approvals are local self-attestations; no automatic requirement completion or stakeholder approval.`;
+
+// ---------- flag parser ----------
+function distance(a, b) {
+  const d = Array.from({length: a.length + 1}, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+const suggest = (name, pool) => {
+  const best = [...pool].map(p => [p, distance(name, p)]).sort((x, y) => x[1] - y[1])[0];
+  const prefix = [...pool].find(p => name.length >= 3 && p.startsWith(name));
+  if (prefix) return prefix;
+  return best && best[1] <= Math.max(2, Math.floor(name.length / 3)) ? best[0] : null;
+};
+
+function parse(cmd, argv) {
+  const allowed = new Set([...COMMON, ...(COMMANDS[cmd] ?? []), 'help']);
   const opts = Object.create(null);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (!a.startsWith('--')) throw new IntentError(`Unexpected argument ${a}`, 'INVALID_ARG');
-    const k = a.slice(2);
-    if (BOOLEAN_FLAGS.has(k)) opts[k] = true;
-    else if (argv[i + 1] !== undefined && !argv[i + 1].startsWith('--')) opts[k] = argv[++i];
-    else opts[k] = true;
+    if (a === '--') {
+      if (argv.length > i + 1) throw new IntentError(`Unexpected argument ${argv[i + 1]}. This command takes only --flags`, 'INVALID_ARG');
+      break;
+    }
+    if (!a.startsWith('--')) throw new IntentError(`Unexpected argument "${a}". Every value needs a flag in front of it, for example --file ${a}`, 'INVALID_ARG');
+    const eq = a.indexOf('=');
+    const key = eq === -1 ? a.slice(2) : a.slice(2, eq);
+    if (!allowed.has(key)) {
+      const guess = suggest(key, allowed);
+      const elsewhere = BOOLEAN_FLAGS.has(key) || VALUE_FLAGS.has(key);
+      throw new IntentError(`Unknown flag --${key} for ${cmd}${guess ? `. Did you mean --${guess}?` : elsewhere ? '. That flag exists but not for this command' : ''}`, 'UNKNOWN_FLAG', {flag: key, command: cmd, didYouMean: guess, allowed: [...allowed].sort()});
+    }
+    if (opts[key] !== undefined) throw new IntentError(`--${key} was given twice`, 'INVALID_FLAG_VALUE');
+    if (BOOLEAN_FLAGS.has(key)) {
+      if (eq === -1) opts[key] = true;
+      else if (['true', 'false'].includes(a.slice(eq + 1))) opts[key] = a.slice(eq + 1) === 'true';
+      else throw new IntentError(`--${key} is a switch; use --${key}, --${key}=true or --${key}=false`, 'INVALID_FLAG_VALUE');
+      continue;
+    }
+    let value;
+    if (eq !== -1) value = a.slice(eq + 1);
+    else {
+      value = argv[++i];
+      const asFlag = typeof value === 'string' && value.startsWith('--') ? value.slice(2).split('=')[0] : null;
+      if (value === undefined || (asFlag && (BOOLEAN_FLAGS.has(asFlag) || VALUE_FLAGS.has(asFlag)))) {
+        throw new IntentError(`--${key} needs a value${value ? ` but the next item is the flag ${value}. To pass text that starts with "--", write --${key}=${value}` : ''}`, 'INVALID_FLAG_VALUE', {flag: key});
+      }
+    }
+    if (value === '') throw new IntentError(`--${key} cannot be empty`, 'INVALID_FLAG_VALUE', {flag: key});
+    opts[key] = value;
   }
   return opts;
 }
 
+// ---------- completions ----------
+function completion(shell) {
+  const cmds = Object.keys(COMMANDS).filter(c => c !== 'help' && c !== 'version');
+  const flagsOf = c => [...new Set([...COMMON, ...COMMANDS[c]])].map(f => `--${f}`);
+  if (shell === 'bash') return `# intentsutra bash completion\n_intentsutra() {\n  local cur=\${COMP_WORDS[COMP_CWORD]} cmd=\${COMP_WORDS[1]}\n  if [ "$COMP_CWORD" -eq 1 ]; then COMPREPLY=($(compgen -W "${cmds.join(' ')}" -- "$cur")); return; fi\n  case "$cmd" in\n${cmds.map(c => `    ${c}) COMPREPLY=($(compgen -W "${flagsOf(c).join(' ')}" -- "$cur"));;`).join('\n')}\n  esac\n}\ncomplete -F _intentsutra intentsutra\n`;
+  if (shell === 'zsh') return `#compdef intentsutra\n_arguments '1: :(${cmds.join(' ')})' '*::flags:->flags'\ncase $state in flags)\n  case $words[1] in\n${cmds.map(c => `    ${c}) _values flags ${flagsOf(c).join(' ')};;`).join('\n')}\n  esac;;\nesac\n`;
+  if (shell === 'fish') return cmds.map(c => `complete -c intentsutra -n '__fish_use_subcommand' -a ${c}\n${flagsOf(c).map(f => `complete -c intentsutra -n '__fish_seen_subcommand_from ${c}' -l ${f.slice(2)}`).join('\n')}`).join('\n') + '\n';
+  if (shell === 'powershell') return `Register-ArgumentCompleter -Native -CommandName intentsutra -ScriptBlock {\n  param($word, $ast, $pos)\n  $map = @{\n${cmds.map(c => `    '${c}' = @(${flagsOf(c).map(f => `'${f}'`).join(',')})`).join('\n')}\n  }\n  $parts = $ast.ToString().Split(' ')\n  if ($parts.Count -le 2) { $map.Keys | Where-Object { $_ -like "$word*" } } else { $map[$parts[1]] | Where-Object { $_ -like "$word*" } }\n}\n`;
+  throw new IntentError('Choose --shell bash, zsh, fish or powershell', 'INVALID_FLAG_VALUE');
+}
+
+// ---------- run ----------
+function failure(e, json) {
+  const known = e instanceof IntentError;
+  const info = known ? errorInfo(e.code) : null;
+  const code = known ? e.code : (typeof e.code === 'string' && /^E[A-Z]+$/.test(e.code) ? 'FILE_SYSTEM' : 'UNEXPECTED');
+  const id = info?.id ?? (code === 'FILE_SYSTEM' ? 'IS-E000' : 'IS-E999');
+  const hint = known ? e.hint : null;
+  const message = known ? e.message : code === 'FILE_SYSTEM' ? `File system error (${e.code}): ${e.message.split(',')[0]}` : `Unexpected error: ${e.message}`;
+  if (json) console.error(JSON.stringify({error: {id, code, message, ...(hint ? {hint} : {}), ...(known && e.details ? {details: e.details} : {})}}));
+  else {
+    console.error(`${id} ${code}: ${message}`);
+    if (hint) console.error(`  next: ${hint}`);
+    if (!known && code === 'UNEXPECTED') console.error('  This is a bug. Please report it: https://github.com/shahvatsalofficial/intentsutra-ai/issues');
+  }
+  process.exitCode = 1;
+}
+
 const out = v => console.log(JSON.stringify(v, null, 2));
-try {
-  const argv = process.argv.slice(2);
-  const cmd = argv[0] && !argv[0].startsWith('--') ? argv.shift() : (argv.includes('--version') ? 'version' : 'help');
-  const opts = parse(argv);
+const readPem = (file, ws) => readFileBounded(path.resolve(ws, file), 64 * 1024);
+
+function main(argv) {
+  const first = argv[0];
+  const cmd = first && !first.startsWith('-') ? argv.shift()
+    : argv.includes('--version') ? 'version'
+      : 'help';
+  if (!Object.hasOwn(COMMANDS, cmd)) {
+    const guess = suggest(cmd, Object.keys(COMMANDS));
+    throw new IntentError(`Unknown command "${cmd}"${guess ? `. Did you mean ${guess}?` : ''}. Run intentsutra help`, 'INVALID_COMMAND');
+  }
+  const opts = parse(cmd, cmd === 'version' ? argv.filter(a => a !== '--version') : argv);
+  if (opts.help && cmd !== 'help') { console.log(help); return; }
   const ws = typeof opts.workspace === 'string' ? opts.workspace : process.cwd();
-  const req = k => { if (typeof opts[k] !== 'string') throw new IntentError(`Missing --${k}`, 'MISSING_ARG'); return opts[k]; };
-  const human = () => ({reviewer: req('reviewer'), note: req('note'), revision: req('revision'), confirmHuman: opts['confirm-human'] === true});
+  const req = k => { if (typeof opts[k] !== 'string') throw new IntentError(`Missing --${k}`, 'MISSING_ARG', {flag: k}); return opts[k]; };
+  const privacy = opts.privacy ?? 'balanced';
+  if (!PRIVACY_MODES.includes(privacy)) throw new IntentError(`--privacy must be one of ${PRIVACY_MODES.join(', ')}`, 'INVALID_FLAG_VALUE');
+  const inputOpts = {privacy, stripInvisible: opts['strip-invisible'] === true, allowMixedScript: opts['allow-mixed-script'] === true};
+  const human = () => ({reviewer: req('reviewer'), note: req('note'), revision: req('revision'), confirmHuman: opts['confirm-human'] === true, privacy});
+  const voidInput = () => {
+    const picks = ['approval', 'attestation', 'link'].filter(k => opts[k] !== undefined);
+    if (picks.length !== 1) throw new IntentError('Choose exactly one of --approval N, --attestation N, --link N', 'INVALID_VOID');
+    return {target: picks[0], n: opts[picks[0]], reviewer: req('reviewer'), reason: req('reason'), confirmHuman: opts['confirm-human'] === true, privacy};
+  };
+  if (WRITES.has(cmd) && !opts.quiet && !opts.json) {
+    const resolved = (() => { try { return workspaceState(ws).root; } catch { return null; } })();
+    if (resolved) console.error(`workspace: ${resolved}`);
+  }
+
   switch (cmd) {
     case 'help': console.log(help); break;
     case 'version': console.log(VERSION); break;
     case 'init': out(init(ws)); break;
-    case 'ingest': out(ingest(ws, req('file'))); break;
+    case 'ingest': out(ingest(ws, req('file'), inputOpts)); break;
     case 'list': out(load(ws).reg.requirements.map(r => ({id: r.id, revision: r.revision, title: r.title, questions: r.questions.length}))); break;
     case 'review': out(review(ws, req('id'))); break;
     case 'trace': out(trace(ws)); break;
@@ -66,28 +215,68 @@ try {
     }
     case 'revise': {
       const r = getRequirement(ws, req('id'));
-      if (Number(req('revision')) !== r.revision) throw new IntentError('Expected revision mismatch', 'STALE_REVISION');
-      out(revise(ws, r.id, req('file'))); break;
+      out(revise(ws, r.id, req('file'), {...inputOpts, expectedRevision: req('revision')})); break;
     }
     case 'approve': out(approve(ws, req('id'), human())); break;
-    case 'link': out(link(ws, req('id'), {kind: req('kind'), ref: req('ref'), revision: req('revision'), outcome: opts.outcome})); break;
+    case 'link': out(link(ws, req('id'), {kind: req('kind'), ref: req('ref'), revision: req('revision'), outcome: opts.outcome, allowSensitive: opts['allow-sensitive'] === true, privacy})); break;
     case 'attest': out(attest(ws, req('id'), human())); break;
+    case 'revoke': out(revoke(ws, req('id'), voidInput())); break;
+    case 'unlink': out(revoke(ws, req('id'), {target: 'link', n: req('link'), reviewer: req('reviewer'), reason: req('reason'), confirmHuman: opts['confirm-human'] === true, privacy})); break;
+    case 'supersede': out(supersede(ws, req('id'), {n: req('link'), ref: req('ref'), revision: req('revision'), outcome: opts.outcome, reviewer: req('reviewer'), reason: req('reason'), confirmHuman: opts['confirm-human'] === true, allowSensitive: opts['allow-sensitive'] === true, privacy})); break;
     case 'report': out(generate(ws, typeof opts.out === 'string' ? opts.out : undefined).outputs); break;
     case 'audit': {
-      const {report, files} = writeAuditReports(ws, typeof opts.out === 'string' ? opts.out : undefined);
+      const failOn = opts['fail-on'] ?? 'fail';
+      if (!['fail', 'findings', 'never'].includes(failOn)) throw new IntentError('--fail-on must be fail, findings or never', 'INVALID_FLAG_VALUE');
+      if (opts.sign && typeof opts.key !== 'string') throw new IntentError('--sign needs --key private.pem. Make one with: intentsutra keygen', 'MISSING_ARG');
+      const signingKeyPem = opts.sign ? readPem(opts.key, ws) : undefined;
+      const {report, files} = writeAuditReports(ws, typeof opts.out === 'string' ? opts.out : undefined, {signingKeyPem});
       const chain = verifyAudit(load(ws).s.audit);
       if (!opts.quiet) out({...chain, verdict: report.verdict, summary: report.summary, files});
-      if (opts.strict && report.verdict === 'FAIL') process.exitCode = 2;
+      if ((failOn !== 'never' || opts.strict) && report.verdict === 'FAIL') process.exitCode = 2;
+      if (failOn === 'findings' && report.verdict !== 'PASS') process.exitCode = 2;
       break;
     }
     case 'verify': {
-      const file = req('report');
-      const v = verifyAuditReport(readJson(path.resolve(ws, file)));
+      const file = path.resolve(ws, req('report'));
+      const report = readJson(file);
+      const sigFile = typeof opts.signature === 'string' ? path.resolve(ws, opts.signature) : file.replace(/\.json$/, '.sig.json');
+      const signature = fs.existsSync(sigFile) ? readJson(sigFile) : undefined;
+      const wantsTrust = typeof opts.key === 'string' || opts['against-workspace'] === true;
+      const v = verifyAuditReport(report, {signature, publicKey: typeof opts.key === 'string' ? readPem(opts.key, ws) : undefined, workspace: opts['against-workspace'] ? ws : undefined});
       out(v);
-      if (!v.valid) process.exitCode = 1;
+      if (!v.sealIntact || (wantsTrust && !v.trusted)) process.exitCode = 1;
       break;
     }
-    case 'doctor': out({node: process.version, minimumNode22: Number(process.versions.node.split('.')[0]) >= 22, offline: true, runtimeDependencies: 0, ideAdapters: HOSTS, hostExecutionVerified: false, serverMode: 'authenticated-loopback-read-only'}); break;
+    case 'keygen': {
+      const dir = path.resolve(ws, typeof opts.out === 'string' ? opts.out : '.');
+      fs.mkdirSync(dir, {recursive: true});
+      const {privatePem, publicPem} = generateSigningKey();
+      const priv = path.join(dir, 'intentsutra-signing.key'), pub = path.join(dir, 'intentsutra-signing.pub');
+      for (const f of [priv, pub]) if (fs.existsSync(f)) throw new IntentError(`${path.basename(f)} already exists; refusing to overwrite a key`, 'EXISTS');
+      fs.writeFileSync(priv, privatePem, {flag: 'wx', mode: 0o600});
+      fs.writeFileSync(pub, publicPem, {flag: 'wx', mode: 0o644});
+      out({privateKey: priv, publicKey: pub, keyId: keyId(publicPem), warning: 'Keep the private key out of git. Anyone with it can sign reports as you.'});
+      break;
+    }
+    case 'repair': out(repair(ws, {confirmHuman: opts['confirm-human'] === true})); break;
+    case 'migrate': out(migrate(ws, {write: opts.write === true})); break;
+    case 'scan-secrets': {
+      const r = scanWorkspace(ws, {privacy, paths: typeof opts.path === 'string' ? [opts.path] : []});
+      out(r);
+      if (!r.clean) process.exitCode = 2;
+      break;
+    }
+    case 'verify-pack': {
+      const r = verifyPack(typeof opts.path === 'string' ? path.resolve(opts.path) : undefined);
+      out(r);
+      if (!r.clean) process.exitCode = 2;
+      break;
+    }
+    case 'doctor': {
+      const policy = loadPolicy();
+      out({version: VERSION, node: process.version, minimumNode22: Number(process.versions.node.split('.')[0]) >= 22, offline: true, runtimeDependencies: 0, secretPatterns: PATTERN_COUNT, policySha256: policy.sha256, ideAdapters: HOSTS, hostExecutionVerified: false, serverMode: 'authenticated-loopback-read-only'});
+      break;
+    }
     case 'serve': {
       const token = typeof opts.token === 'string' ? opts.token : process.env.INTENTSUTRA_TOKEN;
       if (!token) throw new IntentError('Set INTENTSUTRA_TOKEN or --token', 'MISSING_TOKEN');
@@ -97,10 +286,18 @@ try {
       server.on('listening', () => console.log(`IntentSutra read-only server listening at http://127.0.0.1:${server.address().port}`));
       break;
     }
-    case 'install-ide': out(installIde(req('target'), req('host'), {force: opts.force === true})); break;
-    default: throw new IntentError('Unknown command; use help', 'INVALID_COMMAND');
+    case 'install-ide': {
+      const target = req('target');
+      if (opts.check) out(checkInstall(target));
+      else out(installIde(target, req('host'), {force: opts.force === true, dryRun: opts['dry-run'] === true}));
+      break;
+    }
+    case 'uninstall-ide': out(uninstallIde(req('target'), {force: opts.force === true, dryRun: opts['dry-run'] === true})); break;
+    case 'completion': process.stdout.write(completion(req('shell'))); break;
+    /* node:coverage ignore next */
+    default: throw new IntentError('Unknown command', 'INVALID_COMMAND');
   }
-} catch (e) {
-  console.error(`${e.code ?? 'ERROR'}: ${e.message}`);
-  process.exitCode = 1;
 }
+
+const argv = process.argv.slice(2);
+try { main(argv); } catch (e) { failure(e, argv.includes('--json')); }

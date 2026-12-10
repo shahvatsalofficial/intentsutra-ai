@@ -18,11 +18,13 @@ const editRegistry = (t, fn) => {
   fn(reg);
   fs.writeFileSync(f, JSON.stringify(reg, null, 2));
 };
+const PASS_TAP = 'TAP version 13\n1..1\nok 1 - requirement works\n';
+const FAIL_TAP = 'TAP version 13\n1..1\nnot ok 1 - requirement fails\n';
 function full(t) {
-  fixture(t.path, 'impl.js', 'code'); fixture(t.path, 'run.txt', 'passed log'); fixture(t.path, 'rel.txt', 'release note');
+  fixture(t.path, 'impl.js', 'code'); fixture(t.path, 'run.tap', PASS_TAP); fixture(t.path, 'rel.txt', 'release note');
   approve(t.path, t.id, human);
   link(t.path, t.id, {kind: 'code', ref: 'impl.js', revision: 1});
-  link(t.path, t.id, {kind: 'test-run', ref: 'run.txt', revision: 1, outcome: 'passed'});
+  link(t.path, t.id, {kind: 'test-run', ref: 'run.tap', revision: 1});
   link(t.path, t.id, {kind: 'release', ref: 'rel.txt', revision: 1, outcome: 'released'});
   attest(t.path, t.id, human);
 }
@@ -52,7 +54,7 @@ test('legitimate full evidence lifecycle audits clean and stays labeled unverifi
 test('registry edited without an audit event is detected (silent approval forgery)', () => {
   const t = withReq(req);
   try {
-    editRegistry(t, r => r.requirements[0].approvals.push({revision: 1, reviewer: 'Mallory', note: 'x', time: 'now', kind: 'local-self-attested-approval', identityVerified: false}));
+    editRegistry(t, r => r.requirements[0].approvals.push({revision: 1, reviewer: 'Mallory', note: 'x', time: new Date().toISOString(), kind: 'local-self-attested-approval', identityVerified: false}));
     const a = runAudit(t.path);
     assert.equal(a.verdict, 'FAIL');
     assert.equal(check(a, 'AUD-08').status, 'fail');
@@ -71,8 +73,8 @@ test('forged identityVerified=true is flagged', () => {
 test('upgraded imported test-run label is flagged', () => {
   const t = withReq(req);
   try {
-    fixture(t.path, 'run.txt', 'log');
-    link(t.path, t.id, {kind: 'test-run', ref: 'run.txt', revision: 1, outcome: 'passed'});
+    fixture(t.path, 'run.tap', PASS_TAP);
+    link(t.path, t.id, {kind: 'test-run', ref: 'run.tap', revision: 1});
     editRegistry(t, r => { r.requirements[0].links[0].provenance = 'verified-by-ci'; });
     assert.equal(check(runAudit(t.path), 'AUD-06').status, 'fail');
   } finally { t.clean(); }
@@ -135,10 +137,10 @@ test('audit report seal verifies and detects modification', () => {
   const t = withReq(req);
   try {
     const a = JSON.parse(JSON.stringify(runAudit(t.path)));
-    assert.equal(verifyAuditReport(a).valid, true);
+    assert.equal(verifyAuditReport(a).sealIntact, true);
     a.verdict = 'PASS-FORGED';
-    assert.equal(verifyAuditReport(a).valid, false);
-    assert.equal(verifyAuditReport({}).valid, false);
+    assert.equal(verifyAuditReport(a).sealIntact, false);
+    assert.equal(verifyAuditReport({}).sealIntact, false);
   } finally { t.clean(); }
 });
 
@@ -148,7 +150,7 @@ test('audit HTML and Markdown escape hostile titles and pipes', () => {
     init(t.path);
     fixture(t.path, 'e.json', JSON.stringify({...req, id: 'REQ-EVIL-001', title: '<script>alert(1)</script> | x'}));
     ingest(t.path, 'e.json');
-    editRegistry(t, r => { r.requirements[0].links.push({kind: 'code', ref: '<img src=x onerror=1>', revision: 1, provenance: 'x'}); });
+    editRegistry(t, r => { r.requirements[0].links.push({kind: 'code', ref: '<img src=x onerror=1>', revision: 1, time: new Date().toISOString(), provenance: 'x', outcome: 'unknown'}); });
     const a = runAudit(t.path);
     assert.ok(!auditHtml(a).includes('<script>alert'));
     assert.ok(!auditHtml(a).includes('<img src=x'));
@@ -182,7 +184,7 @@ test('CLI: audit writes three reports, verify passes, tampered report fails veri
 test('CLI: --strict exits 2 on FAIL verdict', () => {
   const t = withReq(req);
   try {
-    editRegistry(t, r => r.requirements[0].approvals.push({revision: 1, identityVerified: false}));
+    editRegistry(t, r => r.requirements[0].approvals.push({revision: 1, reviewer: 'Mallory', note: 'x', time: new Date().toISOString(), kind: 'local-self-attested-approval', identityVerified: false}));
     assert.equal(cli(['audit', '--quiet', '--strict'], t.path).status, 2);
   } finally { t.clean(); }
 });

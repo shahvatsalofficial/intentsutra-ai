@@ -1,3 +1,11 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-horizontal-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/brand/logo-horizontal-light.svg">
+    <img alt="IntentSutra AI" src="assets/brand/logo-horizontal-light.svg" width="420">
+  </picture>
+</p>
+
 # IntentSutra AI
 
 **From Intent to Evidence. From Requirements to Confidence.**

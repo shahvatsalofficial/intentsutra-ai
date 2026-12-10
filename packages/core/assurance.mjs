@@ -2,22 +2,39 @@
 // It never trusts registry-derived labels; it recomputes hashes, states and registry/audit consistency.
 import fs from 'node:fs';
 import path from 'node:path';
-import {load} from './registry.mjs';
+import crypto from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {load, activeSet} from './registry.mjs';
 import {verifyAudit} from './audit.mjs';
 import {traceRequirement} from './trace.mjs';
-import {hashObject, sha256, canonical, escapeHtml, mdCell as md, writeTextAtomic, now, IntentError, readFileBounded} from './common.mjs';
+import {hashObject, sha256, canonical, escapeHtml, mdCell as md, writeTextAtomic, now, readFileBounded, readJson, isPlainObject, workspaceState, inside} from './common.mjs';
+import {IntentError} from './errors.mjs';
+import {CONTENT_KEYS} from './requirements.mjs';
+import {scanHidden, describeHidden} from './unicode.mjs';
+import {findSecrets} from './secrets.mjs';
+import {parseTestResult} from './testresults.mjs';
+import {loadPolicy, policyViolations} from './policy.mjs';
+import {withLock} from './store.mjs';
 
 export const AUDIT_SCHEMA_VERSION = '1.0';
 const SEVERITY_ORDER = ['critical', 'high', 'medium', 'low', 'info'];
-const CONTENT_KEYS = ['title', 'actor', 'trigger', 'behavior', 'constraints', 'acceptance', 'sourceNote'];
-
+const TOOL_VERSION = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version;
+function gitCommit(root) {
+  try {
+    const out = execFileSync('git', ['rev-parse', 'HEAD'], {cwd: root, stdio: ['ignore', 'pipe', 'ignore'], timeout: 3000, encoding: 'utf8'}).trim();
+    return /^[0-9a-f]{40,64}$/.test(out) ? out : null;
+  } catch { return null; }
+}
 function readEvents(file) {
   if (!fs.existsSync(file)) return [];
   return readFileBounded(file, 50 * 1024 * 1024).split('\n').filter(l => l.trim()).map(l => JSON.parse(l));
 }
 
 export function runAudit(workspace) {
-  const {s, reg} = load(workspace);
+  const s = workspaceState(workspace);
+  if (!fs.existsSync(s.registry)) throw new IntentError('Run init first', 'NOT_INITIALIZED');
+  const reg = readJson(s.registry);
+  if (!isPlainObject(reg) || !Array.isArray(reg.requirements)) throw new IntentError('Invalid registry: expected requirements array', 'INVALID_REGISTRY');
   const chain = verifyAudit(s.audit);
   let events = [];
   try { events = chain.valid ? readEvents(s.audit) : []; } catch { /* chain already reported invalid */ }
@@ -70,9 +87,10 @@ export function runAudit(workspace) {
   if (chain.valid) for (const r of reg.requirements) {
     const exp = {
       approvals: [count('requirement.approval-self-attested', r.id), r.approvals.length],
-      links: [count('evidence.linked', r.id), r.links.length],
+      links: [count('evidence.linked', r.id) + count('evidence.superseded', r.id), r.links.length],
       attestations: [count('requirement.human-attested', r.id), (r.attestations ?? []).length],
-      revisions: [count('requirement.revised', r.id), r.revision - 1]
+      revisions: [count('requirement.revised', r.id), r.revision - 1],
+      revocations: [count('requirement.entry-voided', r.id) + count('evidence.superseded', r.id), (r.voids ?? []).length]
     };
     for (const [k, [ev, st]] of Object.entries(exp)) if (ev !== st) consistency.push(`${r.id}: registry has ${st} ${k} but audit log records ${ev}`);
     if (!events.some(e => e.action === 'requirements.ingested' && (e.details?.added ?? []).includes(r.id))) consistency.push(`${r.id}: no ingest event in audit log`);
@@ -96,13 +114,77 @@ export function runAudit(workspace) {
   }
   add('AUD-11', 'Evidence gaps and proof-by-proxy risks', 'medium', gaps, 'No proof-by-proxy gaps found');
 
+  const hiddenFailures = [];
+  for (const r of reg.requirements) {
+    const fields = [['title', r.title], ['actor', r.actor], ['trigger', r.trigger], ['behavior', r.behavior], ['sourceNote', r.sourceNote], ['owner', r.owner], ['priority', r.priority],
+      ...(r.constraints ?? []).map((v, i) => [`constraints[${i}]`, v]), ...(r.acceptance ?? []).map((v, i) => [`acceptance[${i}]`, v]),
+      ...r.approvals.flatMap((a, i) => [[`approvals[${i}].reviewer`, a.reviewer], [`approvals[${i}].note`, a.note]]),
+      ...(r.attestations ?? []).flatMap((a, i) => [[`attestations[${i}].reviewer`, a.reviewer], [`attestations[${i}].note`, a.note]]),
+      ...r.links.map((l, i) => [`links[${i}].ref`, l.ref])];
+    for (const [name, value] of fields) {
+      if (typeof value !== 'string') continue;
+      const hidden = scanHidden(value);
+      if (hidden.findings.length) hiddenFailures.push(`${r.id}: ${name} has hidden Unicode (${describeHidden(value)})`);
+    }
+  }
+  add('AUD-12', 'No hidden Unicode (tag characters, bidi controls, zero-width) in stored text', 'high', hiddenFailures, `${reg.requirements.length} requirement(s) scanned`,
+    'Look-alike letters from other scripts are refused on import but are not re-scanned here.');
+
+  const testFailures = [], testLegacy = [];
+  for (const {r, t} of rows) for (const e of t.currentEvidence) {
+    if (e.kind !== 'test-run') continue;
+    if (!e.testSummary) { if (e.outcome === 'passed' || e.outcome === 'failed') testLegacy.push(`${r.id}: test-run #${e.n} (${e.ref}) has a typed "${e.outcome}" outcome that was never parsed from the file; relink it with the current version`); continue; }
+    if (e.integrity !== 'hash-match') continue; // drift is reported by AUD-03
+    try {
+      const parsed = parseTestResult(readFileBounded(inside(s.root, e.ref), 20 * 1024 * 1024));
+      if (parsed.outcome !== e.outcome) testFailures.push(`${r.id}: test-run #${e.n} is recorded as ${e.outcome} but the file now parses as ${parsed.outcome}`);
+      if (e.outcome === 'passed' && !(parsed.total > 0 && parsed.passed > 0 && parsed.failed === 0)) testFailures.push(`${r.id}: test-run #${e.n} counts as passed but has ${parsed.passed} passing of ${parsed.total} test(s)`);
+    } catch (err) { testFailures.push(`${r.id}: test-run #${e.n} could not be re-read (${err.code ?? 'error'})`); }
+  }
+  add('AUD-13', 'Passed test runs re-parse from their files (no empty, zero-test or all-skipped passes)', 'high', testFailures, 'Every parsed test-run still yields its recorded outcome');
+  add('AUD-17', 'Test outcomes were parsed, not typed by hand', 'medium', testLegacy, 'No hand-typed test outcomes', 'Evidence linked before version 0.3.0 may carry a typed outcome.');
+
+  const voidFailures = [], seenVoid = new Set();
+  const plain = x => x ?? [];
+  for (const r of reg.requirements) {
+    const pools = {approval: plain(r.approvals), attestation: plain(r.attestations), link: plain(r.links)};
+    for (const [i, v] of plain(r.voids).entries()) {
+      const key = `${r.id}:${v.target}:${v.index}`;
+      if (seenVoid.has(key)) voidFailures.push(`${r.id}: ${v.target} #${v.index + 1} is revoked twice`);
+      seenVoid.add(key);
+      if (!pools[v.target] || v.index >= pools[v.target].length) voidFailures.push(`${r.id}: revocation ${i + 1} points at a missing ${v.target}`);
+      if (v.identityVerified !== false) voidFailures.push(`${r.id}: revocation ${i + 1} claims a verified identity`);
+    }
+    // Independent derivation: attested only if current approval + code + passed run + release survive ignoring every voided item.
+    const t = rows.find(x => x.r === r).t;
+    const va = activeSet(r, 'approval'), vt = activeSet(r, 'attestation');
+    const liveApproval = r.approvals.some((a, i) => !va.has(i) && a.revision === r.revision);
+    const liveAttest = plain(r.attestations).some((a, i) => !vt.has(i) && a.revision === r.revision);
+    if (t.state === 'human-attested-evidence-linked' && !(liveApproval && liveAttest)) voidFailures.push(`${r.id}: shows attested but its approval or attestation is revoked`);
+  }
+  add('AUD-14', 'Revoked items never count toward approval or attestation', 'high', voidFailures, 'All revocations are consistent and none is counted');
+
+  const policy = (() => { try { return policyViolations(loadPolicy()); } catch (err) { return [err.message]; } })();
+  add('AUD-15', 'Shipped approval policy keeps its safety invariants', 'critical', policy, 'approval-gates.json requires human approval and never infers completion');
+
+  const secretFailures = [];
+  for (const r of reg.requirements) {
+    const text = JSON.stringify({title: r.title, actor: r.actor, trigger: r.trigger, behavior: r.behavior, constraints: r.constraints, acceptance: r.acceptance, sourceNote: r.sourceNote, links: r.links.map(l => l.ref), approvals: r.approvals.map(a => [a.reviewer, a.note])});
+    const kinds = [...new Set(findSecrets(text, {privacy: 'balanced'}).map(h => h.kind))];
+    if (kinds.length) secretFailures.push(`${r.id}: stored text matches secret pattern(s): ${kinds.join(', ')} (values not shown)`);
+  }
+  add('AUD-16', 'No secret-like values stored in requirements or approvals', 'high', secretFailures, 'No secret patterns found in stored text', 'Pattern matching is heuristic; a clean result does not prove no secret is present.');
+
+  checks.sort((a, b) => a.id.localeCompare(b.id));
   const failed = checks.filter(c => c.status === 'fail');
   const sev = Object.fromEntries(SEVERITY_ORDER.map(k => [k, failed.filter(c => c.severity === k).length]));
   const verdict = sev.critical || sev.high ? 'FAIL' : sev.medium || sev.low ? 'PASS-WITH-FINDINGS' : 'PASS';
   const report = {
     schemaVersion: AUDIT_SCHEMA_VERSION,
     tool: 'intentsutra-ai',
+    toolVersion: TOOL_VERSION,
     generatedAt: now(),
+    source: {gitCommit: gitCommit(s.root)},
     projectId: reg.projectId,
     verdict,
     summary: {requirements: rows.length, checks: checks.length, passed: checks.length - failed.length, failed: failed.length, bySeverity: sev,
@@ -110,7 +192,7 @@ export function runAudit(workspace) {
     checks,
     requirements: rows.map(({r, t}) => ({id: r.id, revision: r.revision, state: t.state, contentHash: r.contentHash, staleEvidence: t.staleEvidenceCount, openQuestions: t.unansweredQuestions.length})),
     limitations: [
-      'Local reviewer identity is self-attested; there is no SSO or signature.',
+      'Local reviewer identity is self-attested; there is no SSO. The seal is a plain hash: it detects accidental edits, not forgery. Only a signature (audit --sign) checked with the signer\'s public key, or verify --against-workspace, can show who made a report or that it matches the workspace.',
       'Imported test-run and release outcomes are user-supplied claims; this tool never executes tests.',
       'The audit chain is tamper-evident for edits, not tamper-proof against a full rewrite.',
       'Secret redaction is heuristic. A PASS verdict is not a certification, legal opinion or proof that software is correct.'
@@ -120,11 +202,76 @@ export function runAudit(workspace) {
   return report;
 }
 
-export function verifyAuditReport(report) {
-  if (!report || report.schemaVersion !== AUDIT_SCHEMA_VERSION || typeof report.seal !== 'string') return {valid: false, error: 'Not an IntentSutra audit report'};
+const SEAL_NOTE = 'sealIntact only means the file was not edited by accident. Anyone can recompute a seal, so it does not prove who made the report or that it matches a real workspace. Use --key (signature) and --against-workspace for that.';
+
+/** Checks the seal. Optionally checks an Ed25519 signature against a trusted public key and the live workspace. */
+export function verifyAuditReport(report, {signature, publicKey, workspace} = {}) {
+  if (!report || report.schemaVersion !== AUDIT_SCHEMA_VERSION || typeof report.seal !== 'string') return {sealIntact: false, trusted: false, error: 'Not an IntentSutra audit report'};
   const {seal, ...rest} = report;
-  const expected = sha256(canonical({...rest, seal: undefined}));
-  return expected === seal ? {valid: true, seal, verdict: report.verdict} : {valid: false, error: 'Seal mismatch: report was modified after generation'};
+  const sealIntact = sha256(canonical({...rest, seal: undefined})) === seal;
+  const out = {sealIntact, verdict: report.verdict, note: SEAL_NOTE};
+  if (!sealIntact) { out.error = 'Seal mismatch: report was modified after generation'; out.trusted = false; return out; }
+  let trusted = false;
+  if (publicKey !== undefined) {
+    out.signature = verifySignature(report, signature, publicKey);
+    trusted = out.signature.valid;
+  } else out.signature = signature ? {present: true, keyId: signature.keyId, checked: false, note: 'No --key given, so the signer was not checked.'} : {present: false};
+  if (workspace !== undefined) {
+    out.workspace = verifyAgainstWorkspace(report, workspace);
+    trusted = (publicKey === undefined || trusted) && out.workspace.matches;
+  }
+  out.trusted = trusted && (publicKey !== undefined || workspace !== undefined);
+  if (!out.trusted) out.trustNote = 'Not trusted: pass --key <public key> and/or --against-workspace to prove origin or match.';
+  return out;
+}
+
+// ---------- signing (Ed25519, zero dependencies) ----------
+export const keyId = publicKeyPem => sha256(crypto.createPublicKey(publicKeyPem).export({type: 'spki', format: 'der'})).slice(0, 16);
+
+export function generateSigningKey() {
+  const {publicKey, privateKey} = crypto.generateKeyPairSync('ed25519');
+  return {publicPem: publicKey.export({type: 'spki', format: 'pem'}), privatePem: privateKey.export({type: 'pkcs8', format: 'pem'})};
+}
+
+export function signReport(report, privatePem) {
+  let key;
+  try { key = crypto.createPrivateKey(privatePem); if (key.asymmetricKeyType !== 'ed25519') throw new Error('not ed25519'); } catch { throw new IntentError('Signing key must be an Ed25519 private key in PEM form', 'INVALID_KEY'); }
+  const pub = crypto.createPublicKey(key).export({type: 'spki', format: 'pem'});
+  const signature = crypto.sign(null, Buffer.from(canonical(report)), key).toString('base64');
+  return {schemaVersion: '1.0', alg: 'ed25519', keyId: keyId(pub), signedAt: now(), covers: 'canonical JSON of the whole report including its seal', publicKey: pub, signature};
+}
+
+export function verifySignature(report, sig, publicPem) {
+  let key;
+  try { key = crypto.createPublicKey(publicPem); if (key.asymmetricKeyType !== 'ed25519') throw new Error('not ed25519'); } catch { throw new IntentError('--key must be an Ed25519 public key in PEM form', 'INVALID_KEY'); }
+  if (!sig || sig.alg !== 'ed25519' || typeof sig.signature !== 'string') return {valid: false, present: false, error: 'No signature file next to the report (audit-report.sig.json)'};
+  let ok = false;
+  try { ok = crypto.verify(null, Buffer.from(canonical(report)), key, Buffer.from(sig.signature, 'base64')); } catch { ok = false; }
+  const id = keyId(publicPem);
+  return ok ? {valid: true, present: true, keyId: id} : {valid: false, present: true, keyId: id, error: 'Signature does not match this report and this key. Do not trust the report.'};
+}
+
+// ---------- compare with the live workspace ----------
+export function verifyAgainstWorkspace(report, workspace) {
+  const {s} = load(workspace);
+  const chain = verifyAudit(s.audit, {collect: true});
+  const out = {chainValid: chain.valid, headInChain: false, advancedBy: 0, differences: [], matches: false};
+  const head = report.summary?.auditChainHead, count = report.summary?.auditEvents;
+  if (!chain.valid) { out.differences.push(`workspace audit chain is broken: ${chain.error}`); return out; }
+  if (!Number.isInteger(count) || count < 0 || count > chain.count) { out.differences.push(`report claims ${count} audit event(s) but the workspace has ${chain.count}`); return out; }
+  const atCount = count === 0 ? 'GENESIS' : chain.hashes[count - 1];
+  out.headInChain = atCount === head;
+  if (!out.headInChain) { out.differences.push('the report\'s audit chain head is not in this workspace\'s audit log'); return out; }
+  out.advancedBy = chain.count - count;
+  if (out.advancedBy) { out.note = `The workspace has ${out.advancedBy} newer audit event(s); the report is for an earlier state, so its verdict was not re-derived.`; out.matches = true; return out; }
+  const fresh = runAudit(workspace);
+  const cmp = (what, a, b) => { if (canonical(a) !== canonical(b)) out.differences.push(`${what}: report says ${JSON.stringify(a)}, workspace now gives ${JSON.stringify(b)}`); };
+  cmp('verdict', report.verdict, fresh.verdict);
+  cmp('summary', report.summary, fresh.summary);
+  cmp('check results', report.checks?.map(c => [c.id, c.status]), fresh.checks.map(c => [c.id, c.status]));
+  cmp('requirements', report.requirements, fresh.requirements);
+  out.matches = out.differences.length === 0;
+  return out;
 }
 
 export function auditMarkdown(a) {
@@ -154,7 +301,7 @@ export function auditHtml(a) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IntentSutra AI — Audit Report</title><style>:root{color-scheme:light dark;--bg:#f6f9fc;--fg:#14283a;--card:#fff;--line:#d5e0e9;--ok:#0a6b3a;--bad:#b3261e;--warn:#8a5a00}@media(prefers-color-scheme:dark){:root{--bg:#0e1a26;--fg:#e6eef5;--card:#15273a;--line:#2a4056;--ok:#4cd08a;--bad:#ff8a80;--warn:#f2c14e}}body{font:16px/1.55 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--fg);max-width:1100px;margin:auto;padding:1.5rem}header,main{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.4rem;margin-bottom:1.2rem}h1{margin:.2rem 0}.verdict{display:inline-block;font-weight:700;padding:.3rem .9rem;border-radius:999px;border:2px solid currentColor}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:.55rem;text-align:left;vertical-align:top}.wrap{overflow-x:auto}code{overflow-wrap:anywhere}.note{border-left:4px solid var(--warn);padding:.6rem 1rem;background:color-mix(in srgb,var(--warn) 12%,transparent)}:focus-visible{outline:3px solid #2a7de1;outline-offset:2px}@media print{body{background:#fff;color:#000}}</style></head><body><header><p>IntentSutra AI · by Vatsal Shah</p><h1>Independent Audit Report</h1><p><span class="verdict ${cls(a.verdict)}">${e(a.verdict)}</span></p><p>Project <code>${e(a.projectId)}</code> · ${e(a.generatedAt)}</p><p>Seal SHA-256: <code>${e(a.seal)}</code></p><p>${a.summary.requirements} requirements · ${a.summary.passed}/${a.summary.checks} checks passed · ${a.summary.auditEvents} audit events · ${a.summary.attested} human-attested</p></header><main><p class="note">Evidence-integrity review only — not a certification, compliance opinion, or proof that any requirement is implemented.</p><h2>Checks</h2><div class="wrap" role="region" aria-label="Audit checks" tabindex="0"><table><thead><tr><th scope="col">ID</th><th scope="col">Check</th><th scope="col">Severity</th><th scope="col">Result</th><th scope="col">Detail</th></tr></thead><tbody>${rows}</tbody></table></div><h2>Findings</h2>${bad}<h2>Requirements</h2><div class="wrap" role="region" aria-label="Requirements" tabindex="0"><table><thead><tr><th scope="col">ID</th><th scope="col">Rev</th><th scope="col">State</th><th scope="col">Stale links</th><th scope="col">Open questions</th></tr></thead><tbody>${reqs}</tbody></table></div><h2>Limitations</h2><ul>${a.limitations.map(x => `<li>${e(x)}</li>`).join('')}</ul></main></body></html>`;
 }
 
-export function writeAuditReports(workspace, outDir) {
+export function writeAuditReports(workspace, outDir, {signingKeyPem} = {}) {
   const {s} = load(workspace);
   const target = path.resolve(s.root, outDir ?? path.join('.intentsutra', 'reports'));
   if (target !== s.root && !target.startsWith(s.root + path.sep)) throw new IntentError('Report path outside workspace', 'PATH_ESCAPE');
@@ -162,10 +309,15 @@ export function writeAuditReports(workspace, outDir) {
     if (fs.existsSync(p) && fs.lstatSync(p).isSymbolicLink()) throw new IntentError('Symlink report directory refused', 'UNSAFE_OUTPUT');
   }
   fs.mkdirSync(target, {recursive: true});
-  const report = runAudit(workspace);
+  // The lock keeps the registry and the audit log in step while they are read.
+  const report = withLock(s, () => runAudit(workspace));
   const files = {json: path.join(target, 'audit-report.json'), markdown: path.join(target, 'audit-report.md'), html: path.join(target, 'audit-report.html')};
   writeTextAtomic(files.json, JSON.stringify(report, null, 2) + '\n');
   writeTextAtomic(files.markdown, auditMarkdown(report));
   writeTextAtomic(files.html, auditHtml(report));
+  if (signingKeyPem !== undefined) {
+    files.signature = path.join(target, 'audit-report.sig.json');
+    writeTextAtomic(files.signature, JSON.stringify(signReport(report, signingKeyPem), null, 2) + '\n');
+  }
   return {report, files};
 }

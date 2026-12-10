@@ -1,7 +1,7 @@
 $ intentsutra trace
 {
   "schemaVersion": "1.0",
-  "projectId": "intent-bac0b8a17f",
+  "projectId": "intent-dfcf1d7c0e",
   "summary": {
     "total": 5,
     "approved": 0,
@@ -31,6 +31,7 @@ $ intentsutra trace
       },
       "currentEvidence": [],
       "staleEvidenceCount": 3,
+      "voided": [],
       "unansweredQuestions": [
         "Who can invite whom, assign which roles, revoke invitations, and prevent privilege escalation?",
         "What happens when an invitation expires, is duplicated, is rejected, or delivery fails?"
@@ -54,6 +55,7 @@ $ intentsutra trace
       },
       "currentEvidence": [],
       "staleEvidenceCount": 0,
+      "voided": [],
       "unansweredQuestions": [
         "Who can invite whom, assign which roles, revoke invitations, and prevent privilege escalation?",
         "What happens when an invitation expires, is duplicated, is rejected, or delivery fails?"
@@ -77,6 +79,7 @@ $ intentsutra trace
       },
       "currentEvidence": [],
       "staleEvidenceCount": 0,
+      "voided": [],
       "unansweredQuestions": [
         "Who can invite whom, assign which roles, revoke invitations, and prevent privilege escalation?",
         "What happens when an invitation expires, is duplicated, is rejected, or delivery fails?"
@@ -100,6 +103,7 @@ $ intentsutra trace
       },
       "currentEvidence": [],
       "staleEvidenceCount": 0,
+      "voided": [],
       "unansweredQuestions": [
         "Who can invite whom, assign which roles, revoke invitations, and prevent privilege escalation?",
         "What happens when an invitation expires, is duplicated, is rejected, or delivery fails?"
@@ -123,6 +127,7 @@ $ intentsutra trace
       },
       "currentEvidence": [],
       "staleEvidenceCount": 0,
+      "voided": [],
       "unansweredQuestions": [
         "Who can invite whom, assign which roles, revoke invitations, and prevent privilege escalation?",
         "What happens when an invitation expires, is duplicated, is rejected, or delivery fails?"
