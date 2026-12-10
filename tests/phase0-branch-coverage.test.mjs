@@ -10,6 +10,8 @@ import {fileURLToPath} from 'node:url';
 import {IntentError, errorInfo} from '../packages/core/errors.mjs';
 import {validate} from '../packages/core/schema.mjs';
 import {evaluateTestRun} from '../packages/core/evidence.mjs';
+import {parseTestResult} from '../packages/core/testresults.mjs';
+import {policyViolations} from '../packages/core/policy.mjs';
 import {installIde, uninstallIde, HOSTS} from '../packages/core/installer.mjs';
 import {approve, link, revoke, supersede, migrate} from '../packages/core/registry.mjs';
 import {temp, fixture, withReq, req} from './helpers.mjs';
@@ -47,6 +49,21 @@ test('evaluateTestRun handles unknown fallback and outcome mismatch', () => {
   assert.equal(u.outcome, 'unknown');
   assert.throws(() => evaluateTestRun('unparsed log', 'passed'), /UNRECOGNIZED_TEST_RESULT|format/i);
   assert.throws(() => evaluateTestRun('TAP version 13\n1..1\nnot ok 1 - fail\n', 'passed'), /file says failed/i);
+  // Additional parser branches: 0-test suites, skipped, cypress, errors
+  assert.equal(parseTestResult('<testsuite tests="0" failures="0"></testsuite>').outcome, 'unknown');
+  assert.equal(parseTestResult('TAP version 13\n1..2\nok 1 - a # SKIP\nok 2 - b\n').skipped, 1);
+  assert.equal(parseTestResult(JSON.stringify({numTotalTests: 1, numPassedTests: 0, numFailedTests: 1, numPendingTests: 0, testResults: []})).outcome, 'failed');
+  assert.equal(parseTestResult(JSON.stringify({stats: {tests: 2, passes: 1, failures: 1, pending: 0}, tests: []})).outcome, 'failed');
+  assert.equal(parseTestResult('<TestRun><ResultSummary><Counters total="1" passed="0" failed="1"/></ResultSummary></TestRun>').outcome, 'failed');
+  // Policy violation branches
+  assert.ok(policyViolations({
+    neverAutoApprove: false,
+    neverAutoMarkCompleted: false,
+    forbidIdentityVerified: false,
+    requireHumanConfirmationForApproval: false,
+    requireHumanConfirmationForAttestation: false,
+    attestationRequires: {approvalForCurrentRevision: false, evidence: []}
+  }).length >= 5);
 });
 
 test('reviewer allow-list, duplicate attestation and invalid void errors', () => {
