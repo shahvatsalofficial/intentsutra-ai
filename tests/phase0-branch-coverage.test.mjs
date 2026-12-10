@@ -10,6 +10,8 @@ import {fileURLToPath} from 'node:url';
 import {IntentError, errorInfo} from '../packages/core/errors.mjs';
 import {validate} from '../packages/core/schema.mjs';
 import {evaluateTestRun} from '../packages/core/evidence.mjs';
+import {checkEvidenceFile} from '../packages/core/evidence.mjs';
+import {describeHidden, scanHidden, stripHidden} from '../packages/core/unicode.mjs';
 import {parseTestResult} from '../packages/core/testresults.mjs';
 import {loadPolicy, policyViolations} from '../packages/core/policy.mjs';
 import {installIde, uninstallIde, HOSTS} from '../packages/core/installer.mjs';
@@ -131,5 +133,14 @@ test('CLI edge flags: duplicate flag, boolean=false, empty value, keygen, scan-s
     assert.equal(cli(['install-ide', '--target', ideDir, '--host', 'cursor'], t.path).status, 0);
     assert.equal(cli(['install-ide', '--target', ideDir, '--check'], t.path).status, 0);
     assert.equal(cli(['uninstall-ide', '--target', ideDir], t.path).status, 0);
+    assert.equal(cli(['review', '--id', t.id], t.path).status, 0);
+    assert.equal(cli(['trace'], t.path).status, 0);
+    assert.equal(cli(['doctor'], t.path).status, 0);
+    assert.equal(cli(['help'], t.path).status, 0);
+    // Extra unicode + evidence branches
+    assert.equal(stripHidden('plain text'), 'plain text');
+    assert.equal(scanHidden('\uFEFFplain').findings.length, 0);
+    assert.ok(describeHidden(scanHidden('a\u200Bb\u202Ec')).length > 0);
+    assert.throws(() => checkEvidenceFile('key.txt', '-----BEGIN RSA PRIVATE KEY-----\nabc\n-----END RSA PRIVATE KEY-----', {kind: 'code'}), /private key|SENSITIVE_FILE/i);
   } finally { t.clean(); }
 });
