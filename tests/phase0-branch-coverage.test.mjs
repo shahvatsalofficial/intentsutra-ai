@@ -140,7 +140,9 @@ test('CLI edge flags: duplicate flag, boolean=false, empty value, keygen, scan-s
     // Extra unicode + evidence branches
     assert.equal(stripHidden('plain text'), 'plain text');
     assert.equal(scanHidden('\uFEFFplain').findings.length, 0);
-    assert.ok(describeHidden(scanHidden('a\u200Bb\u202Ec')).length > 0);
+    assert.ok(describeHidden(scanHidden('a\u200Bb\u202Ec').findings).length > 0);
     assert.throws(() => checkEvidenceFile('key.txt', '-----BEGIN RSA PRIVATE KEY-----\nabc\n-----END RSA PRIVATE KEY-----', {kind: 'code'}), /private key|SENSITIVE_FILE/i);
+    assert.throws(() => checkEvidenceFile('empty.txt', '', {kind: 'test-run'}), /empty/i);
+    assert.equal(checkEvidenceFile('ok.js', 'const x = 1;', {kind: 'code'}).sensitiveOverride, undefined);
   } finally { t.clean(); }
 });
