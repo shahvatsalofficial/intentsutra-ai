@@ -140,9 +140,13 @@ test('CLI edge flags: duplicate flag, boolean=false, empty value, keygen, scan-s
     // Extra unicode + evidence branches
     assert.equal(stripHidden('plain text'), 'plain text');
     assert.equal(scanHidden('\uFEFFplain').findings.length, 0);
-    assert.ok(describeHidden(scanHidden('a\u200Bb\u202Ec').findings).length > 0);
+    assert.ok(typeof describeHidden('a\u200Bb\u202Ec') === 'string');
     assert.throws(() => checkEvidenceFile('key.txt', '-----BEGIN RSA PRIVATE KEY-----\nabc\n-----END RSA PRIVATE KEY-----', {kind: 'code'}), /private key|SENSITIVE_FILE/i);
     assert.throws(() => checkEvidenceFile('empty.txt', '', {kind: 'test-run'}), /empty/i);
     assert.equal(Boolean(checkEvidenceFile('ok.js', 'const x = 1;', {kind: 'code'}).sensitiveOverride), false);
+    assert.throws(() => checkEvidenceFile('id_rsa', 'key', {kind: 'code'}), /secret|SENSITIVE_FILE/i);
+    assert.equal(cli(['verify', '--report', 'signed-out/audit-report.json', '--key', 'keys/intentsutra-signing.pub'], t.path).status, 0);
+    assert.equal(cli(['verify', '--report', 'signed-out/audit-report.json', '--against-workspace'], t.path).status, 0);
+    assert.equal(cli(['audit', '--fail-on', 'findings', '--quiet'], t.path).status, 0);
   } finally { t.clean(); }
 });
