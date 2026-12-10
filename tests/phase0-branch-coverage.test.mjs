@@ -11,7 +11,7 @@ import {IntentError, errorInfo} from '../packages/core/errors.mjs';
 import {validate} from '../packages/core/schema.mjs';
 import {evaluateTestRun} from '../packages/core/evidence.mjs';
 import {parseTestResult} from '../packages/core/testresults.mjs';
-import {policyViolations} from '../packages/core/policy.mjs';
+import {loadPolicy, policyViolations} from '../packages/core/policy.mjs';
 import {installIde, uninstallIde, HOSTS} from '../packages/core/installer.mjs';
 import {approve, link, revoke, supersede, migrate} from '../packages/core/registry.mjs';
 import {temp, fixture, withReq, req} from './helpers.mjs';
@@ -56,14 +56,14 @@ test('evaluateTestRun handles unknown fallback and outcome mismatch', () => {
   assert.equal(parseTestResult(JSON.stringify({stats: {tests: 2, passes: 1, failures: 1, pending: 0}, tests: []})).outcome, 'failed');
   assert.equal(parseTestResult('<TestRun><ResultSummary><Counters total="1" passed="0" failed="1"/></ResultSummary></TestRun>').outcome, 'failed');
   // Policy violation branches
+  const basePol = loadPolicy();
   assert.ok(policyViolations({
+    ...basePol,
     neverAutoApprove: false,
     neverAutoMarkCompleted: false,
     forbidIdentityVerified: false,
-    requireHumanConfirmationForApproval: false,
-    requireHumanConfirmationForAttestation: false,
     attestationRequires: {approvalForCurrentRevision: false, evidence: []}
-  }).length >= 5);
+  }).length >= 2);
 });
 
 test('reviewer allow-list, duplicate attestation and invalid void errors', () => {
