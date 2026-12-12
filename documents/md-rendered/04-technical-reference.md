@@ -16,6 +16,8 @@ npm install -g intentsutra-ai        # installs `intentsutra` and `intentsutra-a
 |---|---|
 | `init` | create `.intentsutra/` in the workspace |
 | `ingest --file F` | import `.md`, `.txt` or `.json` (object, array, or `{requirements: []}`; max 500 items) |
+| `import-interop --file F [--format doorstop\|strictdoc\|oft\|reqif]` | offline subset import of a Doorstop YAML file or directory, a StrictDoc `.sdoc`, OpenFastTrace `.oft`/`.tags`, or ReqIF. Max 500 files and 500 items. Symlinks refused |
+| `export-interop --format reqif\|markdown --out FILE` | write ReqIF or a Markdown traceability matrix inside the workspace |
 | `list` / `review --id` | list requirements; show questions and draft acceptance |
 | `revise --id --file --revision N` | new revision when canonical content changed |
 | `approve --id --revision N --reviewer --note --confirm-human` | self-attested approval |
@@ -24,8 +26,14 @@ npm install -g intentsutra-ai        # installs `intentsutra` and `intentsutra-a
 | `trace` / `impact --id` | derived state; stale approvals and links |
 | `report [--out DIR]` | traceability JSON, MD, HTML, feature file, questions, assumptions, manifest |
 | `audit [--out DIR] [--quiet] [--strict]` | independent audit: `audit-report.json`, `.md`, `.html` |
-| `verify --report FILE` | check an audit report seal |
-| `serve [--token T] [--port P]` | read-only loopback API (also `INTENTSUTRA_TOKEN`) |
+| `verify --report FILE [--key public.pem] [--against-workspace]` | check an audit report seal; with `--key`, check the Ed25519 signature |
+| `keygen [--out DIR]` | write an Ed25519 key pair |
+| `repair [--confirm-human]` | clear a stale lock, finish a half-written change, quarantine a damaged audit tail |
+| `migrate [--write]` | show or apply a registry schema migration |
+| `scan-secrets [--path DIR]` | list secret-like text; values are never printed |
+| `verify-pack [--path ROOT]` | refuse hidden Unicode in shipped agent, skill and rule files |
+| `revoke` / `unlink` / `supersede` | void an approval, attestation or link; the old record stays |
+| `serve [--token T] [--port P]` | read-only loopback API (also `INTENTSUTRA_TOKEN`); `HEAD` is supported |
 | `install-ide --target DIR --host H [--force]` | project-local instruction pack |
 | `doctor`, `--version`, `help` | diagnostics |
 

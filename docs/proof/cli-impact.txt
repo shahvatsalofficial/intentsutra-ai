@@ -6,7 +6,7 @@ $ intentsutra impact --id REQ-TEAM-001
     {
       "revision": 1,
       "contentHash": "1b4b00646b3cedb20ca2bbe077ba7556775e10f300e0b74deea7600ce4539e16",
-      "changedAt": "2026-12-10T17:38:54.686Z"
+      "changedAt": "2026-12-12T20:18:59.608Z"
     }
   ],
   "staleApprovals": 1,

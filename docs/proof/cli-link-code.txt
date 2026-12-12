@@ -3,10 +3,14 @@ $ intentsutra link --id REQ-TEAM-001 --revision 1 --kind code --ref impl.js
   "kind": "code",
   "ref": "impl.js",
   "revision": 1,
-  "time": "2026-12-04T04:53:21.103Z",
+  "time": "2026-12-12T20:18:41.674Z",
   "provenance": "local-file-hash-observed",
   "outcome": "unknown",
-  "sha256": "5ed39ad7fc64364476926b32fc2bcc7a8b11db06b0b5683909fcf9223f28d11b"
+  "sha256": "5ed39ad7fc64364476926b32fc2bcc7a8b11db06b0b5683909fcf9223f28d11b",
+  "n": 1
 }
+
+[stderr]
+workspace: C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-hI5CFb
 
 [exit 0]

@@ -35,14 +35,14 @@ export const DIAGRAMS = {
 
   audit: () => svg(780, 280, 'Independent audit: the registry, the audit log and the evidence files are read separately. The auditor recomputes hashes and cross-checks the registry against the log. If a registry entry has no matching audit event the verdict is FAIL; otherwise PASS or PASS with findings. The report is sealed with SHA-256.',
     box(10, 20, 150, 56, 'Registry', 'requirements.json') + box(10, 110, 150, 56, 'Audit log', 'audit.jsonl, hash chain') + box(10, 200, 150, 56, 'Evidence files', 'workspace files') +
-    box(230, 100, 190, 76, 'Independent auditor', '11 checks, recomputes', 'br') +
+    box(230, 100, 190, 76, 'Independent auditor', '17 checks, recomputes', 'br') +
     diamond(540, 138, 130, 96, 'Explained?') + box(640, 20, 130, 56, 'PASS', 'no failures', 'ok') + box(640, 100, 130, 76, 'FAIL', 'edit without a matching event', 'bad') + box(640, 200, 130, 56, 'Sealed report', 'JSON · MD · HTML', 'ok') +
     arrow('M160 48 C200 48 200 124 230 124') + arrow('M160 138 H230') + arrow('M160 228 C200 228 200 152 230 152') + arrow('M420 138 H475') + arrow('M540 90 V48 H640') + arrow('M605 138 H640') + arrow('M540 186 V228 H640') +
     txt(560, 64, 'yes', 't2', 'start') + txt(612, 130, 'no', 't2', 'start')),
 
   arch: () => svg(780, 330, 'Architecture: the CLI and the loopback server call the core modules. Core contains the registry, requirements parser, trace evaluator, reports, assurance auditor, audit chain and installer. Data is stored in .intentsutra.',
     box(180, 10, 180, 50, 'CLI', 'packages/cli', 'br') + box(420, 10, 180, 50, 'Server', 'loopback, read-only', 'br') +
-    box(10, 120, 130, 56, 'registry', 'init, ingest, revise') + box(155, 120, 130, 56, 'requirements', 'parser, questions') + box(300, 120, 130, 56, 'trace', 'state, impact') + box(445, 120, 130, 56, 'reports', 'JSON · MD · HTML') + box(590, 120, 180, 56, 'assurance', '11 checks, seal', 'ok') +
+    box(10, 120, 130, 56, 'registry', 'init, ingest, revise') + box(155, 120, 130, 56, 'requirements', 'parser, questions') + box(300, 120, 130, 56, 'trace', 'state, impact') + box(445, 120, 130, 56, 'reports', 'JSON · MD · HTML') + box(590, 120, 180, 56, 'assurance', '17 checks, seal', 'ok') +
     box(10, 230, 180, 50, 'audit chain', 'audit.jsonl', 'warn') + box(210, 230, 180, 50, 'common', 'hash, paths, redaction') + box(410, 230, 180, 50, 'installer', 'IDE instruction packs') + box(610, 230, 160, 50, '.intentsutra/', 'registry + log', 'zone') +
     arrow('M270 60 V90 H75 V120') + arrow('M270 60 V120') + arrow('M270 60 V90 H365 V120') + arrow('M270 60 V90 H510 V120') + arrow('M270 60 V90 H680 V120') + arrow('M510 60 V90') + arrow('M75 176 V230', true) + arrow('M365 176 V204 H300 V230', true) + arrow('M680 176 V230', true) +
     txt(390, 316, 'dependency direction: cli and server depend on core; core never depends on the CLI', 't2')),

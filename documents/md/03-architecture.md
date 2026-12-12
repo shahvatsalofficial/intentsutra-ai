@@ -29,7 +29,8 @@
 | `packages/core/registry.mjs` | init, ingest, revise, approve, link, attest; every mutation appends an audit event |
 | `packages/core/trace.mjs` | per-requirement state, evidence integrity re-check, impact |
 | `packages/core/reports.mjs` | JSON, Markdown, HTML traceability and companion artifacts |
-| `packages/core/assurance.mjs` | independent audit: 11 checks, severity, seal, JSON/MD/HTML |
+| `packages/core/assurance.mjs` | independent audit: 17 checks (AUD-01..17), severity, seal, JSON/MD/HTML |
+| `packages/core/interop.mjs` | offline subset import/export for Doorstop, StrictDoc, OpenFastTrace and ReqIF |
 | `packages/core/audit.mjs` | hash-chained JSONL log |
 | `packages/core/installer.mjs` | project-local IDE instruction packs |
 | `packages/server/server.mjs` | read-only authenticated loopback API |

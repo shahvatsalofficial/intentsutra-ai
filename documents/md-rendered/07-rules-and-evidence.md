@@ -1,6 +1,6 @@
 # Rules and Evidence Model
 
-> The ten rules split into enforced, guidance and not implemented; evidence kinds, trust labels and the eleven audit checks.
+> The ten rules split into enforced, guidance and not implemented; evidence kinds, trust labels and the seventeen audit checks (AUD-01 through AUD-17).
 
 ## Ten rules
 Each rule is a policy. The table separates what **code enforces**, what is **guidance**, and what is **not implemented**, so no rule is overstated.
@@ -55,3 +55,9 @@ When a revision changes canonical content (`title, actor, trigger, behavior, con
 | AUD-09 | sources untrusted-labelled and hash-pinned | medium |
 | AUD-10 | stale evidence visible (informational) | info |
 | AUD-11 | proof-by-proxy gaps (test file without pass, PR without code, approval with open questions) | medium |
+| AUD-12 | no hidden Unicode in stored text | high |
+| AUD-13 | passed test runs re-parse from their files | high |
+| AUD-14 | revoked items never count toward approval or attestation | high |
+| AUD-15 | shipped approval policy keeps its safety invariants | critical |
+| AUD-16 | no secret-like values stored in requirements or approvals | high |
+| AUD-17 | test outcomes were parsed, not typed by hand | medium |
