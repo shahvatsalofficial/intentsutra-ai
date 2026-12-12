@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Vatsal Shah
+# OpenFastTrace-shaped sample. IntentSutra reads [specobject] blocks with id and [text].
+
+[specobject]
+id: REQ-OFT-1
+[text]
+The trace shall name the source file.
+[/text]
+[/specobject]

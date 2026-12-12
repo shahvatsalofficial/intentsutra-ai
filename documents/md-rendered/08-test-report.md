@@ -2,17 +2,17 @@
 
 > Recorded test, audit and fuzz results with the exact machine, plus defects found and fixed.
 
-Recorded by `npm run proof` on **2026-12-10T17:42:49.310Z**, Node **v24.15.0**, **win32/x64**, IntentSutra **0.3.0**. Raw output: [test-results/test-run.tap](test-results/test-run.tap). Nothing here is hand-edited.
+Recorded by `npm run proof` on **2026-12-12T20:20:00.953Z**, Node **v24.15.0**, **win32/x64**, IntentSutra **0.4.0**. Raw output: [test-results/test-run.tap](test-results/test-run.tap). Nothing here is hand-edited.
 
 ## Summary
 | Suite | Result |
 |---|---|
-| Automated tests (`node --test`) | 152 total, **147 passed**, 3 failed, 2 skipped |
+| Automated tests (`node --test`) | 161 total, **158 passed**, 0 failed, 3 skipped |
 | Independent audit (honest demo workspace) | 17 checks: 17 passed, 0 failed; verdict `PASS` |
 | Independent audit (after silent registry edit) | verdict `FAIL` |
 | Fuzzing, fixed seed | 5398 generated inputs; 0 unexpected exceptions or undetected tampering |
 
-The 2 skipped tests create **file** symlinks, which Windows forbids without Developer Mode. They are reported as skipped, not passed. Directory-link tests use junctions and ran.
+The 3 skipped tests create **file** symlinks, which Windows forbids without Developer Mode. They are reported as skipped, not passed. Directory-link tests use junctions and ran.
 
 {{chart:tests}}
 
@@ -33,7 +33,7 @@ Deterministic seed `20261122`. 3000 mutated requirement records, 1500 Markdown i
 2. `--confirm-human` consumed the next argument when it was not last, silently turning the approval into a refusal. Boolean flags are now explicit.
 3. Invalid JSON, `null`, or non-object items in an import threw raw `SyntaxError`/`TypeError`. They now raise `INVALID_JSON`/`INVALID_INPUT`. Imports are capped at 500 items.
 4. Five symlink tests failed on Windows with `EPERM`. They now use junctions for directories and skip file links when the OS forbids them.
-5. `audit` printed only a chain status. It now runs 11 checks and writes sealed JSON, Markdown and HTML reports.
+5. `audit` printed only a chain status. It now runs 17 checks (AUD-01 through AUD-17) and writes sealed JSON, Markdown and HTML reports.
 6. The package was marked `private` and had no tarball smoke test; both fixed.
 
 An early run of the new fuzz harness reported 20 failures. They were a harness bug (requirement IDs shorter than the 3-character minimum), not a product defect; the harness was fixed, not the result ignored.

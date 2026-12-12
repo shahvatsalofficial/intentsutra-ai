@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 — 2026-12-12
+### Added
+- **Offline interop**: `import-interop` reads a documented subset of Doorstop YAML, StrictDoc (`.sdoc`), OpenFastTrace tags (`.oft` / `.tags`) and ReqIF. `export-interop` writes ReqIF and a Markdown traceability matrix. Fully offline. Round-trip example: `examples/interop/roundtrip.mjs`, run in CI.
+- Foreign ids map to `REQ-` ids. Imports stay inside the workspace, refuse symlinks, and cap files and items at 500.
+
 ## 0.3.0 — 2026-12-10
 ### Added (Phase 0 — Trust, Correctness & Hardening)
 - **Concurrency & crash recovery**: exclusive workspace lock (`.intentsutra/lock`), write-ahead journal, crash recovery, and `intentsutra repair [--confirm-human]` with quarantine for damaged files.

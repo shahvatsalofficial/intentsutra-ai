@@ -2,7 +2,7 @@ $ intentsutra audit --out audit-sample
 {
   "valid": true,
   "count": 8,
-  "lastHash": "e4bab140cef37a2f239940e575fcd472cee18f70aec03ea10c5efdeb14ff23d6",
+  "lastHash": "915377fe451bbfd81e45d684751afbce201dc984af42da6dd9329f3a6184dbd1",
   "verdict": "PASS",
   "summary": {
     "requirements": 5,
@@ -18,16 +18,16 @@ $ intentsutra audit --out audit-sample
     },
     "attested": 0,
     "auditEvents": 8,
-    "auditChainHead": "e4bab140cef37a2f239940e575fcd472cee18f70aec03ea10c5efdeb14ff23d6"
+    "auditChainHead": "915377fe451bbfd81e45d684751afbce201dc984af42da6dd9329f3a6184dbd1"
   },
   "files": {
-    "json": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\intsut-proof-HKIRMS\\audit-sample\\audit-report.json",
-    "markdown": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\intsut-proof-HKIRMS\\audit-sample\\audit-report.md",
-    "html": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\intsut-proof-HKIRMS\\audit-sample\\audit-report.html"
+    "json": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\intsut-proof-hI5CFb\\audit-sample\\audit-report.json",
+    "markdown": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\intsut-proof-hI5CFb\\audit-sample\\audit-report.md",
+    "html": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\intsut-proof-hI5CFb\\audit-sample\\audit-report.html"
   }
 }
 
 [stderr]
-workspace: C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-HKIRMS
+workspace: C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-hI5CFb
 
 [exit 0]

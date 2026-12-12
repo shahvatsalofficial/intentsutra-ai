@@ -6,7 +6,7 @@
 | Milestone | Scope | Status |
 |---|---|---|
 | M0 | offline registry, questions, acceptance drafts, revisions, evidence, reports, loopback API | **implemented**, tested on Windows/Node 24 (see [test report](08-test-report)) |
-| M0.2 | independent audit with sealed JSON/Markdown/HTML reports, `verify`, CI smoke test, proof pack | **implemented** in 0.3.0 |
+| M0.2 | independent audit with sealed JSON/Markdown/HTML reports, `verify`, CI smoke test, proof pack | **implemented** in 0.4.0 |
 | M1 | opt-in isolated runner that captures command, commit SHA, environment, exit code, logs and hashes; richer importer | planned |
 | M2 | authenticated review (OIDC), tamper-resistant approvals | planned |
 | M3 | Git/CI change graph and stale-impact analysis | planned |
@@ -40,3 +40,5 @@ Do not read M0 passing as "product released at enterprise grade".
 **How is this different from a story-writing AI?** It produces fewer words and more accountability: stable IDs, version-bound evidence, human gates and an audit trail.
 
 **Which license?** Apache-2.0.
+
+**Can I import Doorstop, StrictDoc, ReqIF or OpenFastTrace?** Yes. `import-interop` and `export-interop` are fully offline and cover a documented subset: Doorstop YAML (`header`, `text`, link list), StrictDoc `[REQUIREMENT]` blocks, OpenFastTrace `[specobject]` tags, and ReqIF `SPEC-OBJECT` values that this tool writes. Export is ReqIF or a Markdown matrix. `examples/interop/roundtrip.mjs` is the copy-paste example and CI runs it. This is not a full Doorstop, StrictDoc, ReqIF or OpenFastTrace implementation. The public site at shahvatsal.com is not in this repository.

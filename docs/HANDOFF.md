@@ -4,18 +4,17 @@ This file is the shared memory of the repository. Tool-private memory is not vis
 
 ## Now (update at the end of every session)
 
-| Item | State on 2026-12-04 |
+| Item | State on 2026-12-12 |
 |---|---|
-| Latest release | `0.2.4` (verify with `npm view intentsutra-ai dist-tags.latest` and `gh release list`) |
+| Version in this tree | `0.4.0` (interop). Confirm what npm and GitHub show with `npm view intentsutra-ai dist-tags.latest` and `gh release list` |
 | Docs site | live at https://shahvatsalofficial.github.io/intentsutra-ai/ |
-| CI on `main` at `e4dfb6b` | CI, CodeQL, Security, Quality, Scorecard, Pages passed; 0 open CodeQL alerts |
-| Unreleased on `main` | check with `git log v0.2.4..main --oneline` |
-| In progress | nothing recorded. Open: Scorecard findings |
+| `main` protection | on. Required checks, strict, admins included, force-push off, deletion off, conversation resolution on. Required check names: `Tests with a coverage floor`, `Committed docs site matches its sources`, `Verify shipped pack (no hidden Unicode)`, `Zero runtime dependencies`, `test (ubuntu-latest, node 24)`, `test (windows-latest, node 24)`. The macOS CI job still runs. It is not a required check |
+| Release rule | one ClickUp plan, one version. Do not ship a second epic in the same tag |
+| Interop | `import-interop` / `export-interop` are a documented subset (Doorstop YAML, StrictDoc, OpenFastTrace, ReqIF). Not full spec parsers. Example: `examples/interop/roundtrip.mjs` |
 
 Open decisions for the owner:
-- The owner has Windows only; macOS is covered by the hosted CI job, which stays blocking. Do not change it without an explicit yes.
-- `main` has no branch protection.
-- Secret scanning, push protection and Dependabot alerts were enabled on 2026-12-04.
+- The owner has Windows only. macOS still runs in CI and is not a required check. Do not make it required, and do not delete the job, without an explicit yes.
+- Still not in this repo: Sigstore keyless signing, RFC 3161 timestamps, live IDE host smoke tests, shahvatsal.com.
 
 ## What the product is
 Local-first requirements-to-evidence traceability CLI. Node.js 22+, zero runtime dependencies. It never marks a requirement completed. See `README.md` and `docs/STATUS.md`.
@@ -23,7 +22,7 @@ Local-first requirements-to-evidence traceability CLI. Node.js 22+, zero runtime
 ## Where things live
 | Path | Content |
 |---|---|
-| `packages/core/` | registry, requirements, trace, reports, `assurance.mjs` (11 audit checks), installer |
+| `packages/core/` | registry, requirements, trace, reports, `assurance.mjs` (AUD-01..17), `interop.mjs`, installer |
 | `packages/cli/`, `packages/server/` | CLI and loopback read-only API |
 | `tests/` | run with `npm test` |
 | `scripts/proof.mjs` | regenerates `docs/proof/` (never hand-edit that folder) |
@@ -36,8 +35,9 @@ Local-first requirements-to-evidence traceability CLI. Node.js 22+, zero runtime
 1. Start: `git status`, then `git pull --ff-only`. If the tree is dirty, someone else may be mid-task: do not discard or commit their changes.
 2. One tool writes at a time in one checkout. For parallel work use a separate branch or worktree, named `claude/<task>`, `cursor/<task>` or `antigravity/<task>`.
 3. Never force-push, rewrite tags or reuse a version number.
-4. Commit, push, tag and publish only when the owner asks.
-5. End: run `npm test`, update the **Now** table, and say what was not verified.
+4. Commit, push, tag and publish only when the owner asks. `main` is protected: open a pull request, wait until required checks are green, then merge. Do not push straight to `main`.
+5. One ClickUp epic per release. Do not mix a second epic into the same version.
+6. End: run `npm test`, update the **Now** table, and say what was not verified.
 
 ## Known traps
 - `npm test` rebuilds `documents/html/` (the docs test runs the builder), so generated files can show as changed.

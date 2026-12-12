@@ -33,7 +33,7 @@ Deterministic seed `20261122`. {{REQCASES}} mutated requirement records, 1500 Ma
 2. `--confirm-human` consumed the next argument when it was not last, silently turning the approval into a refusal. Boolean flags are now explicit.
 3. Invalid JSON, `null`, or non-object items in an import threw raw `SyntaxError`/`TypeError`. They now raise `INVALID_JSON`/`INVALID_INPUT`. Imports are capped at 500 items.
 4. Five symlink tests failed on Windows with `EPERM`. They now use junctions for directories and skip file links when the OS forbids them.
-5. `audit` printed only a chain status. It now runs 11 checks and writes sealed JSON, Markdown and HTML reports.
+5. `audit` printed only a chain status. It now runs 17 checks (AUD-01 through AUD-17) and writes sealed JSON, Markdown and HTML reports.
 6. The package was marked `private` and had no tarball smoke test; both fixed.
 
 An early run of the new fuzz harness reported 20 failures. They were a harness bug (requirement IDs shorter than the 3-character minimum), not a product defect; the harness was fixed, not the result ignored.

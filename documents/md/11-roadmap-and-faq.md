@@ -40,3 +40,5 @@ Do not read M0 passing as "product released at enterprise grade".
 **How is this different from a story-writing AI?** It produces fewer words and more accountability: stable IDs, version-bound evidence, human gates and an audit trail.
 
 **Which license?** Apache-2.0.
+
+**Can I import Doorstop, StrictDoc, ReqIF or OpenFastTrace?** Yes. `import-interop` and `export-interop` are fully offline and cover a documented subset: Doorstop YAML (`header`, `text`, link list), StrictDoc `[REQUIREMENT]` blocks, OpenFastTrace `[specobject]` tags, and ReqIF `SPEC-OBJECT` values that this tool writes. Export is ReqIF or a Markdown matrix. `examples/interop/roundtrip.mjs` is the copy-paste example and CI runs it. This is not a full Doorstop, StrictDoc, ReqIF or OpenFastTrace implementation. The public site at shahvatsal.com is not in this repository.

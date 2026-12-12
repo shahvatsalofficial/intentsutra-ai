@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Vatsal Shah
+# Doorstop-shaped sample. IntentSutra reads a YAML subset: header, text, and a list of links.
+active: true
+header: |
+  User can sign in
+links:
+  - REQ-OTHER
+text: |
+  The system shall accept a valid password.

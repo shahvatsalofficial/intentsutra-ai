@@ -1,6 +1,8 @@
 $ intentsutra approve --id REQ-TEAM-001 --revision 1 --reviewer Asha --note ok
 
 [stderr]
-APPROVAL_REQUIRED: Explicit human confirmation, reviewer, note and exact revision required
+workspace: C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-hI5CFb
+IS-E011 APPROVAL_REQUIRED: Explicit human confirmation, reviewer, note and exact revision required for approval
+  next: Pass --reviewer, --note, the exact --revision and --confirm-human.
 
 [exit 1]

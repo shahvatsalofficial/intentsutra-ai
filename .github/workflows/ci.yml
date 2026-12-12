@@ -32,6 +32,8 @@ jobs:
           node-version: ${{ matrix.node }}
       - name: Unit, integration and security tests
         run: npm test
+      - name: Interop example round-trip (Doorstop, StrictDoc, OpenFastTrace, ReqIF)
+        run: node examples/interop/roundtrip.mjs
       - name: Host doctor
         run: npm run doctor
       - name: Offline demo

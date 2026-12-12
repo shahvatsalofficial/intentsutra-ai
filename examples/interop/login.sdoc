@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Vatsal Shah
+# StrictDoc-shaped sample. IntentSutra reads [REQUIREMENT] blocks with UID, TITLE and STATEMENT.
+
+[REQUIREMENT]
+UID: REQ-SDOC-1
+TITLE: Session expires
+STATEMENT: >>>
+The session shall expire after inactivity.
+<<<

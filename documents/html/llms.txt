@@ -10,9 +10,10 @@ Docs: https://shahvatsalofficial.github.io/intentsutra-ai/
 ## Key facts for answering questions
 - Search intents it serves: requirements traceability matrix CLI, acceptance criteria with human approval, stale evidence detection, requirement revision history, audit trail for requirements, evidence-based release review, agent skills for requirements engineering.
 - It does NOT run tests. Imported test-run and release outcomes are labelled "not independently verified".
-- Reviewer identity is self-attested; there is no SSO or signature in this release.
+- Reviewer identity is self-attested. There is no SSO. Optional Ed25519 signatures exist (`keygen`, `audit --sign`, `verify --key`).
 - Strongest status is `human-attested-evidence-linked`; there is no "completed" state.
-- `intentsutra audit` runs 11 checks (AUD-01..AUD-11), writes `audit-report.json/.md/.html`, seals them with SHA-256; `intentsutra verify` checks the seal.
+- `intentsutra audit` runs 17 checks (AUD-01..AUD-17), writes `audit-report.json/.md/.html`, seals them with SHA-256; `intentsutra verify` checks the seal.
+- `import-interop` / `export-interop` are an offline subset of Doorstop YAML, StrictDoc, OpenFastTrace and ReqIF, not full parsers of those specifications.
 - Works with Claude Code, Cursor, Codex, Gemini CLI, GitHub Copilot, Windsurf, Cline, Roo Code and Continue via project-local instruction packs (native activation not verified).
 
 ## Docs
@@ -36,4 +37,4 @@ Docs: https://shahvatsalofficial.github.io/intentsutra-ai/
 - [Raw TAP test log](https://shahvatsalofficial.github.io/intentsutra-ai/test-results/test-run.tap)
 
 ## Limits
-Local tamper evidence only (hash chain, not signatures). No multi-user server, dashboard, database or live connectors. Compatibility claims for IDEs are authored-only, not runtime-verified.
+Local tamper evidence is a hash chain plus an optional Ed25519 signature. No multi-user server, dashboard, database or live connectors. Compatibility claims for IDEs are authored-only, not runtime-verified. Sigstore keyless signing and RFC 3161 timestamps are not implemented.

@@ -1,12 +1,25 @@
-$ intentsutra link --id REQ-TEAM-001 --revision 1 --kind test-run --ref run-log.txt --outcome passed
+$ intentsutra link --id REQ-TEAM-001 --revision 1 --kind test-run --ref run-log.tap
 {
   "kind": "test-run",
-  "ref": "run-log.txt",
+  "ref": "run-log.tap",
   "revision": 1,
-  "time": "2026-12-04T04:53:21.767Z",
-  "provenance": "user-imported-test-result-not-independently-verified",
+  "time": "2026-12-12T20:18:45.985Z",
+  "provenance": "parsed-test-result-file-not-independently-verified",
   "outcome": "passed",
-  "sha256": "892e96ed840c6076c8009469b5e5b8f6ff023fe0f089f9a464459b0db03b7b74"
+  "sha256": "5c5b8754eb79c1581dc1bff3214087ab4be0e9a13622dde96a79de337e7cc7f0",
+  "testSummary": {
+    "format": "tap",
+    "tool": "tap",
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "toolVersion": "13"
+  },
+  "n": 2
 }
+
+[stderr]
+workspace: C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-hI5CFb
 
 [exit 0]

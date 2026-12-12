@@ -1,6 +1,6 @@
 # Release process
 
-Same steps for Claude Code, Cursor, Antigravity and humans. Release only when the owner asks.
+Same steps for Claude Code, Cursor, Antigravity and humans. Release only when the owner asks. One ClickUp plan is one version: do not put a second epic in the same tag.
 
 ## How publishing works
 Pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`. It runs the tests, checks that the tag matches `package.json`, skips if that version is already on npm, then publishes with npm trusted publishing (OIDC) and provenance. No npm token is stored. The trusted publisher on npmjs.com is `shahvatsalofficial/intentsutra-ai`, workflow `release.yml`, no environment.
@@ -17,9 +17,9 @@ Order matters: bump the version **before** the proof, so the proof records the v
 5. `npm run docs:build`.
 6. `npm test` (this includes the version-consistency and docs tests).
 7. Update the **Now** table in `docs/HANDOFF.md`.
-8. Commit, then `git push origin main`. Wait for CI and read each job.
-9. `git tag -a vX.Y.Z -m "IntentSutra AI X.Y.Z"` and `git push origin vX.Y.Z`.
-10. Create the GitHub release: `gh release create vX.Y.Z --notes "..."`. State the limits in the notes.
+8. Commit on a branch and open a pull request. `main` is protected (required checks, strict, no force-push, no deletion, admins included, review threads must be resolved). Do not push straight to `main`. Wait until every required check is green, then merge.
+9. From the merged `main`: `git tag -a vX.Y.Z -m "IntentSutra AI X.Y.Z"` and `git push origin vX.Y.Z`.
+10. `.github/workflows/release.yml` publishes npm (OIDC, provenance). It does not create the GitHub Release. After that workflow succeeds: `gh release create vX.Y.Z --notes "..."`. State the limits in the notes.
 
 ## Verify
 ```bash

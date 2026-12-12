@@ -11,11 +11,12 @@ import {verifyAudit} from '../core/audit.mjs';
 import {writeAuditReports, verifyAuditReport, generateSigningKey, keyId} from '../core/assurance.mjs';
 import {createServer} from '../server/server.mjs';
 import {installIde, checkInstall, uninstallIde, HOSTS} from '../core/installer.mjs';
-import {readJson, readFileBounded, workspaceState} from '../core/common.mjs';
+import {readJson, readFileBounded, workspaceState, writeTextAtomic} from '../core/common.mjs';
 import {IntentError, errorInfo} from '../core/errors.mjs';
 import {repair} from '../core/store.mjs';
 import {verifyPack} from '../core/pack.mjs';
 import {scanWorkspace} from '../core/scan.mjs';
+import {readInterop, renderExport, IMPORT_FORMATS, EXPORT_FORMATS} from '../core/interop.mjs';
 import {loadPolicy} from '../core/policy.mjs';
 import {PRIVACY_MODES, PATTERN_COUNT} from '../core/secrets.mjs';
 
@@ -23,13 +24,15 @@ const VERSION = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPa
 
 // ---------- flag tables ----------
 const BOOLEAN_FLAGS = new Set(['confirm-human', 'force', 'quiet', 'version', 'help', 'strict', 'json', 'dry-run', 'check', 'write', 'sign', 'against-workspace', 'strip-invisible', 'allow-mixed-script', 'allow-sensitive']);
-const VALUE_FLAGS = new Set(['workspace', 'file', 'id', 'revision', 'reviewer', 'note', 'kind', 'ref', 'outcome', 'out', 'token', 'port', 'target', 'host', 'report', 'key', 'signature', 'privacy', 'reason', 'approval', 'attestation', 'link', 'fail-on', 'path', 'shell']);
+const VALUE_FLAGS = new Set(['workspace', 'file', 'id', 'revision', 'reviewer', 'note', 'kind', 'ref', 'outcome', 'out', 'token', 'port', 'target', 'host', 'report', 'key', 'signature', 'privacy', 'reason', 'approval', 'attestation', 'link', 'fail-on', 'path', 'shell', 'format']);
 const PRIVACY = ['privacy', 'strip-invisible', 'allow-mixed-script'];
 const COMMON = ['workspace', 'json', 'quiet'];
 const COMMANDS = {
   help: [], version: [], doctor: [],
   init: [],
   ingest: ['file', ...PRIVACY],
+  'import-interop': ['file', 'format', ...PRIVACY],
+  'export-interop': ['format', 'out'],
   list: [],
   review: ['id'],
   trace: [],
@@ -54,13 +57,15 @@ const COMMANDS = {
   'uninstall-ide': ['target', 'force', 'dry-run'],
   completion: ['shell']
 };
-const WRITES = new Set(['init', 'ingest', 'revise', 'approve', 'link', 'attest', 'revoke', 'unlink', 'supersede', 'report', 'audit', 'repair']);
+const WRITES = new Set(['init', 'ingest', 'import-interop', 'export-interop', 'revise', 'approve', 'link', 'attest', 'revoke', 'unlink', 'supersede', 'report', 'audit', 'repair']);
 
 const help = `IntentSutra AI v${VERSION} · by Vatsal Shah
 Requirement traceability with human gates. No cloud, no API key, no runtime dependencies.
 
 Setup        init                         create .intentsutra/ in the workspace
 Requirements ingest --file brief.md|.json|.txt|.feature
+Interop      import-interop --file doorstop-dir|file.sdoc|file.oft|file.reqif [--format ${IMPORT_FORMATS.join('|')}]
+             export-interop --format ${EXPORT_FORMATS.join('|')} --out matrix.md|export.reqif
              list | review --id REQ-... | revise --id REQ-... --file new.md --revision N
 Humans       approve --id REQ-... --revision N --reviewer NAME --note TEXT --confirm-human
              attest  --id REQ-... --revision N --reviewer NAME --note TEXT --confirm-human
@@ -205,6 +210,28 @@ function main(argv) {
     case 'version': console.log(VERSION); break;
     case 'init': out(init(ws)); break;
     case 'ingest': out(ingest(ws, req('file'), inputOpts)); break;
+    case 'import-interop': {
+      const fmt = opts.format;
+      if (fmt && !IMPORT_FORMATS.includes(fmt)) throw new IntentError(`--format must be one of ${IMPORT_FORMATS.join(', ')}`, 'INVALID_FLAG_VALUE');
+      const items = readInterop(ws, req('file'), fmt);
+      const rel = '.intentsutra/interop-import.json';
+      const dest = path.join(workspaceState(ws).root, rel);
+      writeTextAtomic(dest, JSON.stringify(items));
+      try { out(ingest(ws, rel, inputOpts)); } finally { fs.rmSync(dest, {force: true}); }
+      break;
+    }
+    case 'export-interop': {
+      const fmt = req('format');
+      if (!EXPORT_FORMATS.includes(fmt)) throw new IntentError('--format must be reqif or markdown', 'INVALID_FLAG_VALUE');
+      const state = workspaceState(ws);
+      const reqs = load(ws).reg.requirements;
+      const text = renderExport(reqs, fmt);
+      const dest = path.resolve(state.root, req('out'));
+      if (dest !== state.root && !dest.startsWith(state.root + path.sep)) throw new IntentError('Path escapes approved workspace', 'PATH_ESCAPE');
+      writeTextAtomic(dest, text);
+      out({format: fmt, out: path.relative(state.root, dest).split(path.sep).join('/'), count: reqs.length});
+      break;
+    }
     case 'list': out(load(ws).reg.requirements.map(r => ({id: r.id, revision: r.revision, title: r.title, questions: r.questions.length}))); break;
     case 'review': out(review(ws, req('id'))); break;
     case 'trace': out(trace(ws)); break;

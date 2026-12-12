@@ -79,6 +79,19 @@ intentsutra install-ide --host claude --target ./my-project
 ```
 Copies instructions into `./my-project/intentsutra/`. It never edits global settings and refuses to overwrite without `--force`.
 
+## 11. Import Doorstop, StrictDoc, OpenFastTrace or ReqIF
+Fully offline. The parsers are a documented subset, not the full specifications.
+
+```bash
+intentsutra import-interop --file path/to/doorstop-dir
+intentsutra import-interop --file login.sdoc
+intentsutra import-interop --file login.oft
+intentsutra export-interop --format markdown --out matrix.md
+intentsutra export-interop --format reqif --out export.reqif
+```
+
+A working copy is in `examples/interop/`. `node examples/interop/roundtrip.mjs` imports those samples, exports both formats, and imports the ReqIF back. CI runs that script. Foreign ids become `REQ-` ids. The file or folder must sit inside the workspace.
+
 ## Troubleshooting
 | Message | Fix |
 |---|---|
