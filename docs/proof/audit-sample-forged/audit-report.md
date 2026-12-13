@@ -1,8 +1,8 @@
 # IntentSutra AI — Independent Audit Report
 
-**Verdict: FAIL** · Project `intent-3f2b2fdb7b` · Generated 2026-12-12T20:19:55.428Z
+**Verdict: FAIL** · Project `intent-cb6a9d2647` · Generated 2026-12-13T19:15:07.177Z
 
-Seal (SHA-256): `0816e2339614ac2b26801937eaedb682044cf75df08debcbaae9a175d967718c`
+Seal (SHA-256): `98f9b3dd1a120388a0c68647606e2e18e392acfe7ff6a58263f913dbe6ca9f57`
 
 Requirements 5 · Checks 17 · Passed 15 · Failed 2 · Audit events 8 · Human-attested 0
 
