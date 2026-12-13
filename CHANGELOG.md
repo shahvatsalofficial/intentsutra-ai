@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 — 2026-12-13
+### Added
+- **Interop fields.** Import and export Doorstop YAML (`uid` or filename, `header`, `text`, `links`, `level`, `normative`, `reviewed`; nested folders; dotfiles skipped), StrictDoc `[REQUIREMENT]` and `[[REQUIREMENT]]` (`STATEMENT`, `RATIONALE`, `COMMENT`, `RELATIONS`), OpenFastTrace `id`, `doctype`, `status`, `text`, `needs`, `covers`, and ReqIF attribute definitions by `LONG-NAME` (STRING, INTEGER, BOOLEAN, DATE, ENUMERATION, XHTML), `SPEC-RELATION`, `SPEC-TYPES` and hierarchy. Export formats: `reqif`, `markdown`, `doorstop`, `strictdoc`, `oft`. Not an OMG ReqIF certificate.
+- **RFC 3161 timestamps.** `audit --timestamp local` writes `audit-report.tsr` (ECDSA P-256, SHA-256) over the canonical audit report. `audit --timestamp https://...` posts `application/timestamp-query`. `verify --timestamp` checks the imprint, CMS signature and `genTime`. The local policy OID is the RFC example `1.2.3.4.1`. A public TSA that uses another CMS shape can fail this check.
+- **Keyless signing.** `audit --sign-keyless` uses an ephemeral P-256 key, a short-lived certificate and a transparency-log signature. The bundle media type is `application/vnd.intentsutra.sigstore-bundle+json;version=1`. CI proves this against a local server. It does not call live Fulcio or Rekor, and it is not the official Sigstore bundle. No Fulcio root is pinned.
+- **IDE pack smoke.** `ide-smoke` and `scripts/ide-smoke.mjs` install all 9 host packs and probe `--version` when that binary is on PATH. They do not send a model prompt. CI runs the script inside the existing test job.
+
 ## 0.4.0 — 2026-12-12
 ### Added
 - **Offline interop**: `import-interop` reads a documented subset of Doorstop YAML, StrictDoc (`.sdoc`), OpenFastTrace tags (`.oft` / `.tags`) and ReqIF. `export-interop` writes ReqIF and a Markdown traceability matrix. Fully offline. Round-trip example: `examples/interop/roundtrip.mjs`, run in CI.

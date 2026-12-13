@@ -80,7 +80,7 @@ intentsutra install-ide --host claude --target ./my-project
 Copies instructions into `./my-project/intentsutra/`. It never edits global settings and refuses to overwrite without `--force`.
 
 ## 11. Import Doorstop, StrictDoc, OpenFastTrace or ReqIF
-Fully offline. The parsers are a documented subset, not the full specifications.
+Fully offline. Doorstop reads `header`, `text`, `links`, `level`, `normative`, `reviewed` and `uid` (or the filename), including nested folders. StrictDoc reads `[REQUIREMENT]` and `[[REQUIREMENT]]`, plus `RATIONALE`, `COMMENT` and `RELATIONS`. OpenFastTrace reads `needs` and `covers`. ReqIF reads `LONG-NAME` definitions (string, integer, boolean, date, enumeration, XHTML) and `SPEC-RELATION`. This is not an OMG certificate.
 
 ```bash
 intentsutra import-interop --file path/to/doorstop-dir
@@ -88,9 +88,23 @@ intentsutra import-interop --file login.sdoc
 intentsutra import-interop --file login.oft
 intentsutra export-interop --format markdown --out matrix.md
 intentsutra export-interop --format reqif --out export.reqif
+intentsutra export-interop --format doorstop --out doorstop-out
+intentsutra export-interop --format strictdoc --out export.sdoc
+intentsutra export-interop --format oft --out export.oft
 ```
 
-A working copy is in `examples/interop/`. `node examples/interop/roundtrip.mjs` imports those samples, exports both formats, and imports the ReqIF back. CI runs that script. Foreign ids become `REQ-` ids. The file or folder must sit inside the workspace.
+A working copy is in `examples/interop/`. `node examples/interop/roundtrip.mjs` imports those samples, exports Markdown and ReqIF, and imports the ReqIF back. CI runs that script. Foreign ids become `REQ-` ids. The file or folder must sit inside the workspace.
+
+## 12. Timestamp and keyless signature
+```bash
+intentsutra audit --out audit-out --timestamp local
+intentsutra verify --report audit-out/audit-report.json --timestamp audit-out/audit-report.tsr
+```
+`local` writes an RFC 3161 token for the canonical report. A URL receives `application/timestamp-query`. The local policy OID is `1.2.3.4.1`. A public TSA with a different CMS shape can fail `verify`.
+
+`audit --sign-keyless` needs `--oidc-token` or `SIGSTORE_ID_TOKEN`. It writes `audit-report.bundle.json`. The media type is IntentSutra's own. CI tests a local server. A production Fulcio certificate is not fully trusted here because no Fulcio root is pinned.
+
+`intentsutra ide-smoke` installs all nine host packs and, when the program is on PATH, runs `--version`. It does not send a prompt.
 
 ## Troubleshooting
 | Message | Fix |

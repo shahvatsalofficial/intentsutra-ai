@@ -10,7 +10,7 @@
 5. **Tamper evidence, honestly labelled.** SHA-256 chains and seals detect edits; they are not signatures.
 
 ## Layers
-| Layer | Implementation in 0.4.0 | Status |
+| Layer | Implementation in 0.5.0 | Status |
 |---|---|---|
 | Business | Roles: product owner approves, engineer links, auditor verifies | implemented as process contract |
 | Capability | intake, elicitation, versioning, acceptance, approval, evidence graph, impact, reports, audit | implemented |
@@ -30,7 +30,10 @@
 | `packages/core/trace.mjs` | per-requirement state, evidence integrity re-check, impact |
 | `packages/core/reports.mjs` | JSON, Markdown, HTML traceability and companion artifacts |
 | `packages/core/assurance.mjs` | independent audit: 17 checks (AUD-01..17), severity, seal, JSON/MD/HTML |
-| `packages/core/interop.mjs` | offline subset import/export for Doorstop, StrictDoc, OpenFastTrace and ReqIF |
+| `packages/core/interop.mjs` | offline Doorstop, StrictDoc, OpenFastTrace and ReqIF import/export |
+| `packages/core/rfc3161.mjs` | RFC 3161 TimeStampReq/Resp for the canonical audit report |
+| `packages/core/sigstore.mjs` | ephemeral P-256 keyless bundle; live Fulcio/Rekor only when `signKeyless` is called |
+| `packages/core/ide-smoke.mjs` | install all 9 host packs and probe `--version` when the binary is on PATH |
 | `packages/core/audit.mjs` | hash-chained JSONL log |
 | `packages/core/installer.mjs` | project-local IDE instruction packs |
 | `packages/server/server.mjs` | read-only authenticated loopback API |

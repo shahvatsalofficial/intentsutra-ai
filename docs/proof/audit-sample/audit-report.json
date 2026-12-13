@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1.0",
   "tool": "intentsutra-ai",
-  "toolVersion": "0.4.0",
-  "generatedAt": "2026-12-12T20:19:12.943Z",
+  "toolVersion": "0.5.0",
+  "generatedAt": "2026-12-13T19:14:57.387Z",
   "source": {
     "gitCommit": null
   },
-  "projectId": "intent-3f2b2fdb7b",
+  "projectId": "intent-cb6a9d2647",
   "verdict": "PASS",
   "summary": {
     "requirements": 5,
@@ -22,7 +22,7 @@
     },
     "attested": 0,
     "auditEvents": 8,
-    "auditChainHead": "915377fe451bbfd81e45d684751afbce201dc984af42da6dd9329f3a6184dbd1"
+    "auditChainHead": "d34b5e04e77690954f5df0e505288af401149650a7dfff01a5a2a0e4dd6831bd"
   },
   "checks": [
     {
@@ -227,5 +227,5 @@
     "The audit chain is tamper-evident for edits, not tamper-proof against a full rewrite.",
     "Secret redaction is heuristic. A PASS verdict is not a certification, legal opinion or proof that software is correct."
   ],
-  "seal": "52c898495ad16573316f0194386d28092bc7cedd44da92e6a6f2cf69b55c97df"
+  "seal": "0f356cf4f7ec8e9fe47c5f7b8afe0538d80f455b895d3a2dedc242d82f21b5bd"
 }

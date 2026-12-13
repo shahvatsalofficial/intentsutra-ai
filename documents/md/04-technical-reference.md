@@ -16,8 +16,8 @@ npm install -g intentsutra-ai        # installs `intentsutra` and `intentsutra-a
 |---|---|
 | `init` | create `.intentsutra/` in the workspace |
 | `ingest --file F` | import `.md`, `.txt` or `.json` (object, array, or `{requirements: []}`; max 500 items) |
-| `import-interop --file F [--format doorstop\|strictdoc\|oft\|reqif]` | offline subset import of a Doorstop YAML file or directory, a StrictDoc `.sdoc`, OpenFastTrace `.oft`/`.tags`, or ReqIF. Max 500 files and 500 items. Symlinks refused |
-| `export-interop --format reqif\|markdown --out FILE` | write ReqIF or a Markdown traceability matrix inside the workspace |
+| `import-interop --file F [--format doorstop\|strictdoc\|oft\|reqif]` | import Doorstop YAML (nested folders, dotfiles skipped), StrictDoc, OpenFastTrace or ReqIF. Max 500 files and 500 items. Symlinks refused. Not an OMG certificate |
+| `export-interop --format reqif\|markdown\|doorstop\|strictdoc\|oft --out PATH` | write that format inside the workspace. `doorstop` writes a directory of YAML files |
 | `list` / `review --id` | list requirements; show questions and draft acceptance |
 | `revise --id --file --revision N` | new revision when canonical content changed |
 | `approve --id --revision N --reviewer --note --confirm-human` | self-attested approval |
@@ -25,8 +25,8 @@ npm install -g intentsutra-ai        # installs `intentsutra` and `intentsutra-a
 | `attest --id --revision N --reviewer --note --confirm-human` | human attestation of linked evidence |
 | `trace` / `impact --id` | derived state; stale approvals and links |
 | `report [--out DIR]` | traceability JSON, MD, HTML, feature file, questions, assumptions, manifest |
-| `audit [--out DIR] [--quiet] [--strict]` | independent audit: `audit-report.json`, `.md`, `.html` |
-| `verify --report FILE [--key public.pem] [--against-workspace]` | check an audit report seal; with `--key`, check the Ed25519 signature |
+| `audit [--out DIR] [--quiet] [--strict] [--sign --key] [--sign-keyless] [--timestamp local\|URL]` | independent audit. `--timestamp local` writes `audit-report.tsr`. `--sign-keyless` writes `audit-report.bundle.json`. Use one of `--sign` or `--sign-keyless` |
+| `verify --report FILE [--key public.pem] [--signature FILE] [--timestamp file.tsr] [--trust-root ca.pem] [--against-workspace]` | check the seal. `--key` checks an Ed25519 signature, or the transparency-log key when `--signature` is a keyless bundle |
 | `keygen [--out DIR]` | write an Ed25519 key pair |
 | `repair [--confirm-human]` | clear a stale lock, finish a half-written change, quarantine a damaged audit tail |
 | `migrate [--write]` | show or apply a registry schema migration |
@@ -34,6 +34,7 @@ npm install -g intentsutra-ai        # installs `intentsutra` and `intentsutra-a
 | `verify-pack [--path ROOT]` | refuse hidden Unicode in shipped agent, skill and rule files |
 | `revoke` / `unlink` / `supersede` | void an approval, attestation or link; the old record stays |
 | `serve [--token T] [--port P]` | read-only loopback API (also `INTENTSUTRA_TOKEN`); `HEAD` is supported |
+| `ide-smoke` | install all 9 host packs into a temp project and probe `--version` if that binary is on PATH. Does not send a prompt |
 | `install-ide --target DIR --host H [--force]` | project-local instruction pack |
 | `doctor`, `--version`, `help` | diagnostics |
 

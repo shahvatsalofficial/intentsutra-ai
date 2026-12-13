@@ -34,6 +34,8 @@ jobs:
         run: npm test
       - name: Interop example round-trip (Doorstop, StrictDoc, OpenFastTrace, ReqIF)
         run: node examples/interop/roundtrip.mjs
+      - name: IDE pack smoke (install all hosts, probe --version if present)
+        run: node scripts/ide-smoke.mjs
       - name: Host doctor
         run: npm run doctor
       - name: Offline demo

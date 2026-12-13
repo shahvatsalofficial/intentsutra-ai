@@ -13,8 +13,9 @@ Docs: https://shahvatsalofficial.github.io/intentsutra-ai/
 - Reviewer identity is self-attested. There is no SSO. Optional Ed25519 signatures exist (`keygen`, `audit --sign`, `verify --key`).
 - Strongest status is `human-attested-evidence-linked`; there is no "completed" state.
 - `intentsutra audit` runs 17 checks (AUD-01..AUD-17), writes `audit-report.json/.md/.html`, seals them with SHA-256; `intentsutra verify` checks the seal.
-- `import-interop` / `export-interop` are an offline subset of Doorstop YAML, StrictDoc, OpenFastTrace and ReqIF, not full parsers of those specifications.
-- Works with Claude Code, Cursor, Codex, Gemini CLI, GitHub Copilot, Windsurf, Cline, Roo Code and Continue via project-local instruction packs (native activation not verified).
+- `import-interop` / `export-interop` read and write Doorstop YAML, StrictDoc, OpenFastTrace tags and ReqIF fields listed in the changelog. Not an OMG ReqIF certificate.
+- `audit --timestamp local` writes an RFC 3161 token. `audit --sign-keyless` writes an IntentSutra keyless bundle. Neither is a live Fulcio/Rekor call or an official Sigstore bundle.
+- Works with Claude Code, Cursor, Codex, Gemini CLI, GitHub Copilot, Windsurf, Cline, Roo Code and Continue via project-local instruction packs. `ide-smoke` installs those packs and probes `--version` when the binary is on PATH. It does not send a prompt.
 
 ## Docs
 - [Executive summary](https://shahvatsalofficial.github.io/intentsutra-ai/01-executive-summary.html)
@@ -37,4 +38,4 @@ Docs: https://shahvatsalofficial.github.io/intentsutra-ai/
 - [Raw TAP test log](https://shahvatsalofficial.github.io/intentsutra-ai/test-results/test-run.tap)
 
 ## Limits
-Local tamper evidence is a hash chain plus an optional Ed25519 signature. No multi-user server, dashboard, database or live connectors. Compatibility claims for IDEs are authored-only, not runtime-verified. Sigstore keyless signing and RFC 3161 timestamps are not implemented.
+Local tamper evidence is a hash chain, an optional Ed25519 signature, an optional RFC 3161 timestamp, and an optional keyless bundle checked against a trust root you pass. No multi-user server, dashboard, database or live connectors. No Fulcio root is pinned. IDE prompt execution is not verified.

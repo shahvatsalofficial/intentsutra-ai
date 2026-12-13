@@ -45,12 +45,15 @@ intentsutra verify --report audit-out/audit-report.json
 From a clone: `npm test`, `npm run doctor`, `npm run demo`, `npm run proof`.
 
 ## Import and export
-Offline subset of Doorstop YAML, StrictDoc (`.sdoc`), OpenFastTrace tags (`.oft`) and ReqIF. This is not a full parser of those specifications. Nothing is uploaded.
+Offline Doorstop YAML, StrictDoc (`.sdoc`), OpenFastTrace tags (`.oft`) and ReqIF. Nothing is uploaded. This is not an OMG ReqIF certificate.
 
 ```bash
 intentsutra import-interop --file path/to/doorstop-dir
 intentsutra export-interop --format markdown --out matrix.md
 intentsutra export-interop --format reqif --out export.reqif
+intentsutra export-interop --format doorstop --out doorstop-out
+intentsutra export-interop --format strictdoc --out export.sdoc
+intentsutra export-interop --format oft --out export.oft
 ```
 
 Copy-paste sample, checked in CI: [`examples/interop/roundtrip.mjs`](examples/interop/roundtrip.mjs).
@@ -67,7 +70,10 @@ Copy-paste sample, checked in CI: [`examples/interop/roundtrip.mjs`](examples/in
 | Attestation gate (approval + code + imported pass + imported release) | `attest` | `human-attested-evidence-linked`, never "completed" |
 | Traceability reports | `trace`, `report` | JSON, Markdown, HTML, feature file, questions, manifest |
 | **Independent audit, 17 checks (AUD-01..17), sealed** | `audit`, `verify` | `audit-report.json`, `.md`, `.html` |
-| Offline import of Doorstop, StrictDoc, OpenFastTrace; export ReqIF and a Markdown matrix | `import-interop`, `export-interop` | requirements plus `matrix.md` or `export.reqif` |
+| Offline Doorstop, StrictDoc, OpenFastTrace and ReqIF import; export ReqIF, Markdown, Doorstop, StrictDoc or OpenFastTrace | `import-interop`, `export-interop` | requirements plus `matrix.md`, `export.reqif`, or a folder of YAML |
+| RFC 3161 timestamp of the audit report | `audit --timestamp local` or a TSA URL, `verify --timestamp` | `audit-report.tsr` |
+| Keyless P-256 bundle (local Fulcio/Rekor shape; not an official Sigstore bundle) | `audit --sign-keyless` | `audit-report.bundle.json` |
+| IDE pack install smoke, plus `--version` when the binary is on PATH | `ide-smoke` | nine host packs; no model prompt |
 | Hash-chained audit log | automatic | `.intentsutra/audit.jsonl` |
 | 21 agent roles, 26 portable skills, 8 workflows, 9 IDE adapters | `install-ide` | project-local files |
 | Read-only loopback API with bearer token | `serve` | JSON over `127.0.0.1` |

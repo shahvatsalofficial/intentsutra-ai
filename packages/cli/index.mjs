@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Vatsal Shah
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
@@ -11,20 +12,23 @@ import {verifyAudit} from '../core/audit.mjs';
 import {writeAuditReports, verifyAuditReport, generateSigningKey, keyId} from '../core/assurance.mjs';
 import {createServer} from '../server/server.mjs';
 import {installIde, checkInstall, uninstallIde, HOSTS} from '../core/installer.mjs';
-import {readJson, readFileBounded, workspaceState, writeTextAtomic} from '../core/common.mjs';
+import {canonical, readJson, readFileBounded, workspaceState, writeTextAtomic} from '../core/common.mjs';
 import {IntentError, errorInfo} from '../core/errors.mjs';
 import {repair} from '../core/store.mjs';
 import {verifyPack} from '../core/pack.mjs';
 import {scanWorkspace} from '../core/scan.mjs';
 import {readInterop, renderExport, IMPORT_FORMATS, EXPORT_FORMATS} from '../core/interop.mjs';
+import {issueTimeStamp, requestTimestamp, verifyTimeStamp} from '../core/rfc3161.mjs';
+import {signKeyless, verifyBundle} from '../core/sigstore.mjs';
+import {smokeIdePacks} from '../core/ide-smoke.mjs';
 import {loadPolicy} from '../core/policy.mjs';
 import {PRIVACY_MODES, PATTERN_COUNT} from '../core/secrets.mjs';
 
 const VERSION = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../package.json'), 'utf8')).version;
 
 // ---------- flag tables ----------
-const BOOLEAN_FLAGS = new Set(['confirm-human', 'force', 'quiet', 'version', 'help', 'strict', 'json', 'dry-run', 'check', 'write', 'sign', 'against-workspace', 'strip-invisible', 'allow-mixed-script', 'allow-sensitive']);
-const VALUE_FLAGS = new Set(['workspace', 'file', 'id', 'revision', 'reviewer', 'note', 'kind', 'ref', 'outcome', 'out', 'token', 'port', 'target', 'host', 'report', 'key', 'signature', 'privacy', 'reason', 'approval', 'attestation', 'link', 'fail-on', 'path', 'shell', 'format']);
+const BOOLEAN_FLAGS = new Set(['confirm-human', 'force', 'quiet', 'version', 'help', 'strict', 'json', 'dry-run', 'check', 'write', 'sign', 'sign-keyless', 'against-workspace', 'strip-invisible', 'allow-mixed-script', 'allow-sensitive']);
+const VALUE_FLAGS = new Set(['workspace', 'file', 'id', 'revision', 'reviewer', 'note', 'kind', 'ref', 'outcome', 'out', 'token', 'port', 'target', 'host', 'report', 'key', 'signature', 'privacy', 'reason', 'approval', 'attestation', 'link', 'fail-on', 'path', 'shell', 'format', 'oidc-token', 'fulcio-url', 'rekor-url', 'certificate-identity', 'timestamp', 'trust-root']);
 const PRIVACY = ['privacy', 'strip-invisible', 'allow-mixed-script'];
 const COMMON = ['workspace', 'json', 'quiet'];
 const COMMANDS = {
@@ -45,14 +49,15 @@ const COMMANDS = {
   unlink: ['id', 'reviewer', 'reason', 'link', 'confirm-human', 'privacy'],
   supersede: ['id', 'revision', 'link', 'ref', 'outcome', 'reviewer', 'reason', 'confirm-human', 'allow-sensitive', 'privacy'],
   report: ['out'],
-  audit: ['out', 'fail-on', 'strict', 'sign', 'key'],
-  verify: ['report', 'key', 'signature', 'against-workspace'],
+  audit: ['out', 'fail-on', 'strict', 'sign', 'key', 'sign-keyless', 'oidc-token', 'fulcio-url', 'rekor-url', 'certificate-identity', 'timestamp'],
+  verify: ['report', 'key', 'signature', 'against-workspace', 'timestamp', 'trust-root', 'certificate-identity'],
   keygen: ['out'],
   repair: ['confirm-human'],
   migrate: ['write'],
   'scan-secrets': ['path', 'privacy'],
   'verify-pack': ['path'],
   serve: ['token', 'port'],
+  'ide-smoke': [],
   'install-ide': ['target', 'host', 'force', 'dry-run', 'check'],
   'uninstall-ide': ['target', 'force', 'dry-run'],
   completion: ['shell']
@@ -75,14 +80,15 @@ Corrections  revoke --id REQ-... (--approval N | --attestation N | --link N) --r
              unlink --id REQ-... --link N --reviewer NAME --reason TEXT --confirm-human
              supersede --id REQ-... --revision N --link N --ref NEW_FILE --reviewer NAME --reason TEXT --confirm-human
 Views        trace | impact --id REQ-... | report [--out reports]
-Audit        audit [--out audit-out] [--fail-on fail|findings|never] [--sign --key private.pem] [--quiet]
-             verify --report audit-report.json [--key public.pem] [--signature file.sig.json] [--against-workspace]
+Audit        audit [--out audit-out] [--fail-on fail|findings|never] [--sign --key private.pem] [--sign-keyless] [--timestamp local|URL] [--quiet]
+             verify --report audit-report.json [--key public.pem] [--signature file.sig.json] [--timestamp file.tsr] [--trust-root ca.pem] [--against-workspace]
              keygen [--out DIR]           make an Ed25519 signing key pair
 Safety       scan-secrets [--path DIR]    list secret-like text in state, reports and linked evidence (values never printed)
              verify-pack [--path ROOT]    check the shipped agent/skill/rule files for hidden characters
 Recovery     repair [--confirm-human]     clear a stale lock, finish a half-written change, fix a torn audit tail
              migrate [--write]            bring an older or hand-edited registry to the current schema
-Tools        install-ide --target PATH --host ${HOSTS.join('|')} [--dry-run|--check|--force]
+Tools        ide-smoke                    install all 9 host packs and probe --version when that binary is on PATH
+             install-ide --target PATH --host ${HOSTS.join('|')} [--dry-run|--check|--force]
              uninstall-ide --target PATH [--dry-run] [--force]
              serve [--token TOKEN] [--port 0]   read-only loopback viewer
              doctor | completion --shell bash|zsh|fish|powershell | --version | --help
@@ -177,6 +183,40 @@ function failure(e, json) {
 
 const out = v => console.log(JSON.stringify(v, null, 2));
 const readPem = (file, ws) => readFileBounded(path.resolve(ws, file), 64 * 1024);
+const reportBytes = report => Buffer.from(canonical(report));
+const reportDigest = report => crypto.createHash('sha256').update(reportBytes(report)).digest();
+
+function insideWorkspace(ws, file) {
+  const root = path.resolve(ws);
+  const dest = path.resolve(root, file);
+  if (dest !== root && !dest.startsWith(root + path.sep)) throw new IntentError('Path escapes approved workspace', 'PATH_ESCAPE');
+  return dest;
+}
+
+function writeStamp(dir, der) {
+  const file = path.join(dir, 'audit-report.tsr');
+  fs.writeFileSync(file, der);
+  return file;
+}
+
+async function githubOidcToken() {
+  const url = process.env.ACTIONS_ID_TOKEN_REQUEST_URL;
+  const bearer = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
+  if (!url || !bearer) return '';
+  const endpoint = url.includes('?') ? `${url}&audience=sigstore` : `${url}?audience=sigstore`;
+  const res = await fetch(endpoint, {headers: {Authorization: `bearer ${bearer}`}});
+  if (!res.ok) throw new IntentError(`GitHub OIDC token request returned HTTP ${res.status}`, 'INVALID_INPUT');
+  const json = await res.json();
+  if (typeof json.value !== 'string' || !json.value) throw new IntentError('GitHub OIDC response had no token', 'INVALID_INPUT');
+  return json.value;
+}
+
+function publishAudit(ws, opts, report, files, failOn) {
+  const chain = verifyAudit(load(ws).s.audit);
+  if (!opts.quiet) out({...chain, verdict: report.verdict, summary: report.summary, files});
+  if ((failOn !== 'never' || opts.strict) && report.verdict === 'FAIL') process.exitCode = 2;
+  if (failOn === 'findings' && report.verdict !== 'PASS') process.exitCode = 2;
+}
 
 function main(argv) {
   const first = argv[0];
@@ -222,14 +262,24 @@ function main(argv) {
     }
     case 'export-interop': {
       const fmt = req('format');
-      if (!EXPORT_FORMATS.includes(fmt)) throw new IntentError('--format must be reqif or markdown', 'INVALID_FLAG_VALUE');
+      if (!EXPORT_FORMATS.includes(fmt)) throw new IntentError(`--format must be one of ${EXPORT_FORMATS.join(', ')}`, 'INVALID_FLAG_VALUE');
       const state = workspaceState(ws);
       const reqs = load(ws).reg.requirements;
-      const text = renderExport(reqs, fmt);
+      const rendered = renderExport(reqs, fmt);
       const dest = path.resolve(state.root, req('out'));
       if (dest !== state.root && !dest.startsWith(state.root + path.sep)) throw new IntentError('Path escapes approved workspace', 'PATH_ESCAPE');
-      writeTextAtomic(dest, text);
-      out({format: fmt, out: path.relative(state.root, dest).split(path.sep).join('/'), count: reqs.length});
+      if (rendered && typeof rendered === 'object') {
+        if (fs.existsSync(dest) && !fs.statSync(dest).isDirectory()) throw new IntentError('Export path exists and is not a directory', 'EXISTS');
+        fs.mkdirSync(dest, {recursive: true});
+        for (const name of Object.keys(rendered.files)) {
+          if (name !== path.basename(name) || name.startsWith('.')) throw new IntentError('Export file name is not safe', 'PATH_ESCAPE');
+          writeTextAtomic(path.join(dest, name), rendered.files[name]);
+        }
+        out({format: fmt, out: path.relative(state.root, dest).split(path.sep).join('/'), count: reqs.length, files: Object.keys(rendered.files).length});
+      } else {
+        writeTextAtomic(dest, rendered);
+        out({format: fmt, out: path.relative(state.root, dest).split(path.sep).join('/'), count: reqs.length});
+      }
       break;
     }
     case 'list': out(load(ws).reg.requirements.map(r => ({id: r.id, revision: r.revision, title: r.title, questions: r.questions.length}))); break;
@@ -254,22 +304,63 @@ function main(argv) {
     case 'audit': {
       const failOn = opts['fail-on'] ?? 'fail';
       if (!['fail', 'findings', 'never'].includes(failOn)) throw new IntentError('--fail-on must be fail, findings or never', 'INVALID_FLAG_VALUE');
+      if (opts.sign && opts['sign-keyless']) throw new IntentError('Use either --sign or --sign-keyless', 'INVALID_FLAG_VALUE');
       if (opts.sign && typeof opts.key !== 'string') throw new IntentError('--sign needs --key private.pem. Make one with: intentsutra keygen', 'MISSING_ARG');
+      const ts = opts.timestamp;
+      if (ts !== undefined && ts !== 'local' && !/^https?:\/\//.test(ts)) throw new IntentError('--timestamp must be local or an http(s) URL', 'INVALID_FLAG_VALUE');
       const signingKeyPem = opts.sign ? readPem(opts.key, ws) : undefined;
       const {report, files} = writeAuditReports(ws, typeof opts.out === 'string' ? opts.out : undefined, {signingKeyPem});
-      const chain = verifyAudit(load(ws).s.audit);
-      if (!opts.quiet) out({...chain, verdict: report.verdict, summary: report.summary, files});
-      if ((failOn !== 'never' || opts.strict) && report.verdict === 'FAIL') process.exitCode = 2;
-      if (failOn === 'findings' && report.verdict !== 'PASS') process.exitCode = 2;
-      break;
+      const dir = path.dirname(files.json);
+      const jobs = [];
+      if (ts === 'local') {
+        const stamped = issueTimeStamp({digest: reportDigest(report)});
+        files.timestamp = writeStamp(dir, stamped.der);
+        files.timestampCa = path.join(dir, 'audit-report.tsa.pem');
+        writeTextAtomic(files.timestampCa, stamped.caPem);
+      } else if (typeof ts === 'string') {
+        jobs.push(requestTimestamp(ts, reportDigest(report)).then(der => { files.timestamp = writeStamp(dir, der); }));
+      }
+      if (opts['sign-keyless']) {
+        jobs.push((async () => {
+          const token = opts['oidc-token'] || process.env.SIGSTORE_ID_TOKEN || await githubOidcToken();
+          const bundle = await signKeyless(reportBytes(report), {
+            oidcToken: token,
+            identity: opts['certificate-identity'],
+            fulcioUrl: opts['fulcio-url'],
+            rekorUrl: opts['rekor-url'],
+            logPublicKeyPem: typeof opts.key === 'string' ? readPem(opts.key, ws) : undefined
+          });
+          files.bundle = path.join(dir, 'audit-report.bundle.json');
+          writeTextAtomic(files.bundle, JSON.stringify(bundle, null, 2) + '\n');
+        })());
+      }
+      if (!jobs.length) { publishAudit(ws, opts, report, files, failOn); break; }
+      return Promise.all(jobs).then(() => publishAudit(ws, opts, report, files, failOn));
     }
     case 'verify': {
       const file = path.resolve(ws, req('report'));
       const report = readJson(file);
       const sigFile = typeof opts.signature === 'string' ? path.resolve(ws, opts.signature) : file.replace(/\.json$/, '.sig.json');
       const signature = fs.existsSync(sigFile) ? readJson(sigFile) : undefined;
+      if (signature?.mediaType) {
+        const checked = verifyBundle(reportBytes(report), signature, {
+          trustRootPem: typeof opts['trust-root'] === 'string' ? readPem(opts['trust-root'], ws) : undefined,
+          logPublicKeyPem: typeof opts.key === 'string' ? readPem(opts.key, ws) : undefined,
+          identity: opts['certificate-identity']
+        });
+        const sealIntact = verifyAuditReport(report, {}).sealIntact;
+        const body = {sealIntact, keyless: checked};
+        if (typeof opts.timestamp === 'string') body.timestamp = verifyTimeStamp(fs.readFileSync(insideWorkspace(ws, opts.timestamp)), reportDigest(report));
+        out(body);
+        if (!sealIntact || !checked.ok) process.exitCode = 1;
+        break;
+      }
       const wantsTrust = typeof opts.key === 'string' || opts['against-workspace'] === true;
       const v = verifyAuditReport(report, {signature, publicKey: typeof opts.key === 'string' ? readPem(opts.key, ws) : undefined, workspace: opts['against-workspace'] ? ws : undefined});
+      if (typeof opts.timestamp === 'string') {
+        const der = fs.readFileSync(insideWorkspace(ws, opts.timestamp));
+        v.timestamp = verifyTimeStamp(der, reportDigest(report));
+      }
       out(v);
       if (!v.sealIntact || (wantsTrust && !v.trusted)) process.exitCode = 1;
       break;
@@ -313,6 +404,12 @@ function main(argv) {
       server.on('listening', () => console.log(`IntentSutra read-only server listening at http://127.0.0.1:${server.address().port}`));
       break;
     }
+    case 'ide-smoke': {
+      const result = smokeIdePacks();
+      out({ok: result.ok, hosts: result.hosts, results: result.results.map(r => ({host: r.host, packOk: r.packOk, files: r.files, binary: r.binary}))});
+      if (!result.ok) process.exitCode = 1;
+      break;
+    }
     case 'install-ide': {
       const target = req('target');
       if (opts.check) out(checkInstall(target));
@@ -327,4 +424,7 @@ function main(argv) {
 }
 
 const argv = process.argv.slice(2);
-try { main(argv); } catch (e) { failure(e, argv.includes('--json')); }
+try {
+  const result = main(argv);
+  if (result && typeof result.then === 'function') result.catch(e => failure(e, argv.includes('--json')));
+} catch (e) { failure(e, argv.includes('--json')); }
