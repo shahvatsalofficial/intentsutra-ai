@@ -1,0 +1,7 @@
+services:
+  app:
+    image: node:22-alpine
+    privileged: false
+    network_mode: bridge
+    volumes:
+      - ./data:/data

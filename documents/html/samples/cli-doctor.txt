@@ -1,6 +1,6 @@
 $ intentsutra doctor
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "node": "v24.15.0",
   "minimumNode22": true,
   "offline": true,

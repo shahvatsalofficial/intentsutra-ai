@@ -3,7 +3,7 @@
 > Threat model, controls with the tests that prove them, fuzzing results and honest limits.
 
 ## Data handling
-Everything stays on your machine. There are no network calls, no telemetry and no API keys. The tool reads only files you point it at, inside the workspace, and writes only `.intentsutra/` and report folders you choose.
+Default is local. There is no telemetry. The tool reads files you point it at, inside the workspace, and writes `.intentsutra/` and report folders you choose. `intel-sync` is the command that downloads a bundle: it prints every URL, accepts only `https`, and refuses redirects. `intel-exposure --watch-org` and `--live-url` send a request only after `--confirm-network`. Live validation sends a SHA-256, not the secret value.
 
 {{svg:trust}}
 
@@ -23,6 +23,8 @@ Everything stays on your machine. There are no network calls, no telemetry and n
 | HTML/Markdown injection | all output escaped; pipes escaped in tables | injection tests + {{RENDER}} fuzzed renders |
 | Local API abuse | loopback only, bearer token 24+ chars, GET only, no CORS, rate limit | server tests |
 | Malicious test scripts | the tool never executes tests or project code | by design |
+| Poisoned or stale intel bundle | Ed25519 over canonical JSON, pinned public key, monotonic sequence, 7-day age warning, 5 MB cap | intel tests |
+| Secret printed by intel | findings name the kind and a revoke URL; the matched text is not printed | exposure tests |
 | Cross-tenant access | not applicable: single-user local tool | n/a |
 
 ## Fuzzing
@@ -30,7 +32,7 @@ Everything stays on your machine. There are no network calls, no telemetry and n
 
 ## Known limits (read these)
 - A user with write access can rewrite both registry and audit log. The chain detects partial edits, not a full rewrite or truncation of the newest events.
-- No SSO, no signatures, no multi-process locking.
+- No SSO and no multi-process locking. Ed25519 signatures exist for audit reports and intel bundles. The audit seal by itself is not a signature.
 - Hashes show a file is unchanged since linking. They do not show that it works.
 - Secret redaction is heuristic, not data-loss prevention. Do not put real secrets or personal data in requirements.
 - The API has no TLS and must not be exposed beyond loopback.

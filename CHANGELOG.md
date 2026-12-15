@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0 — 2026-12-15
+### Added
+- **Signed offline intel bundle.** `intel-sync` is the command that downloads a bundle. It prints every URL before the request, refuses redirects, and writes nothing when the download fails. The bundle is Ed25519 over canonical JSON. The public key is pinned on first sync. A different key, a lower sequence, a future `generatedAt`, or a file over 5 MB is refused. `intel-verify` checks a file offline. `intel-status` exits 2 when the bundle is missing, stale (older than 7 days), or dated in the future. A missing bundle is not a clean result.
+- **Dependency and SBOM scan.** `intel-scan` reads npm, Yarn, pnpm, PyPI, Cargo, Go, Maven, Gradle, NuGet, RubyGems, Composer, pub, Hex and Swift lockfiles. `affected`, `no-known-issue`, `unknown-version` and `not-in-bundle` are different states. `intel-sbom` writes CycloneDX 1.6 JSON plus a VEX `not_affected` list, or SPDX 2.3 JSON. This is a structural profile. The official CycloneDX and SPDX schema validators are not run.
+- **End of life, databases, cloud and pipelines.** Inventory reads Docker tags, `package.json` engines, `go.mod` and `.python-version`. Database, cloud and CI rules ship as JSON packs with a maturity label. A stable rule must not match `fixtures/intel/known-good`. End-of-life dates can be written as iCalendar. Cloud credentials are not read.
+- **Exposed-key response.** `intel-exposure` and `intel-publish-check` report the pattern kind and a revoke URL. They never print the matched text. `intel-exposure --watch-org` and `--live-url` do nothing unless `--confirm-network` is set. Live validation sends a SHA-256, not the secret. `intel-watch` writes a local workflow or timer and does not call a webhook.
+- **Brief, ask and read-only MCP.** `intel-brief` stores a local diff. `intel-ask` and `mcp` answer from the local bundle. Advisory text is returned inside quotes. No model is called.
+- **Audit checks AUD-18 and AUD-19.** AUD-14 is still "revoked items never count". AUD-18 is end-of-life. AUD-19 is result-hiding pipeline text next to an imported test run. A workspace with no bundle still passes AUD-18 with the note `Not evaluated`. `intel-scan` is the command that fails closed.
+
+### Limits
+The shipped `fixtures/intel/bundle.json` is a signed-offline sample of synthetic advisories, not a mirror of OSV, GitHub Advisory, CISA KEV, EPSS or endoflife.date. `.github/workflows/intel-bundle.yml` checks that sample and prints the source licences. It does not download those feeds. Precision and recall of 1.0 are on 55 hand-labeled fixture cases in `tests/intel.test.mjs`, not on 50 upstream repositories, and not a comparison with osv-scanner. The bundle format is documented for other Sutra tools. Those repositories are not changed in this release.
+
 ## 0.5.0 — 2026-12-13
 ### Added
 - **Interop fields.** Import and export Doorstop YAML (`uid` or filename, `header`, `text`, `links`, `level`, `normative`, `reviewed`; nested folders; dotfiles skipped), StrictDoc `[REQUIREMENT]` and `[[REQUIREMENT]]` (`STATEMENT`, `RATIONALE`, `COMMENT`, `RELATIONS`), OpenFastTrace `id`, `doctype`, `status`, `text`, `needs`, `covers`, and ReqIF attribute definitions by `LONG-NAME` (STRING, INTEGER, BOOLEAN, DATE, ENUMERATION, XHTML), `SPEC-RELATION`, `SPEC-TYPES` and hierarchy. Export formats: `reqif`, `markdown`, `doorstop`, `strictdoc`, `oft`. Not an OMG ReqIF certificate.

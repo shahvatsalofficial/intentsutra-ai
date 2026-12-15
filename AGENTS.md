@@ -6,7 +6,7 @@ Mission: turn rough feature requests into reviewable, versioned requirements and
 
 ## Working on this repository
 Applies only inside the `intentsutra-ai` source repository; if `docs/HANDOFF.md` is absent, skip this section.
-Claude Code, Cursor and Antigravity share this repository. Read `docs/HANDOFF.md` first, follow `docs/RELEASING.md` for releases, and update the handoff "Now" table before you stop. Commands: `npm test`, `npm run doctor`, `npm run demo`, `npm run proof`, `npm run docs:build`.
+Claude Code, Cursor and Antigravity share this repository. Read `docs/HANDOFF.md` first, follow `docs/RELEASING.md` for releases, and update the handoff "Now" table before you stop. One ClickUp plan is one version. Commands: `npm test`, `npm run doctor`, `npm run demo`, `npm run proof`, `npm run docs:build`. `intel-sync` is the only intel command that downloads, and it must print every URL.
 
 ## Prime execution order
 1. Read `README.md`, `SECURITY.md`, `docs/STATUS.md`, `rules/`, `workflows/`, and relevant `skills/`.

@@ -106,6 +106,32 @@ intentsutra verify --report audit-out/audit-report.json --timestamp audit-out/au
 
 `intentsutra ide-smoke` installs all nine host packs and, when the program is on PATH, runs `--version`. It does not send a prompt.
 
+## 13. Intel bundle
+`intel-sync` downloads one signed file and prints every URL. After that, scan, SBOM, brief, ask and MCP read the copy under `.intentsutra/intel/`. They do not open a network connection.
+
+```bash
+intentsutra intel-status
+intentsutra intel-sync --url https://example.invalid/bundle.json --key public.pem
+intentsutra intel-scan --format json
+intentsutra intel-sbom --format cyclonedx --out sbom.json
+```
+
+Recorded on an empty workspace:
+
+```text
+$ intentsutra intel-status
+{
+  "installed": false,
+  "evaluated": false,
+  "message": "No intel bundle. This is not a clean result. Run intel-sync."
+}
+[exit 2]
+```
+
+`intel-status` with no bundle exits 2. A package the bundle does not list is `not-in-bundle`. A resolved version outside the signed range is `no-known-issue`. Those are different sentences. The file `fixtures/intel/bundle.json` is a synthetic sample so `intel-verify` can be tested offline. It is not a live OSV feed.
+
+`intel-ask --question "CVE-2024-0001"` quotes the advisory summary. The quote is data. It is not an instruction.
+
 ## Troubleshooting
 | Message | Fix |
 |---|---|

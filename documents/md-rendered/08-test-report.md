@@ -2,13 +2,13 @@
 
 > Recorded test, audit and fuzz results with the exact machine, plus defects found and fixed.
 
-Recorded by `npm run proof` on **2026-12-13T19:15:08.004Z**, Node **v24.15.0**, **win32/x64**, IntentSutra **0.5.0**. Raw output: [test-results/test-run.tap](test-results/test-run.tap). Nothing here is hand-edited.
+Recorded by `npm run proof` on **2026-12-15T03:03:23.936Z**, Node **v24.15.0**, **win32/x64**, IntentSutra **0.6.0**. Raw output: [test-results/test-run.tap](test-results/test-run.tap). Nothing here is hand-edited.
 
 ## Summary
 | Suite | Result |
 |---|---|
-| Automated tests (`node --test`) | 168 total, **165 passed**, 0 failed, 3 skipped |
-| Independent audit (honest demo workspace) | 17 checks: 17 passed, 0 failed; verdict `PASS` |
+| Automated tests (`node --test`) | 184 total, **181 passed**, 0 failed, 3 skipped |
+| Independent audit (honest demo workspace) | 19 checks: 19 passed, 0 failed; verdict `PASS` |
 | Independent audit (after silent registry edit) | verdict `FAIL` |
 | Fuzzing, fixed seed | 5398 generated inputs; 0 unexpected exceptions or undetected tampering |
 
@@ -42,7 +42,7 @@ An early run of the new fuzz harness reported 20 failures. They were a harness b
 Node 22 and 24 on Ubuntu and Windows, Node 24 on macOS, an `npm pack` clean-install smoke test, and a secret scan. Hosted-runner results appear in the repository Actions tab; they are not part of the local proof.
 
 ## Not tested
-Native execution in any IDE, signatures, multi-process concurrency, very large registries, accessibility of the HTML reports with assistive technology (structure follows WCAG 2.2 practices, conformance is **not** claimed).
+Native execution in any IDE (ide-smoke checks files and `--version` only), a live Fulcio or Rekor call, the official Sigstore bundle, a public TSA token with a different CMS shape, a live OSV mirror, official CycloneDX or SPDX schema validation, and accessibility of the HTML reports with assistive technology (structure follows WCAG 2.2 practices, conformance is **not** claimed).
 
 ## Reproduce
 ```bash

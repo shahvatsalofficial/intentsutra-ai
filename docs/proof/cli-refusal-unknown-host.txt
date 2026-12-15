@@ -1,4 +1,4 @@
-$ intentsutra install-ide --host ../x --target C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-kqgc7k\ide
+$ intentsutra install-ide --host ../x --target C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-INZ27N\ide
 
 [stderr]
 IS-E030 INVALID_HOST: Unknown host

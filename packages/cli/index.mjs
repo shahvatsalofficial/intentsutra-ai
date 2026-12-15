@@ -23,12 +23,20 @@ import {signKeyless, verifyBundle} from '../core/sigstore.mjs';
 import {smokeIdePacks} from '../core/ide-smoke.mjs';
 import {loadPolicy} from '../core/policy.mjs';
 import {PRIVACY_MODES, PATTERN_COUNT} from '../core/secrets.mjs';
+import {assertBundleShape, bundleStatus, freshness, verifySignature} from '../core/intel/bundle.mjs';
+import {syncIntel} from '../core/intel/sync.mjs';
+import {buildBrief, renderScan, sbomFor, scanWorkspace as intelScan, writeInside} from '../core/intel/scan.mjs';
+import {writeWatch} from '../core/intel/watch.mjs';
+import {ask} from '../core/intel/ask.mjs';
+import {reply as mcpReply} from '../core/intel/mcp.mjs';
+import {liveValidate, preCommitHook, publishCheck, scanExposure, scanGitHistory, watchOrg} from '../core/intel/exposure.mjs';
+import {walkFiles} from '../core/intel/lockfiles.mjs';
 
 const VERSION = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../package.json'), 'utf8')).version;
 
 // ---------- flag tables ----------
-const BOOLEAN_FLAGS = new Set(['confirm-human', 'force', 'quiet', 'version', 'help', 'strict', 'json', 'dry-run', 'check', 'write', 'sign', 'sign-keyless', 'against-workspace', 'strip-invisible', 'allow-mixed-script', 'allow-sensitive']);
-const VALUE_FLAGS = new Set(['workspace', 'file', 'id', 'revision', 'reviewer', 'note', 'kind', 'ref', 'outcome', 'out', 'token', 'port', 'target', 'host', 'report', 'key', 'signature', 'privacy', 'reason', 'approval', 'attestation', 'link', 'fail-on', 'path', 'shell', 'format', 'oidc-token', 'fulcio-url', 'rekor-url', 'certificate-identity', 'timestamp', 'trust-root']);
+const BOOLEAN_FLAGS = new Set(['confirm-human', 'force', 'quiet', 'version', 'help', 'strict', 'json', 'dry-run', 'check', 'write', 'sign', 'sign-keyless', 'against-workspace', 'strip-invisible', 'allow-mixed-script', 'allow-sensitive', 'allow-stale', 'confirm-network', 'write-hook']);
+const VALUE_FLAGS = new Set(['workspace', 'file', 'id', 'revision', 'reviewer', 'note', 'kind', 'ref', 'outcome', 'out', 'token', 'port', 'target', 'host', 'report', 'key', 'signature', 'privacy', 'reason', 'approval', 'attestation', 'link', 'fail-on', 'path', 'shell', 'format', 'oidc-token', 'fulcio-url', 'rekor-url', 'certificate-identity', 'timestamp', 'trust-root', 'url', 'question', 'webhook', 'watch-org', 'live-url']);
 const PRIVACY = ['privacy', 'strip-invisible', 'allow-mixed-script'];
 const COMMON = ['workspace', 'json', 'quiet'];
 const COMMANDS = {
@@ -58,14 +66,33 @@ const COMMANDS = {
   'verify-pack': ['path'],
   serve: ['token', 'port'],
   'ide-smoke': [],
+  'intel-sync': ['url', 'key'],
+  'intel-status': [],
+  'intel-verify': ['file', 'key'],
+  'intel-scan': ['format', 'out', 'allow-stale'],
+  'intel-sbom': ['format', 'out'],
+  'intel-brief': [],
+  'intel-watch': ['target', 'webhook'],
+  'intel-ask': ['question'],
+  'intel-exposure': ['path', 'watch-org', 'token', 'live-url', 'confirm-network', 'write-hook'],
+  'intel-publish-check': ['path'],
+  mcp: [],
   'install-ide': ['target', 'host', 'force', 'dry-run', 'check'],
   'uninstall-ide': ['target', 'force', 'dry-run'],
   completion: ['shell']
 };
-const WRITES = new Set(['init', 'ingest', 'import-interop', 'export-interop', 'revise', 'approve', 'link', 'attest', 'revoke', 'unlink', 'supersede', 'report', 'audit', 'repair']);
+const WRITES = new Set(['init', 'ingest', 'import-interop', 'export-interop', 'revise', 'approve', 'link', 'attest', 'revoke', 'unlink', 'supersede', 'report', 'audit', 'repair', 'intel-sync', 'intel-brief', 'intel-watch']);
 
 const help = `IntentSutra AI v${VERSION} · by Vatsal Shah
 Requirement traceability with human gates. No cloud, no API key, no runtime dependencies.
+Intel        intel-sync --url https://example/bundle.json --key public.pem
+             intel-status | intel-verify --file bundle.json --key public.pem
+             intel-scan [--format json|sarif|ics] [--out FILE] [--allow-stale]
+             intel-sbom [--format cyclonedx|spdx] [--out FILE]
+             intel-brief | intel-watch --target github|gitlab|systemd|windows [--webhook https://...]
+             intel-ask --question "CVE-2024-0001"
+             intel-exposure [--path DIR] [--write-hook] [--watch-org ORG --token TOKEN --confirm-network]
+             intel-publish-check [--path DIR] | mcp
 
 Setup        init                         create .intentsutra/ in the workspace
 Requirements ingest --file brief.md|.json|.txt|.feature
@@ -96,7 +123,7 @@ Tools        ide-smoke                    install all 9 host packs and probe --v
 Global       --workspace DIR  --json (errors as JSON)  --quiet  --privacy ${PRIVACY_MODES.join('|')}
 Input        --strip-invisible removes hidden characters instead of refusing; --allow-mixed-script allows Latin+Cyrillic words
 Flags        --name value, --name=value; use --name=--text for a value that starts with "--"; "--" ends flags.
-Exit codes   0 ok · 1 error or action refused · 2 gate failed (audit FAIL, secrets found, pack unsafe)
+Exit codes   0 ok · 1 error or action refused · 2 gate failed (audit FAIL, secrets found, pack unsafe, intel bundle missing or stale, intel finding)
 Error ids    every error prints IS-E### CODE and a next step; see docs/ERRORS.md.
 Approvals are local self-attestations; no automatic requirement completion or stakeholder approval.`;
 
@@ -186,6 +213,22 @@ const readPem = (file, ws) => readFileBounded(path.resolve(ws, file), 64 * 1024)
 const reportBytes = report => Buffer.from(canonical(report));
 const reportDigest = report => crypto.createHash('sha256').update(reportBytes(report)).digest();
 
+function directoryInside(ws, file) {
+  const root = fs.realpathSync(ws);
+  const dest = path.resolve(root, file);
+  if (!fs.existsSync(dest)) throw new IntentError('Path does not exist', 'INVALID_INPUT');
+  const real = fs.realpathSync(dest);
+  if (real !== root && !real.startsWith(root + path.sep)) throw new IntentError('Path escapes approved workspace', 'PATH_ESCAPE');
+  return real;
+}
+function readStdin() {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    process.stdin.on('data', chunk => chunks.push(chunk));
+    process.stdin.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    process.stdin.on('error', reject);
+  });
+}
 function insideWorkspace(ws, file) {
   const root = path.resolve(ws);
   const dest = path.resolve(root, file);
@@ -418,6 +461,62 @@ function main(argv) {
     }
     case 'uninstall-ide': out(uninstallIde(req('target'), {force: opts.force === true, dryRun: opts['dry-run'] === true})); break;
     case 'completion': process.stdout.write(completion(req('shell'))); break;
+    case 'intel-sync': return syncIntel(ws, {url: req('url'), keyPem: readPem(req('key'), ws)}).then(result => { out(result); if (result.stale || result.future) process.exitCode = 2; });
+    case 'intel-status': { const st = bundleStatus(ws); out(st); if (!st.installed || st.stale || st.future) process.exitCode = 2; break; }
+    case 'intel-verify': {
+      const file = path.resolve(ws, req('file'));
+      const bundle = readJson(file);
+      const sig = readJson(file.replace(/\.json$/, '.sig.json'));
+      verifySignature(bundle, sig, readPem(req('key'), ws));
+      assertBundleShape(bundle);
+      const fresh = freshness(bundle);
+      out({ok: true, ...fresh, sources: bundle.sources});
+      if (fresh.stale || fresh.future) process.exitCode = 2;
+      break;
+    }
+    case 'intel-scan': {
+      const format = opts.format ?? 'json';
+      const report = intelScan(ws, {allowStale: opts['allow-stale'] === true});
+      const rendered = renderScan(report, format, VERSION);
+      if (typeof opts.out === 'string') writeInside(ws, opts.out, typeof rendered === 'string' ? rendered : JSON.stringify(rendered, null, 2) + '\n');
+      if (format === 'ics') process.stdout.write(rendered);
+      else out(rendered);
+      if (report.blocked) process.exitCode = 2;
+      break;
+    }
+    case 'intel-sbom': {
+      const body = sbomFor(ws, opts.format ?? 'cyclonedx', new Date().toISOString());
+      if (typeof opts.out === 'string') writeInside(ws, opts.out, JSON.stringify(body.sbom, null, 2) + '\n');
+      out(body);
+      if (body.blocked || body.freshness.stale || body.freshness.future) process.exitCode = 2;
+      break;
+    }
+    case 'intel-brief': { const body = buildBrief(ws); out(body); if (body.blocked) process.exitCode = 2; break; }
+    case 'intel-watch': out(writeWatch(ws, req('target'), {webhook: opts.webhook})); break;
+    case 'intel-ask': { const body = ask(ws, req('question')); out(body); if (!body.evaluated) process.exitCode = 2; break; }
+    case 'intel-exposure': {
+      const root = directoryInside(ws, typeof opts.path === 'string' ? opts.path : '.');
+      const files = walkFiles(root);
+      const findings = scanExposure(files);
+      const history = scanGitHistory(root);
+      const body = {findings, history: {skipped: history.skipped, count: history.findings.length, kinds: [...new Set(history.findings.map(f => f.kind))]}};
+      if (opts['write-hook'] === true) { writeInside(ws, '.intentsutra/intel/pre-commit', preCommitHook()); body.hook = '.intentsutra/intel/pre-commit'; }
+      const jobs = [];
+      if (typeof opts['watch-org'] === 'string') jobs.push(watchOrg(opts['watch-org'], opts.token, {confirm: opts['confirm-network'] === true}).then(r => { body.org = {url: r.url, alerts: r.alerts.length}; }));
+      if (typeof opts['live-url'] === 'string') jobs.push(liveValidate(opts['live-url'], files.map(f => f.text).join('\n'), {confirm: opts['confirm-network'] === true}).then(r => { body.live = {url: r.url, sent: r.sent}; }));
+      const finish = () => { out(body); if (findings.length || history.findings.length) process.exitCode = 2; };
+      if (jobs.length) return Promise.all(jobs).then(finish);
+      finish();
+      break;
+    }
+    case 'intel-publish-check': {
+      const root = directoryInside(ws, typeof opts.path === 'string' ? opts.path : '.');
+      const findings = publishCheck(walkFiles(root));
+      out({clean: findings.length === 0, findings});
+      if (findings.length) process.exitCode = 2;
+      break;
+    }
+    case 'mcp': return readStdin().then(text => { for (const line of text.split(/\n/)) { if (!line.trim()) continue; const row = mcpReply(line, ws); if (row) console.log(row); } });
     /* node:coverage ignore next */
     default: throw new IntentError('Unknown command', 'INVALID_COMMAND');
   }
