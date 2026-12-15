@@ -17,7 +17,7 @@
 Do not read M0 passing as "product released at enterprise grade".
 
 ## FAQ
-**Does it run my tests?** No. You import the outcome, and it is labelled not independently verified. A runner is M1.
+**Does it run my tests?** Only when you run `capture -- COMMAND`. That stores a hash of the output, not the output, and the label stays not independently verified. `audit` does not run tests.
 
 **Why can I never mark a requirement "complete"?** Because a tool cannot know that. It reports what is observed, imported, attested, stale or missing, and a human decides.
 
@@ -44,5 +44,9 @@ Do not read M0 passing as "product released at enterprise grade".
 **Which license?** Apache-2.0.
 
 **Can I import Doorstop, StrictDoc, ReqIF or OpenFastTrace?** Yes. Import and export are fully offline. Doorstop: `header`, `text`, `links`, `level`, `normative`, `reviewed`, nested folders. StrictDoc: `[REQUIREMENT]`, `[[REQUIREMENT]]`, `RATIONALE`, `COMMENT`, `RELATIONS`. OpenFastTrace: `needs` and `covers`. ReqIF: `LONG-NAME` attributes and `SPEC-RELATION`. Export formats are `reqif`, `markdown`, `doorstop`, `strictdoc` and `oft`. `examples/interop/roundtrip.mjs` runs in CI. This is not an OMG ReqIF certificate. shahvatsal.com is not in this repository.
+
+**Is the approver really the approver?** An unsigned approval is a name you typed. `approve --sign --key` checks an Ed25519 signature offline. AUD-20 checks `.intentsutra/trust.json` when you add that file. There is no SSO.
+
+**Does it mark my ticket done?** No. `export-ticket` says the ticket is a pointer. Import does not write a status back to ClickUp, Jira, Linear, GitHub or Notion.
 
 **Can I timestamp or keyless-sign an audit?** `audit --timestamp local` writes an RFC 3161 token. `audit --sign-keyless` writes a P-256 bundle with media type `application/vnd.intentsutra.sigstore-bundle+json;version=1`. CI uses a local server. Live Fulcio, Rekor and the official Sigstore bundle are not what this verifier checks. No Fulcio root is pinned.

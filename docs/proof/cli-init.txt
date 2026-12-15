@@ -1,12 +1,12 @@
 $ intentsutra init
 {
   "schemaVersion": "1.0",
-  "projectId": "intent-32b9435153",
-  "createdAt": "2026-12-15T03:03:07.242Z",
+  "projectId": "intent-847544591e",
+  "createdAt": "2026-12-15T20:58:42.708Z",
   "requirements": []
 }
 
 [stderr]
-workspace: C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-INZ27N
+workspace: C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-pJO4By
 
 [exit 0]

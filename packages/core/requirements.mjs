@@ -284,7 +284,14 @@ export function unanswered(req) {
   if (/invit|role|permission/.test(t)) q.push({field: 'authorization', question: 'Who can invite whom, assign which roles, revoke invitations, and prevent privilege escalation?'});
   if (/invit|email/.test(t)) q.push({field: 'delivery', question: 'What happens when an invitation expires, is duplicated, is rejected, or delivery fails?'});
   if (/payment|refund|billing/.test(t)) q.push({field: 'money', question: 'What currency, failure recovery, idempotency and authorization rules apply?'});
- return q;
+  if (/\b(auth|login|password|session)\b/.test(t)) q.push({field: 'auth', question: 'What session, lockout and recovery rules apply, and which actors stay signed out?'});
+  if (/\b(privacy|pii|gdpr)\b/.test(t)) q.push({field: 'privacy', question: 'Which personal data is stored, for how long, and who can read it?'});
+  if (/\b(accessibility|a11y)\b/.test(t)) q.push({field: 'accessibility', question: 'Which assistive-technology path must succeed, and what is the failure signal?'});
+  if (/\b(performance|latency)\b/.test(t)) q.push({field: 'performance', question: 'Which latency or throughput bound is measured, and on which path?'});
+  if (/\b(retention|ttl)\b/.test(t)) q.push({field: 'retention', question: 'When is the record deleted, and what remains in backups?'});
+  if (/\b(i18n|locale|translation)\b/.test(t)) q.push({field: 'i18n', question: 'Which locales are in scope, and what happens for an unsupported locale?'});
+  if (/\b(safety|hazard)\b/.test(t)) q.push({field: 'safety', question: 'What is the safe state when the action fails, and who is allowed to override it?'});
+  return q;
 }
 
 export function draftAcceptance(req) {

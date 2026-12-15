@@ -7,10 +7,10 @@ This page tells a skeptical reader how to check IntentSutra instead of trusting 
 ## What was independently produced
 | Artifact | Where | What it shows |
 |---|---|---|
-| Raw TAP log | [test-results/test-run.tap](test-results/test-run.tap) | every test name and result: 181 passed, 0 failed, 3 skipped |
+| Raw TAP log | [test-results/test-run.tap](test-results/test-run.tap) | every test name and result: 189 passed, 0 failed, 3 skipped |
 | Fuzz results | [test-results/fuzz-results.json](test-results/fuzz-results.json) | 5398 generated inputs; 398 audit-log edits all detected |
 | CLI transcripts | `samples/cli-*.txt` | a real lifecycle, including refused actions and exit codes |
-| Sample audit, honest | [samples/audit/audit-report.html](samples/audit/audit-report.html) | verdict `PASS`, 19 checks (AUD-01..AUD-19) |
+| Sample audit, honest | [samples/audit/audit-report.html](samples/audit/audit-report.html) | verdict `PASS`, 20 checks (AUD-01..AUD-20) |
 | Sample audit, forged | [samples/audit-forged/audit-report.html](samples/audit-forged/audit-report.html) | the same workspace after a silent edit: verdict `FAIL` |
 | Digests | [test-results/SHA256SUMS.txt](test-results/SHA256SUMS.txt) | SHA-256 of each proof file |
 

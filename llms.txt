@@ -12,7 +12,8 @@ Docs: https://shahvatsalofficial.github.io/intentsutra-ai/
 - It does NOT run tests. Imported test-run and release outcomes are labelled "not independently verified".
 - Reviewer identity is self-attested. There is no SSO. Optional Ed25519 signatures exist (`keygen`, `audit --sign`, `verify --key`).
 - Strongest status is `human-attested-evidence-linked`; there is no "completed" state.
-- `intentsutra audit` runs 19 checks (AUD-01..AUD-19), writes `audit-report.json/.md/.html`, seals them with SHA-256; `intentsutra verify` checks the seal. AUD-18 is end-of-life and AUD-19 is pipeline text. A missing intel bundle does not fail those two checks; the note says not evaluated. `intel-scan` fails closed.
+- `intentsutra audit` runs 20 checks (AUD-01..AUD-20), writes `audit-report.json/.md/.html`, seals them with SHA-256; `intentsutra verify` checks the seal. AUD-18 is end-of-life and AUD-19 is pipeline text. A missing intel bundle does not fail those two checks; the note says not evaluated. AUD-20 checks `trust.json` only when that file exists. `intel-scan` fails closed.
+- `capture -- COMMAND` stores exit code, duration, commit and an output hash. It does not store the output text. `suggest` never writes a link. `import-tickets` never marks a ticket done. `policy-check` does not weaken `attest`.
 - `intel-sync` downloads a signed bundle and prints every URL. `intel-status` exits 2 when the bundle is missing or older than 7 days. `not-in-bundle` is not `no-known-issue`. The shipped fixture is synthetic. It is not an OSV mirror.
 - `import-interop` / `export-interop` read and write Doorstop YAML, StrictDoc, OpenFastTrace tags and ReqIF fields listed in the changelog. Not an OMG ReqIF certificate.
 - `audit --timestamp local` writes an RFC 3161 token. `audit --sign-keyless` writes an IntentSutra keyless bundle. Neither is a live Fulcio/Rekor call or an official Sigstore bundle.

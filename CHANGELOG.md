@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.7.0 — 2026-12-16
+### Added
+- **Local capture.** `capture -- COMMAND` records the command, exit code, duration, git commit, Node version and the SHA-256 of stdout plus stderr. The output text is not stored. Provenance stays `local-capture-not-independently-verified`. `verify --github --confirm-network` looks up one Actions run, prints the URL, refuses redirects, and does not write the token.
+- **Dry-run traceability.** `suggest` prints link commands and writes nothing. `coverage` prints a requirement matrix and orphan files. Precision in `tests/unique.test.mjs` is on five fixture trees, not on five public repositories.
+- **Signed approvals.** `approve --sign --key private.pem` stores an Ed25519 signature. `identityVerified: true` passes AUD-07 only when that signature verifies. A forged `true` still fails. AUD-20 checks `.intentsutra/trust.json` when the file exists. With no file, the note says not evaluated.
+- **Workspace policy.** `policy-init` and `policy-check` read `.intentsutra/config.json`. Tiers can ask for more evidence. `attest` still requires a current approval, code, a passed test-run and a release. A ticket or a pull request never satisfies a tier. ADR: `docs/adr/workspace-policy.md`.
+- **Informational compliance packs.** `compliance` lists ambiguous words and writes a stored zip plus a SHA-256. The packs are not certifications.
+- **CI outputs.** `ci-export` writes JUnit, SARIF or a step summary. `--since` names requirements whose linked files changed. `--baseline` fails when a new failing check id appears. `.github/actions/audit` skips an uninitialized tree and is not a required check.
+- **Ticket drafts.** `import-tickets` reads CSV or a JSON list from ClickUp, Jira, Linear, GitHub, Notion, OpenSpec or Spec Kit shapes. The draft is untrusted. `export-ticket` prints a pointer comment and does not mark a ticket done. A failed pull leaves the registry unchanged. No token is stored.
+- **Branch merge.** `merge-reqs` unions approvals when the content hash matches. `rechain` rebuilds the audit hash chain. The new chain verifies and is not byte-identical to either parent. ADR: `docs/adr/audit-rechain.md`. Optional `node:sqlite` can index ids. The registry stays JSON. A 50,000-requirement / 5-second figure was not measured and is not claimed.
+- **Agent score.** `agent-score` checks an instruction file for a requirement id, an unknown, a ban on marking work completed, and read-only wording. It does not send a prompt. Topic questions cover auth, privacy, accessibility, performance, retention, i18n and safety. Recall of `unanswered()` is measured on 100 synthetic requests.
+- **Audit check AUD-20.** AUD-15 is still the shipped approval-policy invariants.
+
+### Limits
+`verify --github` is not a live Fulcio or Rekor check. The keyless audit bundle is still IntentSutra's own media type. Ticket import was tested on fixture files, not by writing to a live ClickUp, Jira, Linear or Notion workspace. IDE hosts stay `binary-probed` unless a prompt was actually sent. The compliance packs are informational. SQLite is an optional index, not the registry.
+
 ## 0.6.0 — 2026-12-15
 ### Added
 - **Signed offline intel bundle.** `intel-sync` is the command that downloads a bundle. It prints every URL before the request, refuses redirects, and writes nothing when the download fails. The bundle is Ed25519 over canonical JSON. The public key is pinned on first sync. A different key, a lower sequence, a future `generatedAt`, or a file over 5 MB is refused. `intel-verify` checks a file offline. `intel-status` exits 2 when the bundle is missing, stale (older than 7 days), or dated in the future. A missing bundle is not a clean result.

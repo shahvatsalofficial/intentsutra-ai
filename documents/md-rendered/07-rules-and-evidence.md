@@ -1,6 +1,6 @@
 # Rules and Evidence Model
 
-> The ten rules split into enforced, guidance and not implemented; evidence kinds, trust labels and the nineteen audit checks (AUD-01 through AUD-19).
+> The ten rules split into enforced, guidance and not implemented; evidence kinds, trust labels and the twenty audit checks (AUD-01 through AUD-20).
 
 ## Ten rules
 Each rule is a policy. The table separates what **code enforces**, what is **guidance**, and what is **not implemented**, so no rule is overstated.
@@ -50,7 +50,7 @@ When a revision changes canonical content (`title, actor, trigger, behavior, con
 | AUD-04 | no false completion (attested state re-derived) | critical |
 | AUD-05 | approvals bound to existing revisions | high |
 | AUD-06 | imported claims keep "not independently verified" label | high |
-| AUD-07 | approvals never claim verified identity | high |
+| AUD-07 | identityVerified true only when the Ed25519 approval signature verifies | high |
 | AUD-08 | registry state is explained by audit events | critical |
 | AUD-09 | sources untrusted-labelled and hash-pinned | medium |
 | AUD-10 | stale evidence visible (informational) | info |
@@ -63,3 +63,4 @@ When a revision changes canonical content (`title, actor, trigger, behavior, con
 | AUD-17 | test outcomes were parsed, not typed by hand | medium |
 | AUD-18 | end-of-life in scanned files when an intel bundle is installed. No bundle: note says not evaluated, status stays pass | high |
 | AUD-19 | imported test-run is not paired with a result-hiding pipeline pattern | high |
+| AUD-20 | approval reviewer is on the trust.json list when that file exists. No file: note says not evaluated, status stays pass | high |

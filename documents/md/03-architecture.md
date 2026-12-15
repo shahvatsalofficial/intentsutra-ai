@@ -29,7 +29,7 @@
 | `packages/core/registry.mjs` | init, ingest, revise, approve, link, attest; every mutation appends an audit event |
 | `packages/core/trace.mjs` | per-requirement state, evidence integrity re-check, impact |
 | `packages/core/reports.mjs` | JSON, Markdown, HTML traceability and companion artifacts |
-| `packages/core/assurance.mjs` | independent audit: 19 checks (AUD-01..19), severity, seal, JSON/MD/HTML |
+| `packages/core/assurance.mjs` | independent audit: 20 checks (AUD-01..20), severity, seal, JSON/MD/HTML |
 | `packages/core/intel/` | signed offline bundle, lockfiles, SBOM, end-of-life, config rules, exposure, brief, ask, MCP |
 | `packages/core/interop.mjs` | offline Doorstop, StrictDoc, OpenFastTrace and ReqIF import/export |
 | `packages/core/rfc3161.mjs` | RFC 3161 TimeStampReq/Resp for the canonical audit report |

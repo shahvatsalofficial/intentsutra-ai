@@ -4,9 +4,9 @@ This file is the shared memory of the repository. Tool-private memory is not vis
 
 ## Now (update at the end of every session)
 
-| Item | State on 2026-12-15 |
+| Item | State on 2026-12-16 |
 |---|---|
-| Version in this tree | `0.6.0` (signed offline intel bundle, AUD-18, AUD-19). Confirm what npm and GitHub show with `npm view intentsutra-ai dist-tags.latest` and `gh release list` |
+| Version in this tree | `0.7.0` (capture, suggest, signed approvals, policy-check, tickets, rechain, AUD-20). Confirm what npm and GitHub show with `npm view intentsutra-ai dist-tags.latest` and `gh release list` before saying it is published |
 | Docs site | live at https://shahvatsalofficial.github.io/intentsutra-ai/ |
 | `main` protection | on. Required checks, strict, admins included, force-push off, deletion off, conversation resolution on. Required check names: `Tests with a coverage floor`, `Committed docs site matches its sources`, `Verify shipped pack (no hidden Unicode)`, `Zero runtime dependencies`, `test (ubuntu-latest, node 24)`, `test (windows-latest, node 24)`. The macOS CI job still runs. It is not a required check |
 | Release rule | one ClickUp plan, one version. Do not ship a second epic in the same tag |
