@@ -1,6 +1,6 @@
 # Release process
 
-Same steps for Claude Code, Cursor, Antigravity and humans. Release only when the owner asks. One ClickUp plan is one version: do not put a second epic in the same tag.
+Same steps for Claude Code, Cursor, Antigravity and humans. Release only when the owner asks. One ClickUp plan is one version: do not put a second epic in the same tag. Read `docs/HANDOFF.md` before editing. After a release, comment on the ClickUp task with the merge commit, the tag, the npm version and any limit that is still true. Set the ClickUp status to `merged` only after the tag is on `main` and the npm publish succeeded. Do not paste local steering notes or tokens into ClickUp.
 
 ## How publishing works
 Pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`. It runs the tests, checks that the tag matches `package.json`, skips if that version is already on npm, then publishes with npm trusted publishing (OIDC) and provenance. No npm token is stored. The trusted publisher on npmjs.com is `shahvatsalofficial/intentsutra-ai`, workflow `release.yml`, no environment.

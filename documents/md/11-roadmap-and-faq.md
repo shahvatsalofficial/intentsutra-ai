@@ -35,7 +35,9 @@ Do not read M0 passing as "product released at enterprise grade".
 
 **How do I start with a vague idea?** `ingest` a short Markdown note; read the questions; answer them in a revised file; approve.
 
-**Where is my data?** `.intentsutra/` in your workspace; nothing is uploaded.
+**Where is my data?** `.intentsutra/` in your workspace. Nothing is uploaded unless you run `intel-sync` or pass `--confirm-network` to an exposure check. Both print the URL first.
+
+**Does intel-scan call OSV?** No. It reads the signed bundle on disk. `not-in-bundle` means that bundle has no row for the name. It does not mean the package is safe. The sample bundle in this repository is synthetic.
 
 **How is this different from a story-writing AI?** It produces fewer words and more accountability: stable IDs, version-bound evidence, human gates and an audit trail.
 

@@ -1,17 +1,17 @@
 {
   "schemaVersion": "1.0",
   "tool": "intentsutra-ai",
-  "toolVersion": "0.5.0",
-  "generatedAt": "2026-12-13T19:15:07.177Z",
+  "toolVersion": "0.6.0",
+  "generatedAt": "2026-12-15T03:03:23.137Z",
   "source": {
     "gitCommit": null
   },
-  "projectId": "intent-cb6a9d2647",
+  "projectId": "intent-32b9435153",
   "verdict": "FAIL",
   "summary": {
     "requirements": 5,
-    "checks": 17,
-    "passed": 15,
+    "checks": 19,
+    "passed": 17,
     "failed": 2,
     "bySeverity": {
       "critical": 1,
@@ -22,7 +22,7 @@
     },
     "attested": 0,
     "auditEvents": 8,
-    "auditChainHead": "d34b5e04e77690954f5df0e505288af401149650a7dfff01a5a2a0e4dd6831bd"
+    "auditChainHead": "a7ae3dc2508b54a549fb053dc915e52b74ff917452de1d0fad238e6f78b56c5b"
   },
   "checks": [
     {
@@ -181,6 +181,24 @@
       "failures": [],
       "note": "No hand-typed test outcomes",
       "limitation": "Evidence linked before version 0.3.0 may carry a typed outcome."
+    },
+    {
+      "id": "AUD-18",
+      "title": "End-of-life in scanned files is evaluated when an intel bundle is installed",
+      "severity": "high",
+      "status": "pass",
+      "failures": [],
+      "note": "Not evaluated: no intel bundle is installed",
+      "limitation": "A missing bundle is not a clean end-of-life result. Run intel-sync, then audit again."
+    },
+    {
+      "id": "AUD-19",
+      "title": "Imported test results are not paired with a result-hiding pipeline",
+      "severity": "high",
+      "status": "pass",
+      "failures": [],
+      "note": "No imported test-run evidence",
+      "limitation": "Pipeline integrity is checked only when a test-run is linked."
     }
   ],
   "requirements": [
@@ -229,7 +247,8 @@
     "Local reviewer identity is self-attested; there is no SSO. The seal is a plain hash: it detects accidental edits, not forgery. Only a signature (audit --sign) checked with the signer's public key, or verify --against-workspace, can show who made a report or that it matches the workspace.",
     "Imported test-run and release outcomes are user-supplied claims; this tool never executes tests.",
     "The audit chain is tamper-evident for edits, not tamper-proof against a full rewrite.",
-    "Secret redaction is heuristic. A PASS verdict is not a certification, legal opinion or proof that software is correct."
+    "Secret redaction is heuristic. A PASS verdict is not a certification, legal opinion or proof that software is correct.",
+    "AUD-18 and AUD-19 do not fail a workspace that has no intel bundle or no pipeline file. The note says not evaluated. intel-scan fails closed when the bundle is missing."
   ],
-  "seal": "98f9b3dd1a120388a0c68647606e2e18e392acfe7ff6a58263f913dbe6ca9f57"
+  "seal": "d6c78bf0076bcd10de0a4bcea9946cdf6b1e327a35d18cf9d9f580044468514b"
 }

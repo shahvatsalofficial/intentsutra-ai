@@ -1,6 +1,6 @@
 # Rules and Evidence Model
 
-> The ten rules split into enforced, guidance and not implemented; evidence kinds, trust labels and the seventeen audit checks (AUD-01 through AUD-17).
+> The ten rules split into enforced, guidance and not implemented; evidence kinds, trust labels and the nineteen audit checks (AUD-01 through AUD-19).
 
 ## Ten rules
 Each rule is a policy. The table separates what **code enforces**, what is **guidance**, and what is **not implemented**, so no rule is overstated.
@@ -13,7 +13,7 @@ Each rule is a policy. The table separates what **code enforces**, what is **gui
 | INT-004 | Untrusted content boundary | sources labelled untrusted; text never executed; size caps | agent behavior in IDEs | partly | host-level sandboxing |
 | INT-005 | Data minimization | local only; heuristic redaction | what teams choose to import | partly | DLP-grade detection |
 | INT-006 | Read-only default | API is GET-only; CLI writes only `.intentsutra/` and chosen report dirs | connector write policy | yes | connectors |
-| INT-007 | Provenance | SHA-256 of sources and evidence; provenance labels; AUD-06, AUD-09 | reviewer discipline | yes | signatures |
+| INT-007 | Provenance | SHA-256 of sources and evidence; provenance labels; Ed25519 `audit --sign`; AUD-06, AUD-09 | reviewer discipline | yes | SSO |
 | INT-008 | Unknown stays unknown | questions; `[TO CONFIRM]`; `unknown` outcomes | stakeholder follow-up | yes | semantic gap detection |
 | INT-009 | Independent verification | `audit` re-derives state from raw data and cross-checks the log | an auditor outside the team | yes | verified test execution (M1) |
 | INT-010 | Truthful publishing | docs state limits; labels in reports | release review | partly | automated claim linting |
@@ -61,3 +61,5 @@ When a revision changes canonical content (`title, actor, trigger, behavior, con
 | AUD-15 | shipped approval policy keeps its safety invariants | critical |
 | AUD-16 | no secret-like values stored in requirements or approvals | high |
 | AUD-17 | test outcomes were parsed, not typed by hand | medium |
+| AUD-18 | end-of-life in scanned files when an intel bundle is installed. No bundle: note says not evaluated, status stays pass | high |
+| AUD-19 | imported test-run is not paired with a result-hiding pipeline pattern | high |

@@ -36,6 +36,16 @@ npm install -g intentsutra-ai        # installs `intentsutra` and `intentsutra-a
 | `serve [--token T] [--port P]` | read-only loopback API (also `INTENTSUTRA_TOKEN`); `HEAD` is supported |
 | `ide-smoke` | install all 9 host packs into a temp project and probe `--version` if that binary is on PATH. Does not send a prompt |
 | `install-ide --target DIR --host H [--force]` | project-local instruction pack |
+| `intel-sync --url https://…/bundle.json --key public.pem` | download a signed bundle. Prints both URLs. https only. Refuses redirects |
+| `intel-status` | local age and signature. Exit 2 if missing, older than 7 days, or dated in the future |
+| `intel-verify --file bundle.json --key public.pem` | offline Ed25519 check of a bundle file |
+| `intel-scan [--format json\|sarif\|ics] [--allow-stale]` | match lockfiles, end-of-life, config rules. Exit 2 on a high finding or a stale bundle. Missing bundle is an error, not a pass |
+| `intel-sbom [--format cyclonedx\|spdx]` | CycloneDX 1.6 JSON with VEX, or SPDX 2.3 JSON. Structural profile, not an official schema validation |
+| `intel-brief` | local summary and a diff against the previous brief |
+| `intel-watch --target github\|gitlab\|systemd\|windows [--webhook URL]` | write a local schedule under `.intentsutra/intel/watch/`. The webhook URL is written into the file. This command does not call it |
+| `intel-ask --question TEXT` | keyword answer from the local bundle. Advisory text is quoted. No model call |
+| `intel-exposure` / `intel-publish-check` | secret-shaped text by kind. Values are never printed |
+| `mcp` | read-only JSON-RPC tools on stdin. No network |
 | `doctor`, `--version`, `help` | diagnostics |
 
 Boolean flags (`--confirm-human`, `--force`, `--quiet`, `--strict`) never consume the next argument.

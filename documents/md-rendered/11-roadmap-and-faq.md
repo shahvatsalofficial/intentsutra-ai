@@ -6,7 +6,7 @@
 | Milestone | Scope | Status |
 |---|---|---|
 | M0 | offline registry, questions, acceptance drafts, revisions, evidence, reports, loopback API | **implemented**, tested on Windows/Node 24 (see [test report](08-test-report)) |
-| M0.2 | independent audit with sealed JSON/Markdown/HTML reports, `verify`, CI smoke test, proof pack | **implemented** in 0.5.0 |
+| M0.2 | independent audit with sealed JSON/Markdown/HTML reports, `verify`, CI smoke test, proof pack | **implemented** in 0.6.0 |
 | M1 | opt-in isolated runner that captures command, commit SHA, environment, exit code, logs and hashes; richer importer | planned |
 | M2 | authenticated review (OIDC), tamper-resistant approvals | planned |
 | M3 | Git/CI change graph and stale-impact analysis | planned |
@@ -35,7 +35,9 @@ Do not read M0 passing as "product released at enterprise grade".
 
 **How do I start with a vague idea?** `ingest` a short Markdown note; read the questions; answer them in a revised file; approve.
 
-**Where is my data?** `.intentsutra/` in your workspace; nothing is uploaded.
+**Where is my data?** `.intentsutra/` in your workspace. Nothing is uploaded unless you run `intel-sync` or pass `--confirm-network` to an exposure check. Both print the URL first.
+
+**Does intel-scan call OSV?** No. It reads the signed bundle on disk. `not-in-bundle` means that bundle has no row for the name. It does not mean the package is safe. The sample bundle in this repository is synthetic.
 
 **How is this different from a story-writing AI?** It produces fewer words and more accountability: stable IDs, version-bound evidence, human gates and an audit trail.
 

@@ -15,6 +15,7 @@ import {findSecrets} from './secrets.mjs';
 import {parseTestResult} from './testresults.mjs';
 import {loadPolicy, policyViolations} from './policy.mjs';
 import {withLock} from './store.mjs';
+import {auditEol, auditPipelines} from './intel/audit-hooks.mjs';
 
 export const AUDIT_SCHEMA_VERSION = '1.0';
 const SEVERITY_ORDER = ['critical', 'high', 'medium', 'low', 'info'];
@@ -175,6 +176,11 @@ export function runAudit(workspace) {
   }
   add('AUD-16', 'No secret-like values stored in requirements or approvals', 'high', secretFailures, 'No secret patterns found in stored text', 'Pattern matching is heuristic; a clean result does not prove no secret is present.');
 
+  const eol = auditEol(workspace);
+  add('AUD-18', 'End-of-life in scanned files is evaluated when an intel bundle is installed', 'high', eol.failures, eol.passNote, eol.limitation);
+  const pipes = auditPipelines(workspace, rows);
+  add('AUD-19', 'Imported test results are not paired with a result-hiding pipeline', 'high', pipes.failures, pipes.passNote, pipes.limitation);
+
   checks.sort((a, b) => a.id.localeCompare(b.id));
   const failed = checks.filter(c => c.status === 'fail');
   const sev = Object.fromEntries(SEVERITY_ORDER.map(k => [k, failed.filter(c => c.severity === k).length]));
@@ -195,7 +201,8 @@ export function runAudit(workspace) {
       'Local reviewer identity is self-attested; there is no SSO. The seal is a plain hash: it detects accidental edits, not forgery. Only a signature (audit --sign) checked with the signer\'s public key, or verify --against-workspace, can show who made a report or that it matches the workspace.',
       'Imported test-run and release outcomes are user-supplied claims; this tool never executes tests.',
       'The audit chain is tamper-evident for edits, not tamper-proof against a full rewrite.',
-      'Secret redaction is heuristic. A PASS verdict is not a certification, legal opinion or proof that software is correct.'
+      'Secret redaction is heuristic. A PASS verdict is not a certification, legal opinion or proof that software is correct.',
+      'AUD-18 and AUD-19 do not fail a workspace that has no intel bundle or no pipeline file. The note says not evaluated. intel-scan fails closed when the bundle is missing.'
     ]
   };
   report.seal = sha256(canonical({...report, seal: undefined}));

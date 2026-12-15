@@ -15,6 +15,7 @@ Back up the whole `.intentsutra/` folder together (registry and `audit.jsonl` mu
 | Audit log edited | mutations refuse with `AUDIT_TAMPER`; `audit` reports FAIL |
 | Two processes at once | not supported; last writer wins (documented limit) |
 | Evidence file removed | reported `missing-or-unsafe`; AUD-03 fails |
+| Intel bundle missing, stale, or tampered | `intel-status` and `intel-scan` exit non-zero. AUD-18 stays pass and says not evaluated until a bundle is installed |
 
 ## Observability
 Exit codes, JSON on stdout, errors on stderr as `CODE: message`. The audit log is the activity record.
@@ -37,7 +38,8 @@ Claude Code, Cursor and Antigravity share one instruction contract (`AGENTS.md`)
 
 | Workflow | What it checks | When |
 |---|---|---|
-| CI | tests on Ubuntu, Windows, macOS; npm pack install; token grep | push, pull request |
+| CI | tests on Ubuntu, Windows, macOS; npm pack install; token grep; intel sample bundle; publish-check smoke | push, pull request |
+| Intel bundle | sample bundle shape and source licences; publish-check smoke | manual and daily |
 | CodeQL | JavaScript and workflow code scanning | push, pull request, weekly |
 | Security | dependency review, zero-dependency rule, actionlint, zizmor | push, pull request, weekly |
 | Quality | coverage floor, committed docs match sources, proof pack reproduces | push, pull request, weekly |

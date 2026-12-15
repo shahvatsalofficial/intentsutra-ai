@@ -23,7 +23,8 @@ Teams routinely treat a closed ticket, a merged pull request, a test file or a g
 ## What it deliberately does not do
 - It never marks a requirement "completed". The strongest state is `human-attested-evidence-linked`.
 - It does not execute tests. Imported test-run and release outcomes are labelled **user-imported, not independently verified**.
-- Reviewer identity is **self-attested**. There is no SSO and no signature in this release.
+- Reviewer identity is **self-attested**. There is no SSO. `keygen` and `audit --sign` add an Ed25519 signature. The seal by itself is not a signature.
+- `intel-sync` is the command that downloads a signed advisory bundle. Every other intel command reads that local bundle. A missing bundle is not a clean scan.
 - It gives no legal advice and certifies nothing.
 
 ## Evidence this release works

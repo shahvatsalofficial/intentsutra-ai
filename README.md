@@ -69,7 +69,8 @@ Copy-paste sample, checked in CI: [`examples/interop/roundtrip.mjs`](examples/in
 | Revision history; stale approvals and links preserved | `revise`, `impact` | history snapshots |
 | Attestation gate (approval + code + imported pass + imported release) | `attest` | `human-attested-evidence-linked`, never "completed" |
 | Traceability reports | `trace`, `report` | JSON, Markdown, HTML, feature file, questions, manifest |
-| **Independent audit, 17 checks (AUD-01..17), sealed** | `audit`, `verify` | `audit-report.json`, `.md`, `.html` |
+| **Independent audit, 19 checks (AUD-01..19), sealed** | `audit`, `verify` | `audit-report.json`, `.md`, `.html` |
+| Signed offline intel bundle, dependency scan, SBOM, end-of-life, config rules | `intel-sync`, `intel-scan`, `intel-sbom`, `intel-status` | `.intentsutra/intel/`, CycloneDX or SPDX JSON |
 | Offline Doorstop, StrictDoc, OpenFastTrace and ReqIF import; export ReqIF, Markdown, Doorstop, StrictDoc or OpenFastTrace | `import-interop`, `export-interop` | requirements plus `matrix.md`, `export.reqif`, or a folder of YAML |
 | RFC 3161 timestamp of the audit report | `audit --timestamp local` or a TSA URL, `verify --timestamp` | `audit-report.tsr` |
 | Keyless P-256 bundle (local Fulcio/Rekor shape; not an official Sigstore bundle) | `audit --sign-keyless` | `audit-report.bundle.json` |
@@ -86,7 +87,7 @@ Real files produced by this repository's code:
 - Raw TAP log, fuzz results, CLI transcripts (including refusals): [`docs/proof/`](docs/proof/README.md)
 
 ## Safety model (what the code actually enforces)
-- **Offline.** No network. The optional API binds `127.0.0.1`, needs a 24+ character bearer token, accepts GET only, sends no CORS headers.
+- **Offline by default.** `intel-sync` is the command that downloads a bundle. It prints every URL and refuses redirects. `intel-exposure --watch-org` and `--live-url` refuse unless you pass `--confirm-network`. The optional API binds `127.0.0.1`, needs a 24+ character bearer token, accepts GET only, sends no CORS headers.
 - **Untrusted input.** Requirement text is data and is never executed. Workspace-only regular files, symlinks and oversize files refused, 2 MiB cap, 500-item import cap.
 - **Humans decide.** Approval needs a named reviewer, note, the exact revision and `--confirm-human`.
 - **Unknown stays unknown.** Missing facts become questions and `[TO CONFIRM]` placeholders.

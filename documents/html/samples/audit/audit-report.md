@@ -1,10 +1,10 @@
 # IntentSutra AI — Independent Audit Report
 
-**Verdict: PASS** · Project `intent-cb6a9d2647` · Generated 2026-12-13T19:14:57.387Z
+**Verdict: PASS** · Project `intent-32b9435153` · Generated 2026-12-15T03:03:20.217Z
 
-Seal (SHA-256): `0f356cf4f7ec8e9fe47c5f7b8afe0538d80f455b895d3a2dedc242d82f21b5bd`
+Seal (SHA-256): `ccc52b4a93046be55ba92df7476aff414965351d4a0b8185f012edaae970adf3`
 
-Requirements 5 · Checks 17 · Passed 17 · Failed 0 · Audit events 8 · Human-attested 0
+Requirements 5 · Checks 19 · Passed 19 · Failed 0 · Audit events 8 · Human-attested 0
 
 > This is an evidence-integrity review. It is not a certification, a compliance opinion or proof that any requirement is implemented.
 
@@ -29,6 +29,8 @@ Requirements 5 · Checks 17 · Passed 17 · Failed 0 · Audit events 8 · Human-
 | AUD-15 | Shipped approval policy keeps its safety invariants | critical | PASS | approval-gates.json requires human approval and never infers completion |
 | AUD-16 | No secret-like values stored in requirements or approvals | high | PASS | No secret patterns found in stored text |
 | AUD-17 | Test outcomes were parsed, not typed by hand | medium | PASS | No hand-typed test outcomes |
+| AUD-18 | End-of-life in scanned files is evaluated when an intel bundle is installed | high | PASS | Not evaluated: no intel bundle is installed |
+| AUD-19 | Imported test results are not paired with a result-hiding pipeline | high | PASS | No imported test-run evidence |
 
 ## Findings
 
@@ -49,6 +51,7 @@ No findings.
 - Imported test-run and release outcomes are user-supplied claims; this tool never executes tests.
 - The audit chain is tamper-evident for edits, not tamper-proof against a full rewrite.
 - Secret redaction is heuristic. A PASS verdict is not a certification, legal opinion or proof that software is correct.
+- AUD-18 and AUD-19 do not fail a workspace that has no intel bundle or no pipeline file. The note says not evaluated. intel-scan fails closed when the bundle is missing.
 
 ### Per-check limits
 
@@ -58,3 +61,5 @@ No findings.
 - AUD-12: Look-alike letters from other scripts are refused on import but are not re-scanned here.
 - AUD-16: Pattern matching is heuristic; a clean result does not prove no secret is present.
 - AUD-17: Evidence linked before version 0.3.0 may carry a typed outcome.
+- AUD-18: A missing bundle is not a clean end-of-life result. Run intel-sync, then audit again.
+- AUD-19: Pipeline integrity is checked only when a test-run is linked.

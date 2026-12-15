@@ -6,7 +6,7 @@
 1. **Proof over pointers.** A ticket, PR, file or imported claim is a pointer, not proof.
 2. **Revision-bound.** Evidence and approvals attach to an exact requirement revision.
 3. **Unknown stays unknown.** Missing facts are questions, never defaults.
-4. **Offline and zero dependencies.** Node.js built-ins only; no keys, no telemetry.
+4. **Offline by default, zero dependencies.** Node.js built-ins only. No telemetry. `intel-sync` is the download command and it prints every URL.
 5. **Tamper evidence, honestly labelled.** SHA-256 chains and seals detect edits; they are not signatures.
 
 ## Layers
@@ -18,7 +18,7 @@
 | System | CLI, core library, registry file, report engine, loopback API | implemented |
 | Component | parser, normalizer, question engine, scenario generator, revision historian, trace evaluator, reporter, audit verifier, assurance auditor, installer | implemented |
 | Data | `.intentsutra/requirements.json`, `audit.jsonl`, canonical hashes, immutable history snapshots | implemented |
-| Integration | Git, GitHub, ClickUp, Jira, OpenSpec, Spec Kit, CI, MCP | planned (contracts only) |
+| Integration | read-only intel MCP over stdio; GitHub, ClickUp, Jira, OpenSpec and Spec Kit connectors | MCP implemented, other connectors planned |
 | Enterprise | OIDC, RBAC, PostgreSQL, signed audit, tenancy | planned |
 
 ## Component map
@@ -29,7 +29,8 @@
 | `packages/core/registry.mjs` | init, ingest, revise, approve, link, attest; every mutation appends an audit event |
 | `packages/core/trace.mjs` | per-requirement state, evidence integrity re-check, impact |
 | `packages/core/reports.mjs` | JSON, Markdown, HTML traceability and companion artifacts |
-| `packages/core/assurance.mjs` | independent audit: 17 checks (AUD-01..17), severity, seal, JSON/MD/HTML |
+| `packages/core/assurance.mjs` | independent audit: 19 checks (AUD-01..19), severity, seal, JSON/MD/HTML |
+| `packages/core/intel/` | signed offline bundle, lockfiles, SBOM, end-of-life, config rules, exposure, brief, ask, MCP |
 | `packages/core/interop.mjs` | offline Doorstop, StrictDoc, OpenFastTrace and ReqIF import/export |
 | `packages/core/rfc3161.mjs` | RFC 3161 TimeStampReq/Resp for the canonical audit report |
 | `packages/core/sigstore.mjs` | ephemeral P-256 keyless bundle; live Fulcio/Rekor only when `signKeyless` is called |
@@ -66,6 +67,7 @@ brief.md / requirements.json
 | 4 | Audit re-derives instead of trusting registry labels | catches forged or edited state |
 | 5 | Registry changes must be explained by audit events | detects silent edits (AUD-08) |
 | 6 | No test execution in M0 | running untrusted code needs an isolated, opt-in runner (M1) |
+| 7 | One signed intel bundle, explicit sync | scan, SBOM, brief, ask and MCP stay offline; only `intel-sync` downloads, and it prints every URL |
 
 ## Known limits
 No multi-process locking; a privileged local user can rewrite both registry and log; hashes show bytes unchanged, not correctness.

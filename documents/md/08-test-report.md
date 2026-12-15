@@ -42,7 +42,7 @@ An early run of the new fuzz harness reported 20 failures. They were a harness b
 Node 22 and 24 on Ubuntu and Windows, Node 24 on macOS, an `npm pack` clean-install smoke test, and a secret scan. Hosted-runner results appear in the repository Actions tab; they are not part of the local proof.
 
 ## Not tested
-Native execution in any IDE, signatures, multi-process concurrency, very large registries, accessibility of the HTML reports with assistive technology (structure follows WCAG 2.2 practices, conformance is **not** claimed).
+Native execution in any IDE (ide-smoke checks files and `--version` only), a live Fulcio or Rekor call, the official Sigstore bundle, a public TSA token with a different CMS shape, a live OSV mirror, official CycloneDX or SPDX schema validation, and accessibility of the HTML reports with assistive technology (structure follows WCAG 2.2 practices, conformance is **not** claimed).
 
 ## Reproduce
 ```bash

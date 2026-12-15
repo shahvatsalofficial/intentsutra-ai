@@ -12,7 +12,7 @@ Actors: product owner, BA, engineer, QA, release reviewer, independent auditor. 
 
 `IDE assistant → AGENTS.md + portable SKILL.md → reviewed CLI commands`.
 
-No external network or cloud API is required for M0. Agent role files are instructions, not running background processes.
+No external network or cloud API is required for requirements, evidence and audit. `intel-sync` is the optional download for a signed advisory bundle and it prints every URL. Agent role files are instructions, not running background processes. The intel format is `docs/adr/intel-bundle.md`.
 
 ## Data architecture
 - `Requirement`: stable ID, revision, canonical content hash, actor/trigger/behavior/constraints/acceptance, questions, history, approval/link/attestation arrays.

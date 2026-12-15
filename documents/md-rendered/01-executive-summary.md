@@ -2,7 +2,7 @@
 
 > What IntentSutra AI is, the problem it solves, what it deliberately does not do, and the evidence that it works.
 
-**IntentSutra AI** is a local-first, open-source command-line workbench that turns a rough feature request into versioned, reviewable requirements and then keeps an honest record of the evidence behind each one. Its single organizing rule: **it must be harder, not easier, to claim a requirement is complete without real, reviewable proof.** Version 0.5.0, Apache-2.0, created by Vatsal Shah.
+**IntentSutra AI** is a local-first, open-source command-line workbench that turns a rough feature request into versioned, reviewable requirements and then keeps an honest record of the evidence behind each one. Its single organizing rule: **it must be harder, not easier, to claim a requirement is complete without real, reviewable proof.** Version 0.6.0, Apache-2.0, created by Vatsal Shah.
 
 ## The problem
 Teams routinely treat a closed ticket, a merged pull request, a test file or a green status field as proof that a requirement is done. None of these is proof. Approvals get attached to text that later changed. Evidence goes stale silently. Auditors then cannot tell what was actually reviewed, by whom, against which version.
@@ -23,16 +23,17 @@ Teams routinely treat a closed ticket, a merged pull request, a test file or a g
 ## What it deliberately does not do
 - It never marks a requirement "completed". The strongest state is `human-attested-evidence-linked`.
 - It does not execute tests. Imported test-run and release outcomes are labelled **user-imported, not independently verified**.
-- Reviewer identity is **self-attested**. There is no SSO and no signature in this release.
+- Reviewer identity is **self-attested**. There is no SSO. `keygen` and `audit --sign` add an Ed25519 signature. The seal by itself is not a signature.
+- `intel-sync` is the command that downloads a signed advisory bundle. Every other intel command reads that local bundle. A missing bundle is not a clean scan.
 - It gives no legal advice and certifies nothing.
 
 ## Evidence this release works
-Recorded 2026-12-13T19:15:08.004Z on Node v24.15.0 (win32/x64):
+Recorded 2026-12-15T03:03:23.936Z on Node v24.15.0 (win32/x64):
 
 | Check | Result |
 |---|---|
-| Automated tests | 168 total, **165 passed**, 0 failed, 3 skipped |
-| Independent audit of the demo workspace | 17 of 17 checks passed; verdict `PASS` |
+| Automated tests | 184 total, **181 passed**, 0 failed, 3 skipped |
+| Independent audit of the demo workspace | 19 of 19 checks passed; verdict `PASS` |
 | Same workspace after a silent registry edit | verdict `FAIL` (forgery detected) |
 | Fuzzing, fixed seed | 5398 generated inputs, 0 unexpected exceptions or undetected tampering |
 
