@@ -336,7 +336,7 @@ function applyRestore(workspace, before, label) {
       for (const d of deltas.slice(1)) appendAudit(s.audit, 'mutation.undone', {...d, snapshot: label});
     }
     return {snapshot: label, deltas};
-  });
+  }, {snapshot: false});
 }
 
 export function undoLast(workspace) {

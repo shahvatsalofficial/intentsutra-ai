@@ -28,11 +28,11 @@ Teams routinely treat a closed ticket, a merged pull request, a test file or a g
 - It gives no legal advice and certifies nothing.
 
 ## Evidence this release works
-Recorded 2026-12-16T17:45:45.263Z on Node v24.15.0 (win32/x64):
+Recorded 2026-12-16T17:59:44.548Z on Node v24.15.0 (win32/x64):
 
 | Check | Result |
 |---|---|
-| Automated tests | 213 total, **209 passed**, 0 failed, 4 skipped |
+| Automated tests | 214 total, **210 passed**, 0 failed, 4 skipped |
 | Independent audit of the demo workspace | 20 of 20 checks passed; verdict `PASS` |
 | Same workspace after a silent registry edit | verdict `FAIL` (forgery detected) |
 | Fuzzing, fixed seed | 5398 generated inputs, 0 unexpected exceptions or undetected tampering |

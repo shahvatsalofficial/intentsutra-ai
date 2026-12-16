@@ -227,15 +227,18 @@ test('undo restores the registry and the audit still passes', () => {
   const t = withReq(req);
   try {
     fs.writeFileSync(path.join(t.path, 'evidence.txt'), 'code');
-    snapshotRegistry(t.path);
+    const snapDir = path.join(t.path, '.intentsutra', 'snapshots');
     approve(t.path, t.id, {reviewer: 'Ada', note: 'ok', revision: 1, confirmHuman: true});
     link(t.path, t.id, {kind: 'code', ref: 'evidence.txt', revision: 1});
+    const names = fs.readdirSync(snapDir).filter(f => /^\d+\.json$/.test(f)).sort((a, b) => Number.parseInt(a, 10) - Number.parseInt(b, 10));
+    fs.unlinkSync(path.join(snapDir, names.at(-1)));
     const undone = undoLast(t.path);
     assert.equal(undone.deltas.length, 2);
     const reg = JSON.parse(fs.readFileSync(path.join(t.path, '.intentsutra', 'requirements.json'), 'utf8'));
     assert.equal(reg.requirements[0].approvals.length, 0);
     assert.equal(reg.requirements[0].links.length, 0);
     assert.equal(runAudit(t.path).verdict === 'FAIL', false);
+    for (const f of fs.readdirSync(snapDir)) if (/^\d+\.json$/.test(f)) fs.unlinkSync(path.join(snapDir, f));
     snapshotRegistry(t.path);
     const same = undoLast(t.path);
     assert.equal(same.deltas.length, 0);

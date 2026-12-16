@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import {workspaceState, writeJsonAtomic, writeTextAtomic, sha256, canonical, now} from './common.mjs';
+import {workspaceState, writeJsonAtomic, writeTextAtomic, sha256, canonical, now, retryFs} from './common.mjs';
 import {IntentError} from './errors.mjs';
 import {verifyAudit, appendAudit, appendEventLine, diagnoseAudit, buildEvent, crashPoint} from './audit.mjs';
 
@@ -40,7 +40,7 @@ export function acquire(s, {waitMs = LOCK_WAIT_MS} = {}) {
       const fd = fs.openSync(s.lock, 'wx', 0o600);
       try { fs.writeSync(fd, body); } finally { fs.closeSync(fd); }
       return token;
-    } catch (e) { if (e.code !== 'EEXIST') throw e; }
+    } catch (e) { if (!lockContended(e.code)) throw e; }
     const st = lockStatus(s);
     if (st?.stale) {
       // Break a dead or expired lock. Re-read first so a lock that was just renewed by someone else is left alone.
@@ -55,6 +55,10 @@ export function acquire(s, {waitMs = LOCK_WAIT_MS} = {}) {
     sleep(delay + Math.random() * delay);
     delay = Math.min(delay * 2, 120);
   }
+}
+
+export function lockContended(code) {
+  return code === 'EEXIST' || code === 'EPERM' || code === 'EBUSY' || code === 'EACCES';
 }
 
 export function release(s, token) {
@@ -124,10 +128,21 @@ export function commitRegistry(s, reg, action, details) {
   return reg;
 }
 
+function snapshotLocked(s) {
+  const dir = path.join(s.dir, 'snapshots');
+  fs.mkdirSync(dir, {recursive: true});
+  const n = fs.readdirSync(dir).filter(f => /^\d+\.json$/.test(f)).length + 1;
+  retryFs(() => fs.copyFileSync(s.registry, path.join(dir, `${n}.json`)));
+}
+
 export function transaction(workspace, fn, opts) {
   const s = workspaceState(workspace);
   if (!fs.existsSync(s.registry)) throw new IntentError('Run init first', 'NOT_INITIALIZED');
-  return withLock(s, () => { recover(s); return fn(s); }, opts);
+  return withLock(s, () => {
+    recover(s);
+    if (opts?.snapshot !== false) snapshotLocked(s);
+    return fn(s);
+  }, opts);
 }
 
 // ---------- repair ----------

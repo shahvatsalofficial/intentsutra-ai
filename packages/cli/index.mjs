@@ -39,7 +39,7 @@ import {auditSarif, changedFiles, jobSummary, ratchet, toJunit, touchedRequireme
 import {draftFrom, exportComment, parseCsv} from '../core/tickets.mjs';
 import {mergeRequirement, rechainEvents, sqliteAvailable} from '../core/layout.mjs';
 import {scoreInstructions} from '../core/agentscore.mjs';
-import {asOfBaseline, capabilityDocument, checkUpdate, createBaseline, decryptExport, diffBaselines, encryptExport, expectCheckpoint, exportIntel, gitTagCheckpoint, importIntel, interactiveAllowed, nextCommand, nodeSupport, packBaseline, present, readCheckpoints, redactNote, restoreSnapshot, scanRegistryPii, shareSafe, snapshotRegistry, statusReport, structuralProfiles, tightenStateDir, timeWarnings, undoLast, verifyInstall, verifyIsp, whyNotReady, writeCheckpoint, writeDemo, writeSums} from '../core/trustkit.mjs';
+import {asOfBaseline, capabilityDocument, checkUpdate, createBaseline, decryptExport, diffBaselines, encryptExport, expectCheckpoint, exportIntel, gitTagCheckpoint, importIntel, interactiveAllowed, nextCommand, nodeSupport, packBaseline, present, readCheckpoints, redactNote, restoreSnapshot, scanRegistryPii, shareSafe, statusReport, structuralProfiles, tightenStateDir, timeWarnings, undoLast, verifyInstall, verifyIsp, whyNotReady, writeCheckpoint, writeDemo, writeSums} from '../core/trustkit.mjs';
 
 const VERSION = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../package.json'), 'utf8')).version;
 
@@ -126,7 +126,6 @@ const COMMANDS = {
   'pii-scan': []
 };
 const WRITES = new Set(['init', 'ingest', 'import-interop', 'export-interop', 'revise', 'approve', 'link', 'attest', 'revoke', 'unlink', 'supersede', 'report', 'audit', 'repair', 'intel-sync', 'intel-brief', 'intel-watch', 'capture', 'policy-init', 'import-tickets', 'ci-export', 'rechain', 'redact', 'undo', 'restore', 'baseline', 'pack', 'checkpoint', 'demo', 'encrypt-export', 'intel-export', 'intel-import']);
-const SNAPSHOTS = new Set(['ingest', 'import-interop', 'revise', 'approve', 'link', 'attest', 'revoke', 'unlink', 'supersede', 'import-tickets', 'redact']);
 
 const help = `IntentSutra AI v${VERSION} · by Vatsal Shah
 Requirement traceability with human gates. No cloud, no API key, no runtime dependencies.
@@ -364,9 +363,6 @@ async function main(argv) {
   if (opts['dry-run'] === true && WRITES.has(cmd)) {
     out({dryRun: true, command: cmd, writes: []});
     return;
-  }
-  if (SNAPSHOTS.has(cmd) && opts['dry-run'] !== true) {
-    try { snapshotRegistry(ws); } catch { /* a missing workspace is reported by the command */ }
   }
   const confirmed = () => {
     if (opts.yes === true) return;

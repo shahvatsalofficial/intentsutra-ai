@@ -2,7 +2,7 @@ $ intentsutra audit --out audit-sample
 {
   "valid": true,
   "count": 8,
-  "lastHash": "62a044efa82ff10c20cb55f33dff29881ac720930b427ecb8531e5c38c2b4745",
+  "lastHash": "6b0f0c55ca7983583d7eff3c1624969fd81e082a142ea879ae8c0d5df582f0f4",
   "verdict": "PASS",
   "summary": {
     "requirements": 5,
@@ -18,16 +18,16 @@ $ intentsutra audit --out audit-sample
     },
     "attested": 0,
     "auditEvents": 8,
-    "auditChainHead": "62a044efa82ff10c20cb55f33dff29881ac720930b427ecb8531e5c38c2b4745"
+    "auditChainHead": "6b0f0c55ca7983583d7eff3c1624969fd81e082a142ea879ae8c0d5df582f0f4"
   },
   "files": {
-    "json": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\intsut-proof-XtiTni\\audit-sample\\audit-report.json",
-    "markdown": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\intsut-proof-XtiTni\\audit-sample\\audit-report.md",
-    "html": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\intsut-proof-XtiTni\\audit-sample\\audit-report.html"
+    "json": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\intsut-proof-RSat1T\\audit-sample\\audit-report.json",
+    "markdown": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\intsut-proof-RSat1T\\audit-sample\\audit-report.md",
+    "html": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\intsut-proof-RSat1T\\audit-sample\\audit-report.html"
   }
 }
 
 [stderr]
-workspace: C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-XtiTni
+workspace: C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-RSat1T
 
 [exit 0]

@@ -3,7 +3,7 @@ $ intentsutra link --id REQ-TEAM-001 --revision 1 --kind test-run --ref run-log.
   "kind": "test-run",
   "ref": "run-log.tap",
   "revision": 1,
-  "time": "2026-12-16T17:45:40.976Z",
+  "time": "2026-12-16T17:59:40.765Z",
   "provenance": "parsed-test-result-file-not-independently-verified",
   "outcome": "passed",
   "sha256": "5c5b8754eb79c1581dc1bff3214087ab4be0e9a13622dde96a79de337e7cc7f0",
@@ -20,6 +20,6 @@ $ intentsutra link --id REQ-TEAM-001 --revision 1 --kind test-run --ref run-log.
 }
 
 [stderr]
-workspace: C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-XtiTni
+workspace: C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-RSat1T
 
 [exit 0]

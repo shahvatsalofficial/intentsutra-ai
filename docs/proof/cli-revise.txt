@@ -7,6 +7,6 @@ $ intentsutra revise --id REQ-TEAM-001 --revision 1 --file v2.json
 }
 
 [stderr]
-workspace: C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-XtiTni
+workspace: C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-RSat1T
 
 [exit 0]

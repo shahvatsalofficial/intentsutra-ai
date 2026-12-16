@@ -28,6 +28,19 @@ export function inside(root, candidate, mustExist=true) {
 export function readFileBounded(file,max=2*1024*1024){ensureRegularFile(file,max);return fs.readFileSync(file,'utf8');}
 export function parseJson(text){try{return JSON.parse(text);}catch{throw new IntentError('Invalid JSON','INVALID_JSON');}}
 export function readJson(file){return parseJson(readFileBounded(file,5*1024*1024));}
-export function writeJsonAtomic(file,data){const dir=path.dirname(file);fs.mkdirSync(dir,{recursive:true});const temp=path.join(dir,`.${path.basename(file)}.${crypto.randomBytes(8).toString('hex')}.tmp`);try{fs.writeFileSync(temp,JSON.stringify(data,null,2)+'\n',{flag:'wx',mode:0o600});fs.renameSync(temp,file);}finally{if(fs.existsSync(temp))fs.unlinkSync(temp);}}
-export function writeTextAtomic(file,content){const dir=path.dirname(file);fs.mkdirSync(dir,{recursive:true});const temp=path.join(dir,`.${path.basename(file)}.${crypto.randomBytes(8).toString('hex')}.tmp`);try{fs.writeFileSync(temp,content,{flag:'wx',mode:0o600});fs.renameSync(temp,file);}finally{if(fs.existsSync(temp))fs.unlinkSync(temp);}}
+const pause = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+export function retryFs(fn, attempts = 8) {
+  let last;
+  for (let i = 0; i < attempts; i++) {
+    try { return fn(); }
+    catch (e) {
+      last = e;
+      if (e.code !== 'EPERM' && e.code !== 'EBUSY' && e.code !== 'EACCES') throw e;
+      pause(10 * (i + 1));
+    }
+  }
+  throw last;
+}
+export function writeJsonAtomic(file,data){const dir=path.dirname(file);fs.mkdirSync(dir,{recursive:true});const temp=path.join(dir,`.${path.basename(file)}.${crypto.randomBytes(8).toString('hex')}.tmp`);try{fs.writeFileSync(temp,JSON.stringify(data,null,2)+'\n',{flag:'wx',mode:0o600});retryFs(()=>fs.renameSync(temp,file));}finally{if(fs.existsSync(temp))fs.unlinkSync(temp);}}
+export function writeTextAtomic(file,content){const dir=path.dirname(file);fs.mkdirSync(dir,{recursive:true});const temp=path.join(dir,`.${path.basename(file)}.${crypto.randomBytes(8).toString('hex')}.tmp`);try{fs.writeFileSync(temp,content,{flag:'wx',mode:0o600});retryFs(()=>fs.renameSync(temp,file));}finally{if(fs.existsSync(temp))fs.unlinkSync(temp);}}
 export function workspaceState(workspace){let root;try{root=fs.realpathSync(workspace);}catch{throw new IntentError('Workspace folder does not exist: '+String(workspace),'INVALID_TARGET');}const dir=path.join(root,'.intentsutra');if(fs.existsSync(dir)&&fs.lstatSync(dir).isSymbolicLink())throw new IntentError('State directory cannot be a symlink','UNSAFE_STATE');return {root,dir,registry:path.join(dir,'requirements.json'),audit:path.join(dir,'audit.jsonl'),reports:path.join(dir,'reports'),lock:path.join(dir,'lock'),journal:path.join(dir,'journal.json'),quarantine:path.join(dir,'quarantine'),reviewers:path.join(dir,'reviewers.json')};}
