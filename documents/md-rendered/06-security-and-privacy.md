@@ -8,7 +8,7 @@ Default is local. There is no telemetry. The tool reads files you point it at, i
 {{svg:trust}}
 
 ## Threat model
-| Threat | Control in 0.9.0 | Test |
+| Threat | Control in 0.10.0 | Test |
 |---|---|---|
 | Prompt injection in requirement or issue text | text is data; no LLM in the CLI; source labelled `untrusted-input` | requirements tests |
 | Path traversal | `inside()` resolves against the real workspace root and rejects escapes | `refuses path traversal` |

@@ -1,6 +1,6 @@
 # IntentSutra AI — documents
 
-Documentation website and Markdown set for **IntentSutra AI 0.9.0**.
+Documentation website and Markdown set for **IntentSutra AI 0.10.0**.
 
 - Website source: `md/` (Markdown) built by `build.mjs` into `html/` (Auto, Light, Dark, Mix)
 - Rendered Markdown with real numbers: `md-rendered/`

@@ -1,6 +1,6 @@
 # Offline trust
 
-> What 0.9.0 can prove about the network, a rolled-back log, and a pack you hand to someone else.
+> What 0.10.0 can prove about the network, a rolled-back log, and a pack you hand to someone else.
 
 ## No telemetry
 

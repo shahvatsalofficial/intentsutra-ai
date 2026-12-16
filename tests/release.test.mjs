@@ -20,7 +20,11 @@ test('every GitHub Action is pinned to a full commit SHA', () => {
   const dir = new URL('../.github/workflows/', import.meta.url);
   let seen = 0;
   for (const f of fs.readdirSync(dir)) {
-    for (const [, ref] of fs.readFileSync(new URL(f, dir), 'utf8').matchAll(/^\s*(?:- )?uses:\s*(\S+)/gm)) { seen++; assert.match(ref, /@[0-9a-f]{40}$/, `${f}: ${ref}`); }
+    for (const [, ref] of fs.readFileSync(new URL(f, dir), 'utf8').matchAll(/^\s*(?:- )?uses:\s*(\S+)/gm)) {
+      if (ref.startsWith('./.github/workflows/')) continue;
+      seen++;
+      assert.match(ref, /@[0-9a-f]{40}$/, `${f}: ${ref}`);
+    }
   }
   assert.ok(seen > 10, `only ${seen} actions found`);
 });

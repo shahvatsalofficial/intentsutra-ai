@@ -1,0 +1,68 @@
+# Opt-in example. This file is not in .github/workflows, so this repo does not run it.
+# Copy it to .github/workflows/weekly-audit.yml to turn on the Monday run and the one issue.
+name: Weekly IntentSutra audit example
+
+on:
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    permissions:
+      contents: read
+    uses: shahvatsalofficial/intentsutra-ai/.github/workflows/reusable-intentsutra.yml@v0.10.0
+    with:
+      command: audit
+      strict: false
+  track:
+    needs: audit
+    if: always() && needs.audit.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7.0.1
+        env:
+          VERDICT: ${{ needs.audit.outputs.verdict }}
+          RESULT: ${{ needs.audit.outputs.result }}
+        with:
+          script: |
+            const title = "IntentSutra weekly audit";
+            const body = [
+              "One tracking issue. This run updates it in place.",
+              "",
+              "Result: " + (process.env.RESULT || "unknown"),
+              "Verdict: " + (process.env.VERDICT || "unknown"),
+              "",
+              "Audit runs only when .intentsutra/requirements.json exists. Otherwise the result is no-workspace.",
+              "This workflow does not send telemetry."
+            ].join("\n");
+            const list = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: "open",
+              per_page: 100
+            });
+            const found = list.data.find((issue) => issue.title === title);
+            if (found) {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: found.number,
+                body
+              });
+              core.info("updated #" + found.number);
+            } else {
+              const created = await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body
+              });
+              core.info("opened #" + created.data.number);
+            }
