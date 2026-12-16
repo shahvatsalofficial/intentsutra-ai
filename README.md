@@ -57,6 +57,20 @@ A closed ticket, a merged pull request, or a green cell is a pointer. IntentSutr
 
 Full list: [FAQ](https://shahvatsalofficial.github.io/intentsutra-ai/faq.html) (`documents/faq.json`).
 
+## GitHub Actions
+
+One reusable workflow. It reads the checkout. It does not phone home. Copy these five lines:
+
+```yaml
+jobs:
+  check:
+    uses: shahvatsalofficial/intentsutra-ai/.github/workflows/reusable-intentsutra.yml@v0.10.0
+    with:
+      command: doctor
+```
+
+The Monday issue example is `examples/workflows/weekly-audit.yml`. It stays off until you copy it into `.github/workflows/`.
+
 ## Honest limits
 
 Reviewer names are self-attested unless a signature checks. The tool does not run your tests. An audit PASS is not a certificate. Hindi and Gujarati are not in this release. A three-reader study was not run. Lighthouse and axe were not measured for this release. Three OS binaries, a published container digest and a Marketplace extension were not shipped.

@@ -45,8 +45,11 @@ Claude Code, Cursor and Antigravity share one instruction contract (`AGENTS.md`)
 | Quality | coverage floor, committed docs match sources, proof pack reproduces | push, pull request, weekly |
 | OpenSSF Scorecard | supply-chain posture score | push to main, weekly |
 | Release | tests, tag check, SBOM, npm publish with provenance | version tag |
+| Reusable | `doctor`, `version`, or `audit` on the checkout. Read-only token. No telemetry | called by CI, and by `workflow_call` |
 
 All third-party actions are pinned to commit SHAs and updated by Dependabot. A passing check is not a security certification.
+
+`examples/workflows/weekly-audit.yml` is a Monday cron that opens or updates one issue. It is not enabled in this repository. Copy it into `.github/workflows/` to turn it on. Audit runs only when `.intentsutra/requirements.json` exists.
 
 `pages.yml` publishes `documents/html/`.
 

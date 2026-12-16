@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.0 — 2026-12-17
+### Added
+- **Reusable workflow.** `.github/workflows/reusable-intentsutra.yml` is `workflow_call` with string inputs `node-version` and `command` (`doctor`, `version`, or `audit`) and a boolean `strict`. Outputs are `result` and `verdict`. The token can read contents only. Third-party actions are pinned to commit SHAs. This repo calls it from CI with `doctor`. That job is not a required check.
+- **Weekly example.** `examples/workflows/weekly-audit.yml` is a Monday cron that opens or updates one issue titled `IntentSutra weekly audit`. It is not in `.github/workflows`, so this repository does not run it. Copy the file to turn it on. Audit runs only when `.intentsutra/requirements.json` exists. Otherwise the result is `no-workspace`.
+
+### Limits
+The weekly example does not run here. shahvatsal.com is not in this repository, so that page was not updated. The workflow does not phone home. `npm pack` is still not byte-identical. No container digest, no three-OS binaries, and no Marketplace publish.
+
 ## 0.9.0 — 2026-12-16
 ### Added
 - **Offline trust.** `offline-check` lists every command that can open a socket. `scripts/offline-lint.mjs` fails if `packages/` (except `packages/server`) adds `fetch(` or a Node network import without `intentsutra-allow-network` on that line. `--offline` and `INTENTSUTRA_OFFLINE=1` refuse those commands. `check-update` prints the registry URL and does not fetch unless `--confirm-network`. There is no automatic update check. `verify-install` hashes files against `SHA256SUMS` and names a one-byte change. `TRUST.md` is linked from the README.

@@ -1,0 +1,75 @@
+name: IntentSutra reusable
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Node.js 22 or 24
+        required: false
+        type: string
+        default: "24"
+      command:
+        description: doctor, version, or audit
+        required: false
+        type: string
+        default: doctor
+      strict:
+        description: Fail the job when audit is not PASS
+        required: false
+        type: boolean
+        default: false
+    outputs:
+      result:
+        description: doctor, version, audit, or no-workspace
+        value: ${{ jobs.run.outputs.result }}
+      verdict:
+        description: PASS, FAIL, or skipped
+        value: ${{ jobs.run.outputs.verdict }}
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    name: IntentSutra ${{ inputs.command }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      result: ${{ steps.cmd.outputs.result }}
+      verdict: ${{ steps.cmd.outputs.verdict }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ inputs.node-version }}
+      - id: cmd
+        shell: bash
+        env:
+          IS_COMMAND: ${{ inputs.command }}
+          IS_STRICT: ${{ inputs.strict }}
+        run: |
+          set -euo pipefail
+          case "$IS_COMMAND" in
+            doctor|version|audit) ;;
+            *) echo "command must be doctor, version, or audit" >&2; exit 1 ;;
+          esac
+          result="$IS_COMMAND"
+          verdict="skipped"
+          if [ "$IS_COMMAND" = "doctor" ]; then
+            node packages/cli/index.mjs doctor
+          elif [ "$IS_COMMAND" = "version" ]; then
+            node packages/cli/index.mjs version
+          elif [ ! -f .intentsutra/requirements.json ]; then
+            result="no-workspace"
+            echo "No .intentsutra/requirements.json. Audit skipped. No network call."
+          else
+            node packages/cli/index.mjs audit --quiet --fail-on never --out "$RUNNER_TEMP/audit-out"
+            verdict="$(node -e "const fs=require('node:fs'); const j=JSON.parse(fs.readFileSync(process.argv[1],'utf8')); if(j.verdict!=='PASS'&&j.verdict!=='FAIL') process.exit(1); process.stdout.write(j.verdict);" "$RUNNER_TEMP/audit-out/audit-report.json")"
+          fi
+          echo "result=${result}" >> "$GITHUB_OUTPUT"
+          echo "verdict=${verdict}" >> "$GITHUB_OUTPUT"
+          if [ "$IS_STRICT" = "true" ] && [ "$verdict" != "PASS" ]; then
+            exit 1
+          fi

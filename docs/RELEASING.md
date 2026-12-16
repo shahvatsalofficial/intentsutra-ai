@@ -9,6 +9,8 @@ Pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`. It runs the tests, 
 
 `quality.yml` also runs `node scripts/offline-lint.mjs`. That job is not a required check. Do not add it to branch protection until it has gone green on `main`.
 
+`ci.yml` calls `.github/workflows/reusable-intentsutra.yml`. That check is not required. Do not add it until it has gone green on `main`. The weekly issue file in `examples/workflows/` is not enabled on this repository.
+
 ## Steps
 Order matters: bump the version **before** the proof, so the proof records the version you ship.
 
