@@ -1,3 +1,5 @@
 # Naming and publishing
 
-Product: **IntentSutra AI**. Chief agent: **IntentSutra Prime**. Tagline: **From Intent to Evidence. From Requirements to Confidence.** Repository suggestion: `intentsutra`. CLI: `intentsutra`. Proposed npm package: `@vatsalshah/intentsutra-ai` (availability **not checked**). Author: Vatsal Shah. Suggested license: Apache-2.0, subject to dependency/license review. Trademark, GitHub, npm and domain uniqueness checks are required before release. No GitHub repo, npm package or domain has been created by this deliverable.
+Product: **IntentSutra AI**. Command: `intentsutra`. npm package: `intentsutra-ai` (public, unscoped). GitHub repository: `shahvatsalofficial/intentsutra-ai`. License: Apache-2.0. Author: Vatsal Shah.
+
+Published releases are the git tags `vX.Y.Z`. `.github/workflows/release.yml` publishes that tag to npm with trusted publishing. This file does not claim a trademark search, and it does not claim that shahvatsal.com is part of this repository.
