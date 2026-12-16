@@ -1,7 +1,7 @@
 $ intentsutra link --id REQ-TEAM-001 --revision 1 --kind code --ref impl.js
 
 [stderr]
-workspace: C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-DkrBGF
+workspace: C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-PtX933
 IS-E012 STALE_REVISION: Revision mismatch; evidence must be revision-bound
   next: Run `intentsutra list` and use the current revision number.
 

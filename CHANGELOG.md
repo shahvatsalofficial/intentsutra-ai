@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.1 — 2026-12-17
+### Changed
+- **Action pins.** `actions/setup-node` is v7.2.0. `ossf/scorecard-action` is v2.6.0. `github/codeql-action` init, analyze, and upload-sarif are v4.39.6, the same commit on every step. `intel-watch` writes that setup-node pin. The copy-paste example uses `@v0.10.1`.
+
+### Limits
+Commands are unchanged from 0.10.0. The weekly example still does not run in this repository. shahvatsal.com was not updated. The workflow does not phone home. No container digest, no three-OS binaries, and no Marketplace publish.
+
 ## 0.10.0 — 2026-12-17
 ### Added
 - **Reusable workflow.** `.github/workflows/reusable-intentsutra.yml` is `workflow_call` with string inputs `node-version` and `command` (`doctor`, `version`, or `audit`) and a boolean `strict`. Outputs are `result` and `verdict`. The token can read contents only. Third-party actions are pinned to commit SHAs. This repo calls it from CI with `doctor`. That job is not a required check.
