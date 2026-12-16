@@ -7,7 +7,7 @@ This page tells a skeptical reader how to check IntentSutra instead of trusting 
 ## What was independently produced
 | Artifact | Where | What it shows |
 |---|---|---|
-| Raw TAP log | [test-results/test-run.tap](test-results/test-run.tap) | every test name and result: 189 passed, 0 failed, 3 skipped |
+| Raw TAP log | [test-results/test-run.tap](test-results/test-run.tap) | every test name and result: 192 passed, 0 failed, 3 skipped |
 | Fuzz results | [test-results/fuzz-results.json](test-results/fuzz-results.json) | 5398 generated inputs; 398 audit-log edits all detected |
 | CLI transcripts | `samples/cli-*.txt` | a real lifecycle, including refused actions and exit codes |
 | Sample audit, honest | [samples/audit/audit-report.html](samples/audit/audit-report.html) | verdict `PASS`, 20 checks (AUD-01..AUD-20) |
@@ -19,6 +19,9 @@ The forged sample is the important one: an audit that never fails proves nothing
 {{chart:verdicts}}
 
 {{svg:audit}}
+
+## Reading the HTML report
+The HTML report shows a sticky verdict, a requirement state ladder and a state count. A filter runs in the page and does not send the file anywhere. `audit --anonymise` writes a share copy with hashed ids and no seal. Verify the original JSON. `report-diff` lists check results that changed between two JSON files. The playground page drops a JSON file in the browser and does not upload it. If the page and `intentsutra verify` disagree, trust the command. Lighthouse and axe were not measured for this release.
 
 ## Verify it yourself in five minutes
 ```bash

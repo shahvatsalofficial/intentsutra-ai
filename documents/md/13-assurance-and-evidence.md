@@ -20,6 +20,9 @@ The forged sample is the important one: an audit that never fails proves nothing
 
 {{svg:audit}}
 
+## Reading the HTML report
+The HTML report shows a sticky verdict, a requirement state ladder and a state count. A filter runs in the page and does not send the file anywhere. `audit --anonymise` writes a share copy with hashed ids and no seal. Verify the original JSON. `report-diff` lists check results that changed between two JSON files. The playground page drops a JSON file in the browser and does not upload it. If the page and `intentsutra verify` disagree, trust the command. Lighthouse and axe were not measured for this release.
+
 ## Verify it yourself in five minutes
 ```bash
 git clone https://github.com/shahvatsalofficial/intentsutra-ai && cd intentsutra-ai

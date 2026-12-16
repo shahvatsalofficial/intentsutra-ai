@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.0 — 2026-12-16
+### Added
+- **Rose brand on the docs site.** Auto, Light, Dark and Mix. Mix keeps a light page with a dark header, hero and code. Buttons use white on Rose. Dark text uses Glow on Deep. Rose text on Deep is not used.
+- **One FAQ file.** `documents/faq.json` feeds the README top ten, the FAQ page and `llms.txt`. Answers stay short. Hindi and Gujarati are not in this release. Three people did not read the FAQ for this release.
+- **Audit report view.** The HTML report has a sticky verdict, a requirement state ladder, a state count, a local filter and a Content-Security-Policy that blocks network loads. `audit --anonymise` writes `audit-report.share.html` and `audit-report.share.md` with hashed ids and no seal. `report-diff --file a.json --report b.json` lists check results that changed.
+- **Docs extras.** FAQ page, brand page, in-browser seal playground (no upload), web manifest, icons at 192 and 512, and a same-origin service worker. Logo files are in `assets/brand/` and `docs/brand/`.
+
+### Limits
+Lighthouse and axe were not measured. A terminal recording was not produced. shahvatsal.com is not in this repository. The GitHub repository social-preview setting is not set by the release workflow. The file is `assets/brand/github-social-preview-1280x640.png`.
+
 ## 0.7.0 — 2026-12-16
 ### Added
 - **Local capture.** `capture -- COMMAND` records the command, exit code, duration, git commit, Node version and the SHA-256 of stdout plus stderr. The output text is not stored. Provenance stays `local-capture-not-independently-verified`. `verify --github --confirm-network` looks up one Actions run, prints the URL, refuses redirects, and does not write the token.

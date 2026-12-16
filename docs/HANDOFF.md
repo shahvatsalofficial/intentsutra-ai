@@ -6,7 +6,7 @@ This file is the shared memory of the repository. Tool-private memory is not vis
 
 | Item | State on 2026-12-16 |
 |---|---|
-| Version in this tree | `0.7.0` (capture, suggest, signed approvals, policy-check, tickets, rechain, AUD-20). Confirm what npm and GitHub show with `npm view intentsutra-ai dist-tags.latest` and `gh release list` before saying it is published |
+| Version in this tree | `0.8.0` (rose docs theme, faq.json, anonymised audit share copy, report-diff). Confirm what npm and GitHub show with `npm view intentsutra-ai dist-tags.latest` and `gh release list` before saying it is published |
 | Docs site | live at https://shahvatsalofficial.github.io/intentsutra-ai/ |
 | `main` protection | on. Required checks, strict, admins included, force-push off, deletion off, conversation resolution on. Required check names: `Tests with a coverage floor`, `Committed docs site matches its sources`, `Verify shipped pack (no hidden Unicode)`, `Zero runtime dependencies`, `test (ubuntu-latest, node 24)`, `test (windows-latest, node 24)`. The macOS CI job still runs. It is not a required check |
 | Release rule | one ClickUp plan, one version. Do not ship a second epic in the same tag |
@@ -24,7 +24,7 @@ Local-first requirements-to-evidence traceability CLI. Node.js 22+, zero runtime
 ## Where things live
 | Path | Content |
 |---|---|
-| `packages/core/` | registry, requirements, trace, reports, `assurance.mjs` (AUD-01..17), `interop.mjs`, installer |
+| `packages/core/` | registry, requirements, trace, reports, `assurance.mjs` (AUD-01..20), `interop.mjs`, installer |
 | `packages/cli/`, `packages/server/` | CLI and loopback read-only API |
 | `tests/` | run with `npm test` |
 | `scripts/proof.mjs` | regenerates `docs/proof/` (never hand-edit that folder) |

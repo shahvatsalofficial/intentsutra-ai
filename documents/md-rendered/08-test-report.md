@@ -2,12 +2,12 @@
 
 > Recorded test, audit and fuzz results with the exact machine, plus defects found and fixed.
 
-Recorded by `npm run proof` on **2026-12-15T20:59:37.355Z**, Node **v24.15.0**, **win32/x64**, IntentSutra **0.7.0**. Raw output: [test-results/test-run.tap](test-results/test-run.tap). Nothing here is hand-edited.
+Recorded by `npm run proof` on **2026-12-16T14:34:17.655Z**, Node **v24.15.0**, **win32/x64**, IntentSutra **0.8.0**. Raw output: [test-results/test-run.tap](test-results/test-run.tap). Nothing here is hand-edited.
 
 ## Summary
 | Suite | Result |
 |---|---|
-| Automated tests (`node --test`) | 192 total, **189 passed**, 0 failed, 3 skipped |
+| Automated tests (`node --test`) | 195 total, **192 passed**, 0 failed, 3 skipped |
 | Independent audit (honest demo workspace) | 20 checks: 20 passed, 0 failed; verdict `PASS` |
 | Independent audit (after silent registry edit) | verdict `FAIL` |
 | Fuzzing, fixed seed | 5398 generated inputs; 0 unexpected exceptions or undetected tampering |

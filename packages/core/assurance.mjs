@@ -294,6 +294,44 @@ export function verifyAgainstWorkspace(report, workspace) {
   return out;
 }
 
+function chainBlock(a) {
+  const e = escapeHtml;
+  const ladder = (a.requirements || []).map(r => `<li data-find="1"><code>${e(r.id)}</code> rev ${r.revision} · ${e(r.state)}${r.staleEvidence ? ' · stale evidence' : ''}${r.openQuestions ? ` · ${r.openQuestions} open question(s)` : ''}</li>`).join('') || '<li>No requirements.</li>';
+  const counts = {};
+  for (const r of a.requirements || []) counts[r.state] = (counts[r.state] || 0) + 1;
+  const heat = Object.entries(counts).map(([k, n]) => `<li>${e(k)}: ${n}</li>`).join('') || '<li>No states.</li>';
+  return `<h2>Requirement state ladder</h2><ol class="ladder">${ladder}</ol><h2>State heat</h2><ul>${heat}</ul><p>This ladder is the sealed summary: id, revision, state, stale evidence and open questions. It does not add an audit check.</p>`;
+}
+
+export function shareCopy(report) {
+  const seen = new Map();
+  const hid = v => {
+    const s = String(v ?? '');
+    if (!seen.has(s)) seen.set(s, sha256(s).slice(0, 12));
+    return seen.get(s);
+  };
+  const ids = [report.projectId, ...(report.requirements || []).map(r => r.id)].filter(v => typeof v === 'string' && v.length > 0);
+  let text = JSON.stringify(report);
+  for (const id of ids.sort((a, b) => b.length - a.length)) text = text.split(id).join(hid(id));
+  const copy = JSON.parse(text);
+  copy.seal = 'omitted-share-copy';
+  copy.limitations = [...(copy.limitations || []), 'Share copy: project and requirement ids are SHA-256 prefixes. The seal is omitted. Verify the original audit-report.json.'];
+  return copy;
+}
+
+export function diffAuditReports(a, b) {
+  const ids = [...new Set([...(a.checks || []).map(c => c.id), ...(b.checks || []).map(c => c.id)])];
+  const changes = [];
+  for (const id of ids) {
+    const x = (a.checks || []).find(c => c.id === id);
+    const y = (b.checks || []).find(c => c.id === id);
+    if (!x) changes.push({id, change: 'only-in-second'});
+    else if (!y) changes.push({id, change: 'only-in-first'});
+    else if (x.status !== y.status) changes.push({id, from: x.status, to: y.status});
+  }
+  return {verdict: [a.verdict, b.verdict], changes};
+}
+
 export function auditMarkdown(a) {
   const L = ['# IntentSutra AI — Independent Audit Report', '',
     `**Verdict: ${a.verdict}** · Project \`${a.projectId}\` · Generated ${a.generatedAt}`, '',
@@ -315,13 +353,13 @@ export function auditMarkdown(a) {
 
 export function auditHtml(a) {
   const e = escapeHtml, cls = v => v === 'FAIL' ? 'bad' : v === 'PASS' ? 'ok' : 'warn';
-  const rows = a.checks.map(c => `<tr><th scope="row"><code>${e(c.id)}</code></th><td>${e(c.title)}</td><td>${e(c.severity)}</td><td class="${c.status === 'pass' ? 'ok' : 'bad'}">${c.status === 'pass' ? '✔ PASS' : '✖ FAIL'}</td><td>${e(c.note)}</td></tr>`).join('');
+  const rows = a.checks.map(c => `<tr data-find="1"><th scope="row"><code>${e(c.id)}</code></th><td>${e(c.title)}</td><td>${e(c.severity)}</td><td class="${c.status === 'pass' ? 'ok' : 'bad'}">${c.status === 'pass' ? '✔ PASS' : '✖ FAIL'}</td><td>${e(c.note)}</td></tr>`).join('');
   const bad = a.checks.filter(c => c.status === 'fail').map(c => `<section><h3>${e(c.id)} · ${e(c.title)} <small>(${e(c.severity)})</small></h3><ul>${c.failures.map(f => `<li>${e(f)}</li>`).join('')}</ul></section>`).join('') || '<p>No findings.</p>';
-  const reqs = a.requirements.map(r => `<tr><td><code>${e(r.id)}</code></td><td>${r.revision}</td><td>${e(r.state)}</td><td>${r.staleEvidence}</td><td>${r.openQuestions}</td></tr>`).join('');
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IntentSutra AI — Audit Report</title><style>:root{color-scheme:light dark;--bg:#f6f9fc;--fg:#14283a;--card:#fff;--line:#d5e0e9;--ok:#0a6b3a;--bad:#b3261e;--warn:#8a5a00}@media(prefers-color-scheme:dark){:root{--bg:#0e1a26;--fg:#e6eef5;--card:#15273a;--line:#2a4056;--ok:#4cd08a;--bad:#ff8a80;--warn:#f2c14e}}body{font:16px/1.55 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--fg);max-width:1100px;margin:auto;padding:1.5rem}header,main{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.4rem;margin-bottom:1.2rem}h1{margin:.2rem 0}.verdict{display:inline-block;font-weight:700;padding:.3rem .9rem;border-radius:999px;border:2px solid currentColor}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:.55rem;text-align:left;vertical-align:top}.wrap{overflow-x:auto}code{overflow-wrap:anywhere}.note{border-left:4px solid var(--warn);padding:.6rem 1rem;background:color-mix(in srgb,var(--warn) 12%,transparent)}:focus-visible{outline:3px solid #2a7de1;outline-offset:2px}@media print{body{background:#fff;color:#000}}</style></head><body><header><p>IntentSutra AI · by Vatsal Shah</p><h1>Independent Audit Report</h1><p><span class="verdict ${cls(a.verdict)}">${e(a.verdict)}</span></p><p>Project <code>${e(a.projectId)}</code> · ${e(a.generatedAt)}</p><p>Seal SHA-256: <code>${e(a.seal)}</code></p><p>${a.summary.requirements} requirements · ${a.summary.passed}/${a.summary.checks} checks passed · ${a.summary.auditEvents} audit events · ${a.summary.attested} human-attested</p></header><main><p class="note">Evidence-integrity review only — not a certification, compliance opinion, or proof that any requirement is implemented.</p><h2>Checks</h2><div class="wrap" role="region" aria-label="Audit checks" tabindex="0"><table><thead><tr><th scope="col">ID</th><th scope="col">Check</th><th scope="col">Severity</th><th scope="col">Result</th><th scope="col">Detail</th></tr></thead><tbody>${rows}</tbody></table></div><h2>Findings</h2>${bad}<h2>Requirements</h2><div class="wrap" role="region" aria-label="Requirements" tabindex="0"><table><thead><tr><th scope="col">ID</th><th scope="col">Rev</th><th scope="col">State</th><th scope="col">Stale links</th><th scope="col">Open questions</th></tr></thead><tbody>${reqs}</tbody></table></div><h2>Limitations</h2><ul>${a.limitations.map(x => `<li>${e(x)}</li>`).join('')}</ul></main></body></html>`;
+  const reqs = a.requirements.map(r => `<tr data-find="1"><td><code>${e(r.id)}</code></td><td>${r.revision}</td><td>${e(r.state)}</td><td>${r.staleEvidence}</td><td>${r.openQuestions}</td></tr>`).join('');
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IntentSutra AI — Audit Report</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'unsafe-inline'; base-uri 'none'"><style>:root{color-scheme:light dark;--bg:#FDF8FA;--fg:#1F1218;--card:#fff;--line:#EBD5DF;--ok:#0a6b3a;--bad:#b3261e;--warn:#8a5a00;--accent:#9F1A55}@media(prefers-color-scheme:dark){:root{--bg:#170B12;--fg:#F8ECF1;--card:#22111A;--line:#3A2230;--ok:#4cd08a;--bad:#ff8a80;--warn:#f2c14e;--accent:#FF8FB8}}body{font:16px/1.55 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--fg);max-width:1100px;margin:auto;padding:1.5rem}header,main{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.4rem;margin-bottom:1.2rem}h1{margin:.2rem 0}.verdict{display:inline-block;font-weight:700;padding:.3rem .9rem;border-radius:999px;border:2px solid currentColor}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:.55rem;text-align:left;vertical-align:top}.wrap{overflow-x:auto}code{overflow-wrap:anywhere}.note{border-left:4px solid var(--warn);padding:.6rem 1rem;background:color-mix(in srgb,var(--warn) 12%,transparent)}:focus-visible{outline:3px solid #2a7de1;outline-offset:2px}.sticky{position:sticky;top:0;background:var(--card);padding:.35rem 0}@media(max-width:700px){body{padding:1rem}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media print{body{background:#fff;color:#000}header,main{box-shadow:none}}</style></head><body><header><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#9F1A55"/><path d="M18 14V50" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M29 34L37 42L51 23" fill="none" stroke="#FFC7DC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><p>IntentSutra AI · by Vatsal Shah</p><h1>Independent Audit Report</h1><p><span class="verdict ${cls(a.verdict)}">${e(a.verdict)}</span></p><p>Project <code>${e(a.projectId)}</code> · ${e(a.generatedAt)}</p><p>Seal SHA-256: <code>${e(a.seal)}</code></p><p>${a.summary.requirements} requirements · ${a.summary.passed}/${a.summary.checks} checks passed · ${a.summary.auditEvents} audit events · ${a.summary.attested} human-attested</p></header><main><p class="note">Evidence-integrity review only — not a certification, compliance opinion, or proof that any requirement is implemented.</p><p class="sticky">${e(a.verdict)} · ${a.summary.passed}/${a.summary.checks} checks</p><label>Filter <input id="find" type="search" aria-label="Filter checks and requirements"></label><h2>Checks</h2><div class="wrap" role="region" aria-label="Audit checks" tabindex="0"><table><thead><tr><th scope="col">ID</th><th scope="col">Check</th><th scope="col">Severity</th><th scope="col">Result</th><th scope="col">Detail</th></tr></thead><tbody>${rows}</tbody></table></div><h2>Findings</h2>${bad}<h2>Requirements</h2><div class="wrap" role="region" aria-label="Requirements" tabindex="0"><table><thead><tr><th scope="col">ID</th><th scope="col">Rev</th><th scope="col">State</th><th scope="col">Stale links</th><th scope="col">Open questions</th></tr></thead><tbody>${reqs}</tbody></table></div>${chainBlock(a)}<h2>Limitations</h2><ul>${a.limitations.map(x => `<li>${e(x)}</li>`).join('')}</ul></main><script>var box=document.getElementById('find');if(box)box.addEventListener('input',function(){var q=this.value.toLowerCase();document.querySelectorAll('[data-find]').forEach(function(el){el.hidden=q.length>0&&el.textContent.toLowerCase().indexOf(q)<0;});});</script></body></html>`;
 }
 
-export function writeAuditReports(workspace, outDir, {signingKeyPem} = {}) {
+export function writeAuditReports(workspace, outDir, {signingKeyPem, anonymise = false} = {}) {
   const {s} = load(workspace);
   const target = path.resolve(s.root, outDir ?? path.join('.intentsutra', 'reports'));
   if (target !== s.root && !target.startsWith(s.root + path.sep)) throw new IntentError('Report path outside workspace', 'PATH_ESCAPE');
@@ -335,6 +373,13 @@ export function writeAuditReports(workspace, outDir, {signingKeyPem} = {}) {
   writeTextAtomic(files.json, JSON.stringify(report, null, 2) + '\n');
   writeTextAtomic(files.markdown, auditMarkdown(report));
   writeTextAtomic(files.html, auditHtml(report));
+  if (anonymise) {
+    const share = shareCopy(report);
+    files.shareMarkdown = path.join(target, 'audit-report.share.md');
+    files.shareHtml = path.join(target, 'audit-report.share.html');
+    writeTextAtomic(files.shareMarkdown, auditMarkdown(share));
+    writeTextAtomic(files.shareHtml, auditHtml(share));
+  }
   if (signingKeyPem !== undefined) {
     files.signature = path.join(target, 'audit-report.sig.json');
     writeTextAtomic(files.signature, JSON.stringify(signReport(report, signingKeyPem), null, 2) + '\n');
