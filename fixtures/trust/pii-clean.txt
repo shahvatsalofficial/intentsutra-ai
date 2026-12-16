@@ -1,0 +1,10 @@
+The owner sends an invitation.
+A teammate sees a pending invite.
+The record stays on this computer.
+John Smith is a name and is not flagged.
+No phone number is written here.
+The audit log is a hash chain.
+A checkpoint is a saved hash.
+Dry run prints a plan.
+The folder stays as it was.
+A pass is not a certificate.

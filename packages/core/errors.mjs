@@ -59,7 +59,10 @@ export const ERROR_CATALOG = Object.freeze([
   ['SECRETS_FOUND', 'Secret-like values found.', 'Rotate the secret and remove it from the file.'],
   ['INVALID_POLICY', 'The shipped approval policy is damaged.', 'Reinstall the package; do not edit policies/approval-gates.json.'],
   ['NOTHING_TO_MIGRATE', 'The registry is already current.', 'No action needed.'],
-  ['MIGRATION_UNSAFE', 'Migration would change data it cannot rebuild.', 'Read the diff, fix the listed fields by hand, then retry.']
+  ['MIGRATION_UNSAFE', 'Migration would change data it cannot rebuild.', 'Read the diff, fix the listed fields by hand, then retry.'],
+  ['OFFLINE_REFUSED', 'Offline mode refused a network command.', 'Unset INTENTSUTRA_OFFLINE or drop --offline.'],
+  ['CHECKPOINT_MISMATCH', 'The audit log does not match the checkpoint.', 'Compare the head you stored outside the workspace. Do not trust a shorter log.'],
+  ['NEEDS_CONFIRM', 'This command needs a confirmation.', 'Pass --yes. There is no prompt when stdin is not a terminal or when CI=true.']
 ].map(([code, summary, hint], i) => Object.freeze({code, id: `IS-E${String(i + 1).padStart(3, '0')}`, summary, hint})));
 
 const BY_CODE = new Map(ERROR_CATALOG.map(e => [e.code, e]));

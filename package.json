@@ -1,6 +1,6 @@
 {
   "name": "intentsutra-ai",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": false,
   "type": "module",
   "description": "IntentSutra AI: local-first requirements-to-evidence traceability CLI. Revision-bound requirement IDs, explicit unknowns, human approvals, hash-pinned evidence, stale-evidence detection, hash-chained audit log, independent audit reports, and a signed offline intel bundle. 21 agent roles, 26 portable skills. Zero runtime dependencies, no API keys.",
@@ -33,6 +33,12 @@
   },
   "bugs": {
     "url": "https://github.com/shahvatsalofficial/intentsutra-ai/issues"
+  },
+  "exports": {
+    ".": {
+      "types": "./packages/index.d.ts",
+      "default": "./packages/index.mjs"
+    }
   },
   "keywords": [
     "requirements",
@@ -76,6 +82,11 @@
     "scripts/install.cmd",
     "scripts/demo.mjs",
     "README.md",
+    "TRUST.md",
+    "THREATMODEL.md",
+    "PRIVACY.md",
+    "Dockerfile",
+    "editors",
     "LICENSE",
     "NOTICE",
     "CHANGELOG.md",

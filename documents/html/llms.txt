@@ -43,7 +43,7 @@ Docs: https://shahvatsalofficial.github.io/intentsutra-ai/
 Local tamper evidence is a hash chain, an optional Ed25519 signature, an optional RFC 3161 timestamp, and an optional keyless bundle checked against a trust root you pass. Intel bundles are Ed25519, not an official Sigstore bundle. No multi-user server, dashboard, database or live connectors. No Fulcio root is pinned. IDE prompt execution is not verified. CycloneDX and SPDX output is a structural profile, not an official schema validation.
 
 ## FAQ source
-Source file: documents/faq.json. Count: 36.
+Source file: documents/faq.json. Count: 39.
 - What does IntentSutra AI do? It records what was agreed, who approved it, and what proves it. (shipped)
 - Does it need an API key? No. It runs on your computer. (shipped)
 - Does it need the internet? No. Daily commands stay offline. (shipped)
@@ -80,3 +80,6 @@ Source file: documents/faq.json. Count: 36.
 - Are Hindi and Gujarati shipped? No. Those translations are not in this release. (planned)
 - Did three people read this FAQ? No. A human reading test was not run. (shipped)
 - Where is the logo? The logo is in assets/brand and on the brand page. (shipped)
+- What is a checkpoint? A checkpoint is a saved hash of the log. (shipped)
+- Does dry-run write files? No. It prints the plan and writes nothing. (shipped)
+- Is a container digest published? No. This release does not publish an image digest. (shipped)

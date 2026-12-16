@@ -2,1179 +2,1287 @@ TAP version 13
 # Subtest: audit of a fresh workspace has no critical or high failures
 ok 1 - audit of a fresh workspace has no critical or high failures
   ---
-  duration_ms: 366.6601
+  duration_ms: 323.0785
   type: 'test'
   ...
 # Subtest: legitimate full evidence lifecycle audits clean and stays labeled unverified
 ok 2 - legitimate full evidence lifecycle audits clean and stays labeled unverified
   ---
-  duration_ms: 611.8718
+  duration_ms: 669.9283
   type: 'test'
   ...
 # Subtest: registry edited without an audit event is detected (silent approval forgery)
 ok 3 - registry edited without an audit event is detected (silent approval forgery)
   ---
-  duration_ms: 469.2245
+  duration_ms: 399.2824
   type: 'test'
   ...
 # Subtest: forged identityVerified=true is flagged
 ok 4 - forged identityVerified=true is flagged
   ---
-  duration_ms: 538.5944
+  duration_ms: 462.8775
   type: 'test'
   ...
 # Subtest: upgraded imported test-run label is flagged
 ok 5 - upgraded imported test-run label is flagged
   ---
-  duration_ms: 500.8356
+  duration_ms: 737.845
   type: 'test'
   ...
 # Subtest: tampered audit chain fails with critical finding
 ok 6 - tampered audit chain fails with critical finding
   ---
-  duration_ms: 448.2242
+  duration_ms: 518.959
   type: 'test'
   ...
 # Subtest: evidence file modified after linking is drift
 ok 7 - evidence file modified after linking is drift
   ---
-  duration_ms: 620.4195
+  duration_ms: 628.165
   type: 'test'
   ...
 # Subtest: edited requirement content without revision is detected by content hash
 ok 8 - edited requirement content without revision is detected by content hash
   ---
-  duration_ms: 871.5338
+  duration_ms: 444.4895
   type: 'test'
   ...
 # Subtest: revision makes old approval stale and audit still passes consistency
 ok 9 - revision makes old approval stale and audit still passes consistency
   ---
-  duration_ms: 633.1453
+  duration_ms: 649.5196
   type: 'test'
   ...
 # Subtest: test-file without passed run is reported as proof-by-proxy gap
 ok 10 - test-file without passed run is reported as proof-by-proxy gap
   ---
-  duration_ms: 730.537
+  duration_ms: 581.7632
   type: 'test'
   ...
 # Subtest: audit report seal verifies and detects modification
 ok 11 - audit report seal verifies and detects modification
   ---
-  duration_ms: 686.0487
+  duration_ms: 1004.7606
   type: 'test'
   ...
 # Subtest: audit HTML and Markdown escape hostile titles and pipes
 ok 12 - audit HTML and Markdown escape hostile titles and pipes
   ---
-  duration_ms: 751.865
+  duration_ms: 699.5227
   type: 'test'
   ...
 # Subtest: writeAuditReports writes JSON, Markdown and HTML and refuses escaping paths
 ok 13 - writeAuditReports writes JSON, Markdown and HTML and refuses escaping paths
   ---
-  duration_ms: 713.1737
+  duration_ms: 552.3218
   type: 'test'
   ...
 # Subtest: CLI: audit writes three reports, verify passes, tampered report fails verify
 ok 14 - CLI: audit writes three reports, verify passes, tampered report fails verify
   ---
-  duration_ms: 5572.2973
+  duration_ms: 5609.5037
   type: 'test'
   ...
 # Subtest: CLI: --strict exits 2 on FAIL verdict
 ok 15 - CLI: --strict exits 2 on FAIL verdict
   ---
-  duration_ms: 5218.1593
+  duration_ms: 3422.9662
   type: 'test'
   ...
 # Subtest: CLI: --confirm-human placed before other flags is still a boolean
 ok 16 - CLI: --confirm-human placed before other flags is still a boolean
   ---
-  duration_ms: 1000.7924
+  duration_ms: 1318.43
   type: 'test'
   ...
 # Subtest: CLI: --version, bad argument and missing registry exit codes
 ok 17 - CLI: --version, bad argument and missing registry exit codes
   ---
-  duration_ms: 8193.9345
+  duration_ms: 2367.9228
   type: 'test'
   ...
 # Subtest: sample imports exactly five structured requirements
 ok 18 - sample imports exactly five structured requirements
   ---
-  duration_ms: 366.1167
+  duration_ms: 159.7559
   type: 'test'
   ...
 # Subtest: three linked test files do not mean three passing tests
 ok 19 - three linked test files do not mean three passing tests
   ---
-  duration_ms: 487.97
+  duration_ms: 149.1632
   type: 'test'
   ...
 # Subtest: sample leaves all five requirements unapproved
 ok 20 - sample leaves all five requirements unapproved
   ---
-  duration_ms: 626.2906
+  duration_ms: 363.2969
   type: 'test'
   ...
 # Subtest: sample acceptance export has five scenarios
 ok 21 - sample acceptance export has five scenarios
   ---
-  duration_ms: 544.8345
+  duration_ms: 582.5474
   type: 'test'
   ...
 # Subtest: sample report never labels a requirement completed
 ok 22 - sample report never labels a requirement completed
   ---
-  duration_ms: 354.5946
+  duration_ms: 307.7755
   type: 'test'
   ...
 # Subtest: docs site builds
 ok 23 - docs site builds
   ---
-  duration_ms: 2.1213
+  duration_ms: 1.7273
   type: 'test'
   ...
 # Subtest: every page is light by default, has a theme toggle and no unresolved placeholders
 ok 24 - every page is light by default, has a theme toggle and no unresolved placeholders
   ---
-  duration_ms: 75.903
+  duration_ms: 99.2953
   type: 'test'
   ...
 # Subtest: every internal link and anchor resolves
 ok 25 - every internal link and anchor resolves
   ---
-  duration_ms: 178.3502
+  duration_ms: 151.9151
   type: 'test'
   ...
 # Subtest: diagrams and charts render on key pages
 ok 26 - diagrams and charts render on key pages
   ---
-  duration_ms: 4.2888
+  duration_ms: 1.8003
   type: 'test'
   ...
 # Subtest: markdown cell text cannot break out of its table cell
 ok 27 - markdown cell text cannot break out of its table cell
   ---
-  duration_ms: 2.2609
+  duration_ms: 2.0124
   type: 'test'
   ...
 # Subtest: nine host adapters declared
 ok 28 - nine host adapters declared
   ---
-  duration_ms: 1.9009
+  duration_ms: 2.6499
   type: 'test'
   ...
 # Subtest: unknown host rejected
 ok 29 - unknown host rejected
   ---
-  duration_ms: 3.948
+  duration_ms: 5.613
   type: 'test'
   ...
 # Subtest: installs local Claude instruction pack
 ok 30 - installs local Claude instruction pack
   ---
-  duration_ms: 3602.6499
+  duration_ms: 2657.9504
   type: 'test'
   ...
 # Subtest: installs portable skills
 ok 31 - installs portable skills
   ---
-  duration_ms: 2033.3184
+  duration_ms: 1518.1491
   type: 'test'
   ...
 # Subtest: creates a missing target directory
 ok 32 - creates a missing target directory
   ---
-  duration_ms: 7517.7478
+  duration_ms: 2732.1459
   type: 'test'
   ...
 # Subtest: refuses overwrite of foreign file without force
 ok 33 - refuses overwrite of foreign file without force
   ---
-  duration_ms: 556.4339
+  duration_ms: 307.1806
   type: 'test'
   ...
 # Subtest: force overwrites project-local pack
 ok 34 - force overwrites project-local pack
   ---
-  duration_ms: 2610.2509
+  duration_ms: 2352.7834
   type: 'test'
   ...
 # Subtest: refuses symlink target
 ok 35 - refuses symlink target
   ---
-  duration_ms: 39.6709
+  duration_ms: 25.9082
   type: 'test'
   ...
 # Subtest: CLI help displays mission
 ok 36 - CLI help displays mission
   ---
-  duration_ms: 526.5945
+  duration_ms: 699.8461
   type: 'test'
   ...
 # Subtest: CLI doctor runs without keys
 ok 37 - CLI doctor runs without keys
   ---
-  duration_ms: 498.9705
+  duration_ms: 784.6611
   type: 'test'
   ...
 # Subtest: CLI unknown command exits nonzero
 ok 38 - CLI unknown command exits nonzero
   ---
-  duration_ms: 2880.5118
+  duration_ms: 2726.2771
   type: 'test'
   ...
 # Subtest: bundle shape, signature and delta reject bad input
 ok 39 - bundle shape, signature and delta reject bad input
   ---
-  duration_ms: 53.2461
+  duration_ms: 18.6325
   type: 'test'
   ...
 # Subtest: sync, watch and inventory cover failure paths
 ok 40 - sync, watch and inventory cover failure paths
   ---
-  duration_ms: 535.9777
+  duration_ms: 506.7732
   type: 'test'
   ...
 # Subtest: scan render, sbom, ask and mcp cover the remaining commands
 ok 41 - scan render, sbom, ask and mcp cover the remaining commands
   ---
-  duration_ms: 804.9157
+  duration_ms: 697.4447
   type: 'test'
   ...
 # Subtest: audit hooks and the CLI cover installed-bundle commands
 ok 42 - audit hooks and the CLI cover installed-bundle commands
   ---
-  duration_ms: 27988.4566
+  duration_ms: 15589.4314
   type: 'test'
   ...
 # Subtest: signed bundle verifies offline and rejects tamper, downgrade, key change and the future
 ok 43 - signed bundle verifies offline and rejects tamper, downgrade, key change and the future
   ---
-  duration_ms: 348.9322
+  duration_ms: 378.397
   type: 'test'
   ...
 # Subtest: delta updates the installed bundle and a withdrawn advisory leaves
 ok 44 - delta updates the installed bundle and a withdrawn advisory leaves
   ---
-  duration_ms: 313.0746
+  duration_ms: 265.5139
   type: 'test'
   ...
 # Subtest: intel-sync prints every URL, refuses redirects, and writes nothing on failure
 ok 45 - intel-sync prints every URL, refuses redirects, and writes nothing on failure
   ---
-  duration_ms: 318.7045
+  duration_ms: 185.3857
   type: 'test'
   ...
 # Subtest: package match separates affected, fixed, unknown and not-in-bundle
 ok 46 - package match separates affected, fixed, unknown and not-in-bundle
   ---
-  duration_ms: 5.2461
+  duration_ms: 6.2666
   type: 'test'
   ...
 # Subtest: lockfiles resolve versions and a missing lock is not a clean pin
 ok 47 - lockfiles resolve versions and a missing lock is not a clean pin
   ---
-  duration_ms: 6.7677
+  duration_ms: 6.7027
   type: 'test'
   ...
 # Subtest: rules hit their examples, miss their safe examples, and miss the known-good set
 ok 48 - rules hit their examples, miss their safe examples, and miss the known-good set
   ---
-  duration_ms: 11.979
+  duration_ms: 9.1892
   type: 'test'
   ...
 # Subtest: scan fails closed without a bundle and attaches a vulnerable lockfile to a requirement
 ok 49 - scan fails closed without a bundle and attaches a vulnerable lockfile to a requirement
   ---
-  duration_ms: 742.5983
+  duration_ms: 569.2914
   type: 'test'
   ...
 # Subtest: brief records a diff and ask quotes untrusted advisory text
 ok 50 - brief records a diff and ask quotes untrusted advisory text
   ---
-  duration_ms: 382.0423
+  duration_ms: 428.6664
   type: 'test'
   ...
 # Subtest: mcp tools stay local and exposure output never contains the secret
 ok 51 - mcp tools stay local and exposure output never contains the secret
   ---
-  duration_ms: 150.388
+  duration_ms: 163.9002
   type: 'test'
   ...
 # Subtest: audit names AUD-18 and AUD-19 without failing a workspace that has no bundle
 ok 52 - audit names AUD-18 and AUD-19 without failing a workspace that has no bundle
   ---
-  duration_ms: 1484.7115
+  duration_ms: 1025.0078
   type: 'test'
   ...
 # Subtest: cli intel commands exit 2 when the bundle is missing and keep import-interop once
 ok 53 - cli intel commands exit 2 when the bundle is missing and keep import-interop once
   ---
-  duration_ms: 8188.2168
+  duration_ms: 6000.0566
   type: 'test'
   ...
 # Subtest: git history reports the kind and not the value
 ok 54 - git history reports the kind and not the value
   ---
-  duration_ms: 3577.7698
+  duration_ms: 4364.0319
   type: 'test'
   ...
 # Subtest: requirement ids from foreign tools map onto REQ- ids
 ok 55 - requirement ids from foreign tools map onto REQ- ids
   ---
-  duration_ms: 4.0211
+  duration_ms: 2.3087
   type: 'test'
   ...
 # Subtest: format is detected from the extension
 ok 56 - format is detected from the extension
   ---
-  duration_ms: 0.8381
+  duration_ms: 0.4624
   type: 'test'
   ...
 # Subtest: Doorstop YAML subset keeps header, statement and links
 ok 57 - Doorstop YAML subset keeps header, statement and links
   ---
-  duration_ms: 11.4157
+  duration_ms: 2.0558
   type: 'test'
   ...
 # Subtest: StrictDoc and OpenFastTrace parsers reject incomplete blocks
 ok 58 - StrictDoc and OpenFastTrace parsers reject incomplete blocks
   ---
-  duration_ms: 6.4393
+  duration_ms: 3.6076
   type: 'test'
   ...
 # Subtest: ReqIF export escapes markup and imports back to the same statement
 ok 59 - ReqIF export escapes markup and imports back to the same statement
   ---
-  duration_ms: 6.2558
+  duration_ms: 3.9543
   type: 'test'
   ...
 # Subtest: Markdown matrix escapes pipes and refuses an unknown export
 ok 60 - Markdown matrix escapes pipes and refuses an unknown export
   ---
-  duration_ms: 1.1686
+  duration_ms: 3.8918
   type: 'test'
   ...
 # Subtest: import refuses escape, missing paths, symlinks, huge files and over-cap batches
 ok 61 - import refuses escape, missing paths, symlinks, huge files and over-cap batches
   ---
-  duration_ms: 13928.805
+  duration_ms: 6782.5184
   type: 'test'
   ...
 # Subtest: import refuses a symlink
 ok 62 - import refuses a symlink # SKIP symlinks not permitted on this host
   ---
-  duration_ms: 139.6863
+  duration_ms: 108.0753
   type: 'test'
   ...
 # Subtest: CLI imports a Doorstop file and exports ReqIF and Markdown inside the workspace
 ok 63 - CLI imports a Doorstop file and exports ReqIF and Markdown inside the workspace
   ---
-  duration_ms: 13466.4089
+  duration_ms: 11344.087
   type: 'test'
   ...
 # Subtest: FAQ source stays plain, short, and in the README and llms.txt
 ok 64 - FAQ source stays plain, short, and in the README and llms.txt
   ---
-  duration_ms: 6.5563
+  duration_ms: 7.2289
   type: 'test'
   ...
 # Subtest: rose pairs pass and rose on deep is not the dark text color
 ok 65 - rose pairs pass and rose on deep is not the dark text color
   ---
-  duration_ms: 1.0538
+  duration_ms: 3.6448
   type: 'test'
   ...
 # Subtest: share copy hides ids and report-diff lists a status change
 ok 66 - share copy hides ids and report-diff lists a status change
   ---
-  duration_ms: 4217.5384
+  duration_ms: 3482.7188
   type: 'test'
   ...
 # Subtest: error catalogue getters and fallback
 ok 67 - error catalogue getters and fallback
   ---
-  duration_ms: 7.8091
+  duration_ms: 2.7553
   type: 'test'
   ...
 # Subtest: schema validator edge branches: enum, const, min/max, pattern, additionalProperties
 ok 68 - schema validator edge branches: enum, const, min/max, pattern, additionalProperties
   ---
-  duration_ms: 1.8715
+  duration_ms: 1.3254
   type: 'test'
   ...
 # Subtest: evaluateTestRun handles unknown fallback and outcome mismatch
 ok 69 - evaluateTestRun handles unknown fallback and outcome mismatch
   ---
-  duration_ms: 6.4548
+  duration_ms: 7.0618
   type: 'test'
   ...
 # Subtest: reviewer allow-list, duplicate attestation and invalid void errors
 ok 70 - reviewer allow-list, duplicate attestation and invalid void errors
   ---
-  duration_ms: 363.3253
+  duration_ms: 384.1643
   type: 'test'
   ...
 # Subtest: installer installs all hosts and uninstall dry-run preserves files
 ok 71 - installer installs all hosts and uninstall dry-run preserves files
   ---
-  duration_ms: 15472.8087
+  duration_ms: 11108.8866
   type: 'test'
   ...
 # Subtest: CLI edge flags: duplicate flag, boolean=false, empty value, keygen, scan-secrets, verify-pack, repair, migrate
 ok 72 - CLI edge flags: duplicate flag, boolean=false, empty value, keygen, scan-secrets, verify-pack, repair, migrate
   ---
-  duration_ms: 37586.9979
+  duration_ms: 22118.2871
   type: 'test'
   ...
 # Subtest: lock acquire/release and stale lock break
 ok 73 - lock acquire/release and stale lock break
   ---
-  duration_ms: 693.7211
+  duration_ms: 220.9177
   type: 'test'
   ...
 # Subtest: crash-point recovery: after-journal, after-registry, after-audit, mid-audit-append
 ok 74 - crash-point recovery: after-journal, after-registry, after-audit, mid-audit-append
   ---
-  duration_ms: 11593.548
+  duration_ms: 4712.2616
   type: 'test'
   ...
 # Subtest: repair refuses and quarantines a modified audit event
 ok 75 - repair refuses and quarantines a modified audit event
   ---
-  duration_ms: 378.9702
+  duration_ms: 508.8634
   type: 'test'
   ...
 # Subtest: 8 parallel CLI processes write without corrupting registry or audit chain
 ok 76 - 8 parallel CLI processes write without corrupting registry or audit chain
   ---
-  duration_ms: 8621.995
+  duration_ms: 9781.3819
   type: 'test'
   ...
 # Subtest: parseTestResult supports all 8 formats and computes outcome accurately
 ok 77 - parseTestResult supports all 8 formats and computes outcome accurately
   ---
-  duration_ms: 5.8276
+  duration_ms: 10.8154
   type: 'test'
   ...
 # Subtest: sensitive file deny list and empty evidence refusal
 ok 78 - sensitive file deny list and empty evidence refusal
   ---
-  duration_ms: 1.8206
+  duration_ms: 4.0176
   type: 'test'
   ...
 # Subtest: revoke, unlink and supersede exclude voided entries and pass audit
 ok 79 - revoke, unlink and supersede exclude voided entries and pass audit
   ---
-  duration_ms: 2082.0206
+  duration_ms: 1428.4683
   type: 'test'
   ...
 # Subtest: Ed25519 signing, verification and --against-workspace forgery detection
 ok 80 - Ed25519 signing, verification and --against-workspace forgery detection
   ---
-  duration_ms: 1178.3474
+  duration_ms: 1282.4982
   type: 'test'
   ...
 # Subtest: manifest installer supports dry-run, check and uninstall
 ok 81 - manifest installer supports dry-run, check and uninstall
   ---
-  duration_ms: 3415.7398
+  duration_ms: 4759.3637
   type: 'test'
   ...
 # Subtest: CLI flag parser, did-you-mean, --json errors, completion and server HEAD
 ok 82 - CLI flag parser, did-you-mean, --json errors, completion and server HEAD
   ---
-  duration_ms: 9579.3386
+  duration_ms: 6700.8393
   type: 'test'
   ...
 # Subtest: fence-aware Markdown parser handles front matter, tables, GWT, nested bullets, stories and multi-req
 ok 83 - fence-aware Markdown parser handles front matter, tables, GWT, nested bullets, stories and multi-req
   ---
-  duration_ms: 13.1421
+  duration_ms: 9.2795
   type: 'test'
   ...
 # Subtest: schema validator reports exact paths and rejects malformed registries
 ok 84 - schema validator reports exact paths and rejects malformed registries
   ---
-  duration_ms: 3.368
+  duration_ms: 4.1216
   type: 'test'
   ...
 # Subtest: migrate previews and applies schema fixes
 ok 85 - migrate previews and applies schema fixes
   ---
-  duration_ms: 743.6925
+  duration_ms: 262.0525
   type: 'test'
   ...
 # Subtest: policy loader validates shipped policy and invariants
 ok 86 - policy loader validates shipped policy and invariants
   ---
-  duration_ms: 2.485
+  duration_ms: 2.6636
   type: 'test'
   ...
 # Subtest: secret engine detects major providers and masks with counted markers
 ok 87 - secret engine detects major providers and masks with counted markers
   ---
-  duration_ms: 9.553
+  duration_ms: 21.1304
   type: 'test'
   ...
 # Subtest: secret engine ignores prose and placeholders in balanced mode
 ok 88 - secret engine ignores prose and placeholders in balanced mode
   ---
-  duration_ms: 1.8009
+  duration_ms: 2.4748
   type: 'test'
   ...
 # Subtest: hidden Unicode detection, stripping, display and mixed-script guard
 ok 89 - hidden Unicode detection, stripping, display and mixed-script guard
   ---
-  duration_ms: 7.5162
+  duration_ms: 8.9375
   type: 'test'
   ...
 # Subtest: verifyPack passes on repo and flags hidden Unicode in temp pack
 ok 90 - verifyPack passes on repo and flags hidden Unicode in temp pack
   ---
-  duration_ms: 223.7519
+  duration_ms: 200.4338
   type: 'test'
   ...
 # Subtest: scanWorkspace finds secrets without printing values
 ok 91 - scanWorkspace finds secrets without printing values
   ---
-  duration_ms: 385.4879
+  duration_ms: 573.4567
   type: 'test'
   ...
 # Subtest: ingest refuses hidden Unicode unless --strip-invisible is set
 ok 92 - ingest refuses hidden Unicode unless --strip-invisible is set
   ---
-  duration_ms: 463.8672
+  duration_ms: 207.7292
   type: 'test'
   ...
 # Subtest: initializes empty registry
 ok 93 - initializes empty registry
   ---
-  duration_ms: 182.2696
+  duration_ms: 84.0267
   type: 'test'
   ...
 # Subtest: double init rejected
 ok 94 - double init rejected
   ---
-  duration_ms: 122.406
+  duration_ms: 80.1388
   type: 'test'
   ...
 # Subtest: load before init rejected
 ok 95 - load before init rejected
   ---
-  duration_ms: 13.4854
+  duration_ms: 7.9001
   type: 'test'
   ...
 # Subtest: imports JSON and stable ID
 ok 96 - imports JSON and stable ID
   ---
-  duration_ms: 599.5983
+  duration_ms: 431.3092
   type: 'test'
   ...
 # Subtest: idempotent import skips same
 ok 97 - idempotent import skips same
   ---
-  duration_ms: 198.0424
+  duration_ms: 174.2602
   type: 'test'
   ...
 # Subtest: review exposes acceptance
 ok 98 - review exposes acceptance
   ---
-  duration_ms: 153.6206
+  duration_ms: 131.869
   type: 'test'
   ...
 # Subtest: review does not approve
 ok 99 - review does not approve
   ---
-  duration_ms: 206.3813
+  duration_ms: 167.9954
   type: 'test'
   ...
 # Subtest: missing ID rejected
 ok 100 - missing ID rejected
   ---
-  duration_ms: 356.5217
+  duration_ms: 315.2747
   type: 'test'
   ...
 # Subtest: duplicate import ID rejected
 ok 101 - duplicate import ID rejected
   ---
-  duration_ms: 117.8107
+  duration_ms: 172.3196
   type: 'test'
   ...
 # Subtest: same ID changed content rejected on ingest
 ok 102 - same ID changed content rejected on ingest
   ---
-  duration_ms: 176.8951
+  duration_ms: 274.3554
   type: 'test'
   ...
 # Subtest: unknown input extension rejected
 ok 103 - unknown input extension rejected
   ---
-  duration_ms: 284.8173
+  duration_ms: 456.9353
   type: 'test'
   ...
 # Subtest: missing reviewer confirmation rejects approval
 ok 104 - missing reviewer confirmation rejects approval
   ---
-  duration_ms: 397.2936
+  duration_ms: 336.8186
   type: 'test'
   ...
 # Subtest: revision mismatch rejects approval
 ok 105 - revision mismatch rejects approval
   ---
-  duration_ms: 102.4405
+  duration_ms: 283.5286
   type: 'test'
   ...
 # Subtest: explicit approval is self attested
 ok 106 - explicit approval is self attested
   ---
-  duration_ms: 199.3007
+  duration_ms: 350.0629
   type: 'test'
   ...
 # Subtest: ticket alone never passes
 ok 107 - ticket alone never passes
   ---
-  duration_ms: 399.343
+  duration_ms: 435.1529
   type: 'test'
   ...
 # Subtest: code alone never passes
 ok 108 - code alone never passes
   ---
-  duration_ms: 767.1748
+  duration_ms: 871.2483
   type: 'test'
   ...
 # Subtest: test file existence not test pass
 ok 109 - test file existence not test pass
   ---
-  duration_ms: 660.4501
+  duration_ms: 427.2525
   type: 'test'
   ...
 # Subtest: imported failed test not pass
 ok 110 - imported failed test not pass
   ---
-  duration_ms: 560.0836
+  duration_ms: 336.8318
   type: 'test'
   ...
 # Subtest: imported passed test marked unverified provenance
 ok 111 - imported passed test marked unverified provenance
   ---
-  duration_ms: 385.2589
+  duration_ms: 384.4904
   type: 'test'
   ...
 # Subtest: invalid test outcome rejected
 ok 112 - invalid test outcome rejected
   ---
-  duration_ms: 541.6597
+  duration_ms: 236.7918
   type: 'test'
   ...
 # Subtest: release claim alone not complete
 ok 113 - release claim alone not complete
   ---
-  duration_ms: 498.9462
+  duration_ms: 480.3694
   type: 'test'
   ...
 # Subtest: human attestation needs complete evidence set
 ok 114 - human attestation needs complete evidence set
   ---
-  duration_ms: 293.8499
+  duration_ms: 677.6853
   type: 'test'
   ...
 # Subtest: human attestation is labeled not independently verified
 ok 115 - human attestation is labeled not independently verified
   ---
-  duration_ms: 1347.3103
+  duration_ms: 532.2729
   type: 'test'
   ...
 # Subtest: revision increments and invalidates old approval
 ok 116 - revision increments and invalidates old approval
   ---
-  duration_ms: 586.6505
+  duration_ms: 255.027
   type: 'test'
   ...
 # Subtest: revision retains old links as stale
 ok 117 - revision retains old links as stale
   ---
-  duration_ms: 445.1501
+  duration_ms: 328.0175
   type: 'test'
   ...
 # Subtest: same content revision is no-op
 ok 118 - same content revision is no-op
   ---
-  duration_ms: 307.8869
+  duration_ms: 248.8511
   type: 'test'
   ...
 # Subtest: old revision evidence rejected
 ok 119 - old revision evidence rejected
   ---
-  duration_ms: 226.8049
+  duration_ms: 402.6845
   type: 'test'
   ...
 # Subtest: audit chain validates
 ok 120 - audit chain validates
   ---
-  duration_ms: 157.5841
+  duration_ms: 218.7674
   type: 'test'
   ...
 # Subtest: audit tampering detected
 ok 121 - audit tampering detected
   ---
-  duration_ms: 122.9538
+  duration_ms: 255.1426
   type: 'test'
   ...
 # Subtest: audit tampering blocks further writes
 ok 122 - audit tampering blocks further writes
   ---
-  duration_ms: 178.8864
+  duration_ms: 618.1129
   type: 'test'
   ...
 # Subtest: unknown requirement impact is null
 ok 123 - unknown requirement impact is null
   ---
-  duration_ms: 434.148
+  duration_ms: 335.9646
   type: 'test'
   ...
 # Subtest: report summary counts unanswered
 ok 124 - report summary counts unanswered
   ---
-  duration_ms: 520.2455
+  duration_ms: 267.1961
   type: 'test'
   ...
 # Subtest: changed code file invalidates current code evidence
 ok 125 - changed code file invalidates current code evidence
   ---
-  duration_ms: 1309.4305
+  duration_ms: 540.3341
   type: 'test'
   ...
 # Subtest: missing test result invalidates imported pass evidence
 ok 126 - missing test result invalidates imported pass evidence
   ---
-  duration_ms: 841.3655
+  duration_ms: 251.1914
   type: 'test'
   ...
 # Subtest: attestation rejects modified code evidence
 ok 127 - attestation rejects modified code evidence
   ---
-  duration_ms: 576.225
+  duration_ms: 462.8206
   type: 'test'
   ...
 # Subtest: package, plugin manifest, citation and changelog versions agree
 ok 128 - package, plugin manifest, citation and changelog versions agree
   ---
-  duration_ms: 6.8238
+  duration_ms: 3.4774
   type: 'test'
   ...
 # Subtest: every agent entry file points to the shared contract and handoff
 ok 129 - every agent entry file points to the shared contract and handoff
   ---
-  duration_ms: 2.0081
+  duration_ms: 1.6613
   type: 'test'
   ...
 # Subtest: every GitHub Action is pinned to a full commit SHA
 ok 130 - every GitHub Action is pinned to a full commit SHA
   ---
-  duration_ms: 9.9335
+  duration_ms: 10.7549
   type: 'test'
   ...
 # Subtest: normalizes title whitespace
 ok 131 - normalizes title whitespace
   ---
-  duration_ms: 18.7731
+  duration_ms: 15.4361
   type: 'test'
   ...
 # Subtest: rejects blank title
 ok 132 - rejects blank title
   ---
-  duration_ms: 1.22
+  duration_ms: 2.7877
   type: 'test'
   ...
 # Subtest: rejects long title
 ok 133 - rejects long title
   ---
-  duration_ms: 1.5687
+  duration_ms: 7.1323
   type: 'test'
   ...
 # Subtest: rejects array requirement
 ok 134 - rejects array requirement
   ---
-  duration_ms: 0.3625
+  duration_ms: 0.6293
   type: 'test'
   ...
 # Subtest: rejects oversized behavior
 ok 135 - rejects oversized behavior
   ---
-  duration_ms: 9.5547
+  duration_ms: 4.9683
   type: 'test'
   ...
 # Subtest: filters invalid constraint items
 ok 136 - filters invalid constraint items
   ---
-  duration_ms: 2.5489
+  duration_ms: 10.9396
   type: 'test'
   ...
 # Subtest: parses heading
 ok 137 - parses heading
   ---
-  duration_ms: 4.98
+  duration_ms: 27.9549
   type: 'test'
   ...
 # Subtest: parses actor section
 ok 138 - parses actor section
   ---
-  duration_ms: 1.8162
+  duration_ms: 1.9864
   type: 'test'
   ...
 # Subtest: parses constraints bullets
 ok 139 - parses constraints bullets
   ---
-  duration_ms: 1.5735
+  duration_ms: 1.5315
   type: 'test'
   ...
 # Subtest: rough story surfaces missing actor
 ok 140 - rough story surfaces missing actor
   ---
-  duration_ms: 2.4142
+  duration_ms: 1.9222
   type: 'test'
   ...
 # Subtest: rough story surfaces permission question
 ok 141 - rough story surfaces permission question
   ---
-  duration_ms: 2.2053
+  duration_ms: 1.5036
   type: 'test'
   ...
 # Subtest: rough story surfaces invitation delivery question
 ok 142 - rough story surfaces invitation delivery question
   ---
-  duration_ms: 1.0835
+  duration_ms: 2.1138
   type: 'test'
   ...
 # Subtest: fully populated still raises domain questions
 ok 143 - fully populated still raises domain questions
   ---
-  duration_ms: 1.6566
+  duration_ms: 0.3976
   type: 'test'
   ...
 # Subtest: candidate acceptance count five
 ok 144 - candidate acceptance count five
   ---
-  duration_ms: 0.5136
+  duration_ms: 0.4952
   type: 'test'
   ...
 # Subtest: candidate criteria contain placeholders
 ok 145 - candidate criteria contain placeholders
   ---
-  duration_ms: 0.4929
+  duration_ms: 0.4934
   type: 'test'
   ...
 # Subtest: supplied acceptance remains unapproved
 ok 146 - supplied acceptance remains unapproved
   ---
-  duration_ms: 0.5841
+  duration_ms: 0.5563
   type: 'test'
   ...
 # Subtest: stable generated requirement id
 ok 147 - stable generated requirement id
   ---
-  duration_ms: 3.588
+  duration_ms: 5.3154
   type: 'test'
   ...
 # Subtest: explicit ID is retained
 ok 148 - explicit ID is retained
   ---
-  duration_ms: 0.9734
+  duration_ms: 1.4036
   type: 'test'
   ...
 # Subtest: bad ID rejected
 ok 149 - bad ID rejected
   ---
-  duration_ms: 0.9113
+  duration_ms: 1.1399
   type: 'test'
   ...
 # Subtest: registry duplicate rejected
 ok 150 - registry duplicate rejected
   ---
-  duration_ms: 7.2452
+  duration_ms: 34.0285
   type: 'test'
   ...
 # Subtest: registry wrong version rejected
 ok 151 - registry wrong version rejected
   ---
-  duration_ms: 0.7036
+  duration_ms: 0.5589
   type: 'test'
   ...
 # Subtest: canonical hashing order invariant
 ok 152 - canonical hashing order invariant
   ---
-  duration_ms: 0.3977
+  duration_ms: 0.3433
   type: 'test'
   ...
 # Subtest: hash is 64 hex
 ok 153 - hash is 64 hex
   ---
-  duration_ms: 0.3492
+  duration_ms: 0.3777
   type: 'test'
   ...
 # Subtest: redacts tokens
 ok 154 - redacts tokens
   ---
-  duration_ms: 1.3385
+  duration_ms: 1.4195
   type: 'test'
   ...
 # Subtest: escapes HTML
 ok 155 - escapes HTML
   ---
-  duration_ms: 0.4776
+  duration_ms: 0.5917
   type: 'test'
   ...
 # Subtest: refuses path traversal
 ok 156 - refuses path traversal
   ---
-  duration_ms: 6.9962
+  duration_ms: 15.5954
   type: 'test'
   ...
 # Subtest: refuses symlinked input
 ok 157 - refuses symlinked input # SKIP symlinks not permitted on this host
   ---
-  duration_ms: 20.1657
+  duration_ms: 77.1586
   type: 'test'
   ...
 # Subtest: refuses symlinked evidence
 ok 158 - refuses symlinked evidence # SKIP symlinks not permitted on this host
   ---
-  duration_ms: 317.1247
+  duration_ms: 271.1897
   type: 'test'
   ...
 # Subtest: refuses oversized input
 ok 159 - refuses oversized input
   ---
-  duration_ms: 102.592
+  duration_ms: 34.036
   type: 'test'
   ...
 # Subtest: refuses symlinked state directory
 ok 160 - refuses symlinked state directory
   ---
-  duration_ms: 16.8467
+  duration_ms: 24.7331
   type: 'test'
   ...
 # Subtest: report HTML escapes malicious title
 ok 161 - report HTML escapes malicious title
   ---
-  duration_ms: 392.9295
+  duration_ms: 160.5666
   type: 'test'
   ...
 # Subtest: markdown escapes pipe in title
 ok 162 - markdown escapes pipe in title
   ---
-  duration_ms: 181.5215
+  duration_ms: 181.3486
   type: 'test'
   ...
 # Subtest: report output outside workspace rejected
 ok 163 - report output outside workspace rejected
   ---
-  duration_ms: 187.0753
+  duration_ms: 412.626
   type: 'test'
   ...
 # Subtest: report creates seven files
 ok 164 - report creates seven files
   ---
-  duration_ms: 512.0675
+  duration_ms: 655.1768
   type: 'test'
   ...
 # Subtest: report JSON valid
 ok 165 - report JSON valid
   ---
-  duration_ms: 323.218
+  duration_ms: 590.6148
   type: 'test'
   ...
 # Subtest: report no conformance claim
 ok 166 - report no conformance claim
   ---
-  duration_ms: 145.1037
+  duration_ms: 288.9432
   type: 'test'
   ...
 # Subtest: rejects unsupported input file extension
 ok 167 - rejects unsupported input file extension
   ---
-  duration_ms: 523.4113
+  duration_ms: 300.6453
   type: 'test'
   ...
 # Subtest: report refuses symlinked parent directory
 ok 168 - report refuses symlinked parent directory
   ---
-  duration_ms: 288.1211
+  duration_ms: 289.8919
   type: 'test'
   ...
 # Subtest: acceptance export explicitly unapproved
 ok 169 - acceptance export explicitly unapproved
   ---
-  duration_ms: 468.6863
+  duration_ms: 859.4493
   type: 'test'
   ...
 # Subtest: open question export preserves requirement ID
 ok 170 - open question export preserves requirement ID
   ---
-  duration_ms: 542.0225
+  duration_ms: 618.7768
   type: 'test'
   ...
 # Subtest: server rejects short bearer token
 ok 171 - server rejects short bearer token
   ---
-  duration_ms: 383.4138
+  duration_ms: 424.6092
   type: 'test'
   ...
 # Subtest: server rejects unauthorized
 ok 172 - server rejects unauthorized
   ---
-  duration_ms: 711.7782
+  duration_ms: 322.8475
   type: 'test'
   ...
 # Subtest: server health is read-only
 ok 173 - server health is read-only
   ---
-  duration_ms: 271.8661
+  duration_ms: 449.8659
   type: 'test'
   ...
 # Subtest: server trace returns requirement
 ok 174 - server trace returns requirement
   ---
-  duration_ms: 306.4414
+  duration_ms: 220.4945
   type: 'test'
   ...
 # Subtest: server requirements endpoint returns array
 ok 175 - server requirements endpoint returns array
   ---
-  duration_ms: 209.2054
+  duration_ms: 392.6373
   type: 'test'
   ...
 # Subtest: server forbids POST
 ok 176 - server forbids POST
   ---
-  duration_ms: 201.7148
+  duration_ms: 333.8401
   type: 'test'
   ...
 # Subtest: server hides unknown endpoints
 ok 177 - server hides unknown endpoints
   ---
-  duration_ms: 478.308
+  duration_ms: 259.3995
   type: 'test'
   ...
 # Subtest: server no CORS
 ok 178 - server no CORS
   ---
-  duration_ms: 354.8004
+  duration_ms: 213.599
   type: 'test'
   ...
 # Subtest: server sends no-store
 ok 179 - server sends no-store
   ---
-  duration_ms: 234.1617
+  duration_ms: 285.4909
   type: 'test'
   ...
 # Subtest: server HTML report is escaped
 ok 180 - server HTML report is escaped
   ---
-  duration_ms: 344.1394
+  duration_ms: 340.5664
   type: 'test'
   ...
 # Subtest: DER helpers reject bad input and encode long values
 ok 181 - DER helpers reject bad input and encode long values
   ---
-  duration_ms: 3.0731
+  duration_ms: 3.5799
   type: 'test'
   ...
 # Subtest: local RFC 3161 token verifies and rejects a mismatch or a future time
 ok 182 - local RFC 3161 token verifies and rejects a mismatch or a future time
   ---
-  duration_ms: 22.9112
+  duration_ms: 46.5227
   type: 'test'
   ...
 # Subtest: HTTP time-stamp client accepts a local TSA and reports HTTP failure
 ok 183 - HTTP time-stamp client accepts a local TSA and reports HTTP failure
   ---
-  duration_ms: 196.2676
+  duration_ms: 155.791
   type: 'test'
   ...
 # Subtest: keyless bundle verifies against a local Fulcio and Rekor
 ok 184 - keyless bundle verifies against a local Fulcio and Rekor
   ---
-  duration_ms: 96.5825
+  duration_ms: 64.4694
   type: 'test'
   ...
 # Subtest: Doorstop, StrictDoc, OpenFastTrace and ReqIF keep the extra interchange fields
 ok 185 - Doorstop, StrictDoc, OpenFastTrace and ReqIF keep the extra interchange fields
   ---
-  duration_ms: 479.5956
+  duration_ms: 114.1439
   type: 'test'
   ...
 # Subtest: CLI writes a local timestamp, talks to a local keyless server, and exports every format
 ok 186 - CLI writes a local timestamp, talks to a local keyless server, and exports every format
   ---
-  duration_ms: 13131.2319
+  duration_ms: 13738.1004
   type: 'test'
   ...
 # Subtest: IDE pack smoke installs every host and probes a binary only when lookup says it exists
 ok 187 - IDE pack smoke installs every host and probes a binary only when lookup says it exists
   ---
-  duration_ms: 864.3997
+  duration_ms: 1071.6846
+  type: 'test'
+  ...
+# Subtest: node support is 22 and 24 only
+ok 188 - node support is 22 and 24 only
+  ---
+  duration_ms: 2.4569
+  type: 'test'
+  ...
+# Subtest: interactive init is refused in CI and without a terminal
+ok 189 - interactive init is refused in CI and without a terminal
+  ---
+  duration_ms: 4.2397
+  type: 'test'
+  ...
+# Subtest: network lint fails a planted fetch and ignores server plus an allow comment
+ok 190 - network lint fails a planted fetch and ignores server plus an allow comment
+  ---
+  duration_ms: 162.1884
+  type: 'test'
+  ...
+# Subtest: verify-install detects a one-byte change and does not use the network
+ok 191 - verify-install detects a one-byte change and does not use the network
+  ---
+  duration_ms: 152.2986
+  type: 'test'
+  ...
+# Subtest: check-update prints the registry URL and fetches only after confirm
+ok 192 - check-update prints the registry URL and fetches only after confirm
+  ---
+  duration_ms: 1.7885
+  type: 'test'
+  ...
+# Subtest: PII flags an email and does not flag a personal name
+ok 193 - PII flags an email and does not flag a personal name
+  ---
+  duration_ms: 2.3908
+  type: 'test'
+  ...
+# Subtest: redact keeps the audit chain and a share-safe copy drops the seeded name and path
+ok 194 - redact keeps the audit chain and a share-safe copy drops the seeded name and path
+  ---
+  duration_ms: 1608.8624
+  type: 'test'
+  ...
+# Subtest: checkpoint catches a rolled-back log, a clock warning and a duplicate head
+ok 195 - checkpoint catches a rolled-back log, a clock warning and a duplicate head
+  ---
+  duration_ms: 263.1854
+  type: 'test'
+  ...
+# Subtest: baseline diff matches the fixture, as-of says when the head moved, and a flipped pack names the file
+ok 196 - baseline diff matches the fixture, as-of says when the head moved, and a flipped pack names the file
+  ---
+  duration_ms: 456.4959
+  type: 'test'
+  ...
+# Subtest: undo restores the registry and the audit still passes
+ok 197 - undo restores the registry and the audit still passes
+  ---
+  duration_ms: 1726.4039
+  type: 'test'
+  ...
+# Subtest: encrypt-export round-trips and does not encrypt the live registry
+ok 198 - encrypt-export round-trips and does not encrypt the live registry
+  ---
+  duration_ms: 338.9234
+  type: 'test'
+  ...
+# Subtest: next, why and status name a real next command
+ok 199 - next, why and status name a real next command
+  ---
+  duration_ms: 708.6477
+  type: 'test'
+  ...
+# Subtest: demo workspace and intel sneakernet import refuse a tampered or older bundle
+ok 200 - demo workspace and intel sneakernet import refuse a tampered or older bundle
+  ---
+  duration_ms: 676.739
+  type: 'test'
+  ...
+# Subtest: capabilities validate and the public parse export returns a requirement
+ok 201 - capabilities validate and the public parse export returns a requirement
+  ---
+  duration_ms: 3.0793
+  type: 'test'
+  ...
+# Subtest: state directory guidance does not pretend to edit a Windows ACL
+ok 202 - state directory guidance does not pretend to edit a Windows ACL
+  ---
+  duration_ms: 20.5358
+  type: 'test'
+  ...
+# Subtest: posix mode is tightened when the directory is group-readable
+ok 203 - posix mode is tightened when the directory is group-readable # SKIP
+  ---
+  duration_ms: 0.6094
+  type: 'test'
+  ...
+# Subtest: CLI dry-run writes nothing, undo passes audit, and help stays single-purpose
+ok 204 - CLI dry-run writes nothing, undo passes audit, and help stays single-purpose
+  ---
+  duration_ms: 11346.2405
+  type: 'test'
+  ...
+# Subtest: loopback ui refuses a wrong Host and stays read-only unless write is asked
+ok 205 - loopback ui refuses a wrong Host and stays read-only unless write is asked
+  ---
+  duration_ms: 177.8693
   type: 'test'
   ...
 # Subtest: ladder, capture hash, CI commit and local attestation
-ok 188 - ladder, capture hash, CI commit and local attestation
+ok 206 - ladder, capture hash, CI commit and local attestation
   ---
-  duration_ms: 6.3234
+  duration_ms: 8.3113
   type: 'test'
   ...
 # Subtest: GitHub run verify refuses a missing confirm, a redirect and a different commit
-ok 189 - GitHub run verify refuses a missing confirm, a redirect and a different commit
+ok 207 - GitHub run verify refuses a missing confirm, a redirect and a different commit
   ---
-  duration_ms: 2.9033
+  duration_ms: 2.8733
   type: 'test'
   ...
 # Subtest: suggest is dry-run and precision is measured on five fixture repos
-ok 190 - suggest is dry-run and precision is measured on five fixture repos
+ok 208 - suggest is dry-run and precision is measured on five fixture repos
   ---
-  duration_ms: 112.2937
+  duration_ms: 248.2625
   type: 'test'
   ...
 # Subtest: signed approval verifies offline and a forged true still fails AUD-07
-ok 191 - signed approval verifies offline and a forged true still fails AUD-07
+ok 209 - signed approval verifies offline and a forged true still fails AUD-07
   ---
-  duration_ms: 1729.9692
+  duration_ms: 2571.4267
   type: 'test'
   ...
 # Subtest: workspace tiers differ and shipped attestation rules stay
-ok 192 - workspace tiers differ and shipped attestation rules stay
+ok 210 - workspace tiers differ and shipped attestation rules stay
   ---
-  duration_ms: 24.1494
+  duration_ms: 45.5076
   type: 'test'
   ...
 # Subtest: CI outputs, ticket drafts and audit rechain
-ok 193 - CI outputs, ticket drafts and audit rechain
+ok 211 - CI outputs, ticket drafts and audit rechain
   ---
-  duration_ms: 84.6723
+  duration_ms: 109.5613
   type: 'test'
   ...
 # Subtest: agent score, topic questions and synthetic recall
-ok 194 - agent score, topic questions and synthetic recall
+ok 212 - agent score, topic questions and synthetic recall
   ---
-  duration_ms: 5.52
+  duration_ms: 5.9147
   type: 'test'
   ...
 # Subtest: CLI capture, suggest, policy, tickets and help
-ok 195 - CLI capture, suggest, policy, tickets and help
+ok 213 - CLI capture, suggest, policy, tickets and help
   ---
-  duration_ms: 15055.7637
+  duration_ms: 12252.0257
   type: 'test'
   ...
-1..195
-# tests 195
+1..213
+# tests 213
 # suites 0
-# pass 192
+# pass 209
 # fail 0
 # cancelled 0
-# skipped 3
+# skipped 4
 # todo 0
-# duration_ms 61329.3414
+# duration_ms 36426.6671

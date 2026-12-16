@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://shahvatsalofficial.github.io/intentsutra-ai/schemas/capabilities.schema.json",
+  "title": "IntentSutra capabilities",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "offlineDefault", "telemetry", "automaticUpdateCheck", "supportedNode", "commands", "network"],
+  "properties": {
+    "schemaVersion": {"type": "integer", "const": 1},
+    "offlineDefault": {"type": "boolean", "const": true},
+    "telemetry": {"type": "boolean", "const": false},
+    "automaticUpdateCheck": {"type": "boolean", "const": false},
+    "supportedNode": {"type": "array", "items": {"type": "string"}},
+    "commands": {"type": "array", "items": {"type": "string"}},
+    "network": {"type": "array"}
+  }
+}

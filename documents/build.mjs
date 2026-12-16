@@ -24,7 +24,7 @@ const fill = s => s.replace(/\{\{([A-Z_]+)\}\}/g, (m, k) => { if (!(k in vars)) 
 const GROUPS = [
   ['Start here', ['01-executive-summary', '05-user-guide', '14-real-world-scenarios']],
   ['Reference', ['02-functional-specification', '04-technical-reference', '07-rules-and-evidence', '12-glossary']],
-  ['Design and trust', ['03-architecture', '06-security-and-privacy', '08-test-report', '13-assurance-and-evidence', '10-legal-and-governance']],
+  ['Design and trust', ['03-architecture', '06-security-and-privacy', '15-offline-trust', '08-test-report', '13-assurance-and-evidence', '10-legal-and-governance']],
   ['Project', ['09-operations-and-release', '11-roadmap-and-faq']],
 ];
 const ORDER = GROUPS.flatMap(g => g[1]);

@@ -2,7 +2,7 @@
 // Copyright 2026 Vatsal Shah
 // Offline Ed25519 approval signatures. SSH and GPG are checked by the local tool when it is on PATH.
 import crypto from 'node:crypto';
-import {execFileSync} from 'node:child_process';
+import {execFileSync} from 'node:child_process'; // intentsutra-allow-network: local ssh or gpg, not a socket
 import fs from 'node:fs';
 import path from 'node:path';
 import {canonical, sha256} from './common.mjs';
