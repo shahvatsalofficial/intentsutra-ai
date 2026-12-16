@@ -3,19 +3,19 @@
 > Threat model, controls with the tests that prove them, fuzzing results and honest limits.
 
 ## Data handling
-Default is local. There is no telemetry. The tool reads files you point it at, inside the workspace, and writes `.intentsutra/` and report folders you choose. `intel-sync` is the command that downloads a bundle: it prints every URL, accepts only `https`, and refuses redirects. `intel-exposure --watch-org` and `--live-url` send a request only after `--confirm-network`. Live validation sends a SHA-256, not the secret value.
+Default is local. There is no telemetry. The tool reads files you point it at, inside the workspace, and writes `.intentsutra/` and report folders you choose. `intel-sync` is the command that downloads a bundle: it prints every URL, accepts only `https`, and refuses redirects. `verify --github` and a ticket pull use the same rule. `capture` runs only the command after `--` and stores a hash of the output, not the output. `intel-exposure --watch-org` and `--live-url` send a request only after `--confirm-network`. Live validation sends a SHA-256, not the secret value.
 
 {{svg:trust}}
 
 ## Threat model
-| Threat | Control in 0.6.0 | Test |
+| Threat | Control in 0.7.0 | Test |
 |---|---|---|
 | Prompt injection in requirement or issue text | text is data; no LLM in the CLI; source labelled `untrusted-input` | requirements tests |
 | Path traversal | `inside()` resolves against the real workspace root and rejects escapes | `refuses path traversal` |
 | Symlink escape | symlinks refused for inputs, evidence, state dir, install target, report dir | symlink tests (skipped where the OS forbids creating links) |
 | Oversized input | 2 MiB cap (5 MiB registry); import max 500 items | `refuses oversized input` |
 | Secret leakage | heuristic redaction of `sk-`, `ghp_`, `password=`-style strings in stored text | unit test |
-| Forged reviewer | **not preventable locally**; labelled self-attested, `identityVerified:false`, audited (AUD-07) | assurance tests |
+| Forged reviewer | unsigned approvals stay `identityVerified:false`. `identityVerified:true` passes AUD-07 only when the Ed25519 signature verifies. No SSO | assurance tests |
 | Evidence substitution | SHA-256 per link; re-checked at trace and audit (AUD-03) | drift test |
 | Audit rewriting | hash chain; refuses to append when broken; AUD-01 | tamper test + 398 fuzzed byte edits |
 | Silent registry edit | every mutation must have an audit event (AUD-08) | forgery test |

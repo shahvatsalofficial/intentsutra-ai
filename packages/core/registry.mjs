@@ -10,6 +10,7 @@ import {withLock, transaction, commitRegistry} from './store.mjs';
 import {checkEvidenceFile, evaluateTestRun} from './evidence.mjs';
 import {loadPolicy} from './policy.mjs';
 import {assertNoHidden} from './unicode.mjs';
+import {signApproval, verifyApproval} from './identity.mjs';
 
 export const LINK_KINDS = ['code', 'test', 'test-run', 'release', 'ticket', 'pr'];
 const FILE_KINDS = ['code', 'test', 'test-run', 'release'];
@@ -172,7 +173,12 @@ export function approve(workspace, id, input) {
     const note = cleanNote(input.note, 600, 'note', input.privacy);
     const voided = activeSet(r, 'approval');
     if (r.approvals.some((a, i) => !voided.has(i) && a.revision === r.revision && reviewerKey(a.reviewer) === reviewerKey(reviewer))) throw new IntentError(`${reviewer} already approved revision ${r.revision}. If that was a mistake, run revoke first`, 'DUPLICATE_APPROVAL');
-    const entry = {revision: r.revision, reviewer: safeText(reviewer, 120), note, time: now(), kind: 'local-self-attested-approval', identityVerified: false};
+    const entry = {revision: r.revision, reviewer: safeText(reviewer, 120), note, time: now(), kind: input.privateKeyPem ? 'local-signed-approval' : 'local-self-attested-approval', identityVerified: false};
+    if (typeof input.privateKeyPem === 'string') {
+      entry.signature = signApproval(entry, input.privateKeyPem);
+      entry.identityVerified = true;
+      if (!verifyApproval(entry)) throw new IntentError('Approval signature did not verify', 'SIGNATURE_INVALID');
+    }
     r.approvals.push(entry);
     commitRegistry(s, reg, 'requirement.approval-self-attested', {id, revision: r.revision, reviewer: entry.reviewer});
     return {...entry, n: r.approvals.length};

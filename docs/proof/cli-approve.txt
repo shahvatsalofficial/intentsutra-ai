@@ -3,13 +3,13 @@ $ intentsutra approve --id REQ-TEAM-001 --revision 1 --reviewer Asha --note Revi
   "revision": 1,
   "reviewer": "Asha",
   "note": "Reviewed acceptance with product owner",
-  "time": "2026-12-15T03:03:11.284Z",
+  "time": "2026-12-15T20:58:52.984Z",
   "kind": "local-self-attested-approval",
   "identityVerified": false,
   "n": 1
 }
 
 [stderr]
-workspace: C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-INZ27N
+workspace: C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-pJO4By
 
 [exit 0]

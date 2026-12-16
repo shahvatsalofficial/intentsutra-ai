@@ -1,0 +1,28 @@
+name: IntentSutra audit
+description: 'Run the IntentSutra audit and append a step summary. Permissions the caller should set: contents: read, pull-requests: write. This step exits 0 when the tree has no registry, so it is not a required check on an uninitialized checkout.'
+inputs:
+  fail-on:
+    description: fail, findings, or never
+    required: false
+    default: never
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        set -euo pipefail
+        case "${FAIL_ON}" in
+          fail|findings|never) ;;
+          *) echo "fail-on must be fail, findings or never" >&2; exit 1 ;;
+        esac
+        if [[ ! -f .intentsutra/requirements.json ]]; then
+          echo "IntentSutra: no registry, audit skipped" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+          exit 0
+        fi
+        if ! command -v intentsutra >/dev/null 2>&1; then
+          echo "IntentSutra CLI is not on PATH. Install the pinned release before this step." >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+          exit 0
+        fi
+        intentsutra audit --fail-on "${FAIL_ON}"

@@ -1,0 +1,6 @@
+# Example, not executed by GitHub.
+# pipelines:
+#   default:
+#     - step:
+#         script:
+#           - intentsutra audit --fail-on fail

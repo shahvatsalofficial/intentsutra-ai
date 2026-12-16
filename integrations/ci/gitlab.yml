@@ -1,0 +1,5 @@
+# Example, not executed by GitHub.
+# Install the pinned intentsutra release, then:
+#   intentsutra ci-export --format junit --out report.xml
+#   intentsutra audit --fail-on fail
+# Do not set continue-on-error. A missing registry should be a separate, explicit step.

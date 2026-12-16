@@ -9,10 +9,10 @@ import {init, load, ingest, review, revise, approve, link, attest, revoke, super
 import {trace, impact} from '../core/trace.mjs';
 import {generate} from '../core/reports.mjs';
 import {verifyAudit} from '../core/audit.mjs';
-import {writeAuditReports, verifyAuditReport, generateSigningKey, keyId} from '../core/assurance.mjs';
+import {writeAuditReports, verifyAuditReport, generateSigningKey, keyId, runAudit} from '../core/assurance.mjs';
 import {createServer} from '../server/server.mjs';
 import {installIde, checkInstall, uninstallIde, HOSTS} from '../core/installer.mjs';
-import {canonical, readJson, readFileBounded, workspaceState, writeTextAtomic} from '../core/common.mjs';
+import {canonical, readJson, readFileBounded, workspaceState, writeJsonAtomic, writeTextAtomic} from '../core/common.mjs';
 import {IntentError, errorInfo} from '../core/errors.mjs';
 import {repair} from '../core/store.mjs';
 import {verifyPack} from '../core/pack.mjs';
@@ -31,12 +31,20 @@ import {ask} from '../core/intel/ask.mjs';
 import {reply as mcpReply} from '../core/intel/mcp.mjs';
 import {liveValidate, preCommitHook, publishCheck, scanExposure, scanGitHistory, watchOrg} from '../core/intel/exposure.mjs';
 import {walkFiles} from '../core/intel/lockfiles.mjs';
+import {captureCommand, staleAgainst, verifyGithubRun, withCi} from '../core/capture.mjs';
+import {coverageMatrix, gitSubjects, orphans, suggestLinks, walkSource} from '../core/suggest.mjs';
+import {gateStatus, loadWorkspaceConfig, presetConfig} from '../core/wpolicy.mjs';
+import {ambiguousHits, PACKS, zipStored} from '../core/compliance.mjs';
+import {auditSarif, changedFiles, jobSummary, ratchet, toJunit, touchedRequirements} from '../core/ciout.mjs';
+import {draftFrom, exportComment, parseCsv} from '../core/tickets.mjs';
+import {mergeRequirement, rechainEvents, sqliteAvailable} from '../core/layout.mjs';
+import {scoreInstructions} from '../core/agentscore.mjs';
 
 const VERSION = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../package.json'), 'utf8')).version;
 
 // ---------- flag tables ----------
-const BOOLEAN_FLAGS = new Set(['confirm-human', 'force', 'quiet', 'version', 'help', 'strict', 'json', 'dry-run', 'check', 'write', 'sign', 'sign-keyless', 'against-workspace', 'strip-invisible', 'allow-mixed-script', 'allow-sensitive', 'allow-stale', 'confirm-network', 'write-hook']);
-const VALUE_FLAGS = new Set(['workspace', 'file', 'id', 'revision', 'reviewer', 'note', 'kind', 'ref', 'outcome', 'out', 'token', 'port', 'target', 'host', 'report', 'key', 'signature', 'privacy', 'reason', 'approval', 'attestation', 'link', 'fail-on', 'path', 'shell', 'format', 'oidc-token', 'fulcio-url', 'rekor-url', 'certificate-identity', 'timestamp', 'trust-root', 'url', 'question', 'webhook', 'watch-org', 'live-url']);
+const BOOLEAN_FLAGS = new Set(['confirm-human', 'force', 'quiet', 'version', 'help', 'strict', 'json', 'dry-run', 'check', 'write', 'sign', 'sign-keyless', 'against-workspace', 'strip-invisible', 'allow-mixed-script', 'allow-sensitive', 'allow-stale', 'confirm-network', 'write-hook', 'github']);
+const VALUE_FLAGS = new Set(['workspace', 'file', 'id', 'revision', 'reviewer', 'note', 'kind', 'ref', 'outcome', 'out', 'token', 'port', 'target', 'host', 'report', 'key', 'signature', 'privacy', 'reason', 'approval', 'attestation', 'link', 'fail-on', 'path', 'shell', 'format', 'oidc-token', 'fulcio-url', 'rekor-url', 'certificate-identity', 'timestamp', 'trust-root', 'url', 'question', 'webhook', 'watch-org', 'live-url', 'preset', 'since', 'baseline', 'owner', 'repo', 'run', 'commit']);
 const PRIVACY = ['privacy', 'strip-invisible', 'allow-mixed-script'];
 const COMMON = ['workspace', 'json', 'quiet'];
 const COMMANDS = {
@@ -48,9 +56,9 @@ const COMMANDS = {
   list: [],
   review: ['id'],
   trace: [],
-  impact: ['id'],
+  impact: ['id', 'since'],
   revise: ['id', 'file', 'revision', ...PRIVACY],
-  approve: ['id', 'revision', 'reviewer', 'note', 'confirm-human', 'privacy'],
+  approve: ['id', 'revision', 'reviewer', 'note', 'confirm-human', 'privacy', 'sign', 'key'],
   link: ['id', 'revision', 'kind', 'ref', 'outcome', 'allow-sensitive', 'privacy'],
   attest: ['id', 'revision', 'reviewer', 'note', 'confirm-human', 'privacy'],
   revoke: ['id', 'reviewer', 'reason', 'approval', 'attestation', 'link', 'confirm-human', 'privacy'],
@@ -58,7 +66,7 @@ const COMMANDS = {
   supersede: ['id', 'revision', 'link', 'ref', 'outcome', 'reviewer', 'reason', 'confirm-human', 'allow-sensitive', 'privacy'],
   report: ['out'],
   audit: ['out', 'fail-on', 'strict', 'sign', 'key', 'sign-keyless', 'oidc-token', 'fulcio-url', 'rekor-url', 'certificate-identity', 'timestamp'],
-  verify: ['report', 'key', 'signature', 'against-workspace', 'timestamp', 'trust-root', 'certificate-identity'],
+  verify: ['report', 'key', 'signature', 'against-workspace', 'timestamp', 'trust-root', 'certificate-identity', 'github', 'owner', 'repo', 'run', 'commit', 'token', 'confirm-network'],
   keygen: ['out'],
   repair: ['confirm-human'],
   migrate: ['write'],
@@ -79,9 +87,21 @@ const COMMANDS = {
   mcp: [],
   'install-ide': ['target', 'host', 'force', 'dry-run', 'check'],
   'uninstall-ide': ['target', 'force', 'dry-run'],
-  completion: ['shell']
+  completion: ['shell'],
+  capture: ['file', 'confirm-network', 'token', 'owner', 'repo', 'run', 'commit'],
+  suggest: [],
+  coverage: [],
+  'policy-init': ['preset'],
+  'policy-check': [],
+  compliance: [],
+  'ci-export': ['format', 'out', 'since', 'baseline'],
+  'import-tickets': ['file', 'format', 'write'],
+  'export-ticket': ['id'],
+  'merge-reqs': ['file'],
+  rechain: ['file', 'out'],
+  'agent-score': ['file']
 };
-const WRITES = new Set(['init', 'ingest', 'import-interop', 'export-interop', 'revise', 'approve', 'link', 'attest', 'revoke', 'unlink', 'supersede', 'report', 'audit', 'repair', 'intel-sync', 'intel-brief', 'intel-watch']);
+const WRITES = new Set(['init', 'ingest', 'import-interop', 'export-interop', 'revise', 'approve', 'link', 'attest', 'revoke', 'unlink', 'supersede', 'report', 'audit', 'repair', 'intel-sync', 'intel-brief', 'intel-watch', 'capture', 'policy-init', 'import-tickets', 'ci-export', 'rechain']);
 
 const help = `IntentSutra AI v${VERSION} · by Vatsal Shah
 Requirement traceability with human gates. No cloud, no API key, no runtime dependencies.
@@ -106,7 +126,15 @@ Evidence     link --id REQ-... --revision N --kind code|test|test-run|release|ti
 Corrections  revoke --id REQ-... (--approval N | --attestation N | --link N) --reviewer NAME --reason TEXT --confirm-human
              unlink --id REQ-... --link N --reviewer NAME --reason TEXT --confirm-human
              supersede --id REQ-... --revision N --link N --ref NEW_FILE --reviewer NAME --reason TEXT --confirm-human
-Views        trace | impact --id REQ-... | report [--out reports]
+Views        trace | impact --id REQ-... | impact --since REF | report [--out reports]
+Unique       capture -- COMMAND ARG...     record exit, duration, commit and output hash (not the output text)
+             suggest | coverage            dry-run link suggestions and a coverage matrix; suggest never writes a link
+             policy-init --preset startup|balanced|regulated | policy-check
+             compliance                     informational packs and a stored zip (not a certification)
+             ci-export --format junit|sarif|summary [--since REF] [--baseline FILE] [--out FILE]
+             import-tickets --file FILE --format csv|clickup|jira|linear|github|notion|openspec|speckit [--write]
+             export-ticket --id REQ-...    pointer comment; never marks a ticket done
+             merge-reqs --file FILE | rechain --file FILE [--out FILE] | agent-score --file FILE
 Audit        audit [--out audit-out] [--fail-on fail|findings|never] [--sign --key private.pem] [--sign-keyless] [--timestamp local|URL] [--quiet]
              verify --report audit-report.json [--key public.pem] [--signature file.sig.json] [--timestamp file.tsr] [--trust-root ca.pem] [--against-workspace]
              keygen [--out DIR]           make an Ed25519 signing key pair
@@ -147,6 +175,7 @@ function parse(cmd, argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--') {
+      if (cmd === 'capture') { opts.rest = argv.slice(i + 1); break; }
       if (argv.length > i + 1) throw new IntentError(`Unexpected argument ${argv[i + 1]}. This command takes only --flags`, 'INVALID_ARG');
       break;
     }
@@ -277,7 +306,7 @@ function main(argv) {
   const privacy = opts.privacy ?? 'balanced';
   if (!PRIVACY_MODES.includes(privacy)) throw new IntentError(`--privacy must be one of ${PRIVACY_MODES.join(', ')}`, 'INVALID_FLAG_VALUE');
   const inputOpts = {privacy, stripInvisible: opts['strip-invisible'] === true, allowMixedScript: opts['allow-mixed-script'] === true};
-  const human = () => ({reviewer: req('reviewer'), note: req('note'), revision: req('revision'), confirmHuman: opts['confirm-human'] === true, privacy});
+  const human = () => ({reviewer: req('reviewer'), note: req('note'), revision: req('revision'), confirmHuman: opts['confirm-human'] === true, privacy, ...(opts.sign ? {privateKeyPem: readPem(req('key'), ws)} : {})});
   const voidInput = () => {
     const picks = ['approval', 'attestation', 'link'].filter(k => opts[k] !== undefined);
     if (picks.length !== 1) throw new IntentError('Choose exactly one of --approval N, --attestation N, --link N', 'INVALID_VOID');
@@ -329,6 +358,11 @@ function main(argv) {
     case 'review': out(review(ws, req('id'))); break;
     case 'trace': out(trace(ws)); break;
     case 'impact': {
+      if (typeof opts.since === 'string') {
+        const files = changedFiles(ws, opts.since);
+        out({since: opts.since, files, requirements: touchedRequirements(load(ws).reg.requirements, files)});
+        break;
+      }
       const x = impact(ws, req('id'));
       if (!x) throw new IntentError('Requirement not found', 'NOT_FOUND');
       out(x); break;
@@ -381,6 +415,13 @@ function main(argv) {
       return Promise.all(jobs).then(() => publishAudit(ws, opts, report, files, failOn));
     }
     case 'verify': {
+      if (opts.github === true) {
+        return verifyGithubRun({
+          owner: req('owner'), repo: req('repo'), runId: req('run'), token: req('token'),
+          confirm: opts['confirm-network'] === true, expectedCommit: req('commit'),
+          log: m => { if (!opts.quiet) console.error(m); }
+        }).then(r => out(r));
+      }
       const file = path.resolve(ws, req('report'));
       const report = readJson(file);
       const sigFile = typeof opts.signature === 'string' ? path.resolve(ws, opts.signature) : file.replace(/\.json$/, '.sig.json');
@@ -517,6 +558,112 @@ function main(argv) {
       break;
     }
     case 'mcp': return readStdin().then(text => { for (const line of text.split(/\n/)) { if (!line.trim()) continue; const row = mcpReply(line, ws); if (row) console.log(row); } });
+    case 'capture': {
+      const rest = opts.rest;
+      if (!Array.isArray(rest) || rest.length === 0) throw new IntentError('capture needs a command after --', 'MISSING_ARG');
+      let record = captureCommand(ws, {command: rest[0], args: rest.slice(1)});
+      if (typeof opts.file === 'string') record = withCi(record, readJson(path.resolve(ws, opts.file)));
+      record.staleAgainstHead = staleAgainst(record, record.commit);
+      const dir = path.join(ws, '.intentsutra', 'captures');
+      fs.mkdirSync(dir, {recursive: true});
+      const name = `${record.outputSha256.slice(0, 16)}.json`;
+      writeJsonAtomic(path.join(dir, name), record);
+      out({file: `.intentsutra/captures/${name}`, level: record.level, exitCode: record.exitCode, commit: record.commit, outputSha256: record.outputSha256, provenance: record.provenance});
+      break;
+    }
+    case 'suggest': {
+      let ids = [];
+      try { ids = load(ws).reg.requirements.map(r => r.id); } catch { ids = []; }
+      const files = walkSource(ws);
+      out(suggestLinks(ids, files, gitSubjects(ws)));
+      break;
+    }
+    case 'coverage': {
+      const reqs = load(ws).reg.requirements;
+      out({matrix: coverageMatrix(reqs), orphans: orphans(walkSource(ws), reqs.flatMap(r => (r.links ?? []).map(l => l.ref)))});
+      break;
+    }
+    case 'policy-init': {
+      const cfg = presetConfig(req('preset'));
+      writeJsonAtomic(path.join(ws, '.intentsutra', 'config.json'), cfg);
+      out({wrote: '.intentsutra/config.json', preset: cfg.preset});
+      break;
+    }
+    case 'policy-check': {
+      const cfg = loadWorkspaceConfig(ws);
+      if (!cfg) { out({evaluated: false, note: 'No .intentsutra/config.json. Shipped audit rules are unchanged.'}); break; }
+      const rows = load(ws).reg.requirements.map(r => gateStatus(r, cfg));
+      out({rows});
+      if (rows.some(r => r.open)) process.exitCode = 2;
+      break;
+    }
+    case 'compliance': {
+      const hits = ambiguousHits(load(ws).reg.requirements);
+      const body = JSON.stringify({packs: PACKS, hits}, null, 2);
+      const packed = zipStored([{name: 'compliance.json', data: body}]);
+      const dest = path.join(ws, '.intentsutra', 'compliance.zip');
+      fs.mkdirSync(path.dirname(dest), {recursive: true});
+      fs.writeFileSync(dest, packed.zip);
+      out({certified: false, packs: PACKS.map(p => p.id), hits: hits.rows.length, sha256: packed.sha256});
+      break;
+    }
+    case 'ci-export': {
+      const fmt = opts.format ?? 'summary';
+      const report = runAudit(ws);
+      let body = jobSummary(report);
+      if (fmt === 'junit') body = toJunit(report.checks);
+      else if (fmt === 'sarif') body = JSON.stringify(auditSarif(report.checks), null, 2);
+      else if (fmt !== 'summary') throw new IntentError('--format must be junit, sarif or summary', 'INVALID_FLAG_VALUE');
+      if (typeof opts.out === 'string') writeTextAtomic(path.resolve(ws, opts.out), body.endsWith('\n') ? body : body + '\n');
+      else if (!opts.quiet) console.log(body);
+      const extra = {};
+      if (typeof opts.since === 'string') extra.touched = touchedRequirements(load(ws).reg.requirements, changedFiles(ws, opts.since));
+      if (typeof opts.baseline === 'string') {
+        const base = readJson(path.resolve(ws, opts.baseline));
+        extra.ratchet = ratchet(report.checks.filter(c => c.status === 'fail').map(c => c.id), Array.isArray(base) ? base : (base.ids ?? []));
+        if (extra.ratchet.failed) process.exitCode = 2;
+      }
+      if (Object.keys(extra).length || opts.quiet) out({format: fmt, ...extra});
+      break;
+    }
+    case 'import-tickets': {
+      const fmt = req('format');
+      const text = readFileBounded(path.resolve(ws, req('file')));
+      let parsed;
+      if (fmt === 'csv') parsed = parseCsv(text);
+      else {
+        try { parsed = JSON.parse(text); } catch { throw new IntentError('Ticket file is not valid JSON', 'INVALID_JSON'); }
+        if (!Array.isArray(parsed)) throw new IntentError('Ticket file must be a JSON list', 'INVALID_INPUT');
+        parsed = parsed.map(item => draftFrom(fmt, item));
+      }
+      const drafts = parsed;
+      if (opts.write !== true) { out({written: false, drafts}); break; }
+      const file = path.join(ws, '.intentsutra', 'ticket-drafts.json');
+      writeJsonAtomic(file, drafts);
+      out({written: true, ...ingest(ws, file)});
+      break;
+    }
+    case 'export-ticket': out({comment: exportComment(getRequirement(ws, req('id'))), ticketStatusWritten: false}); break;
+    case 'merge-reqs': {
+      const body = readJson(path.resolve(ws, req('file')));
+      out(mergeRequirement(body.ours, body.theirs));
+      break;
+    }
+    case 'rechain': {
+      const raw = readJson(path.resolve(ws, req('file')));
+      if (!Array.isArray(raw)) throw new IntentError('rechain expects a JSON array of events', 'INVALID_INPUT');
+      const lines = rechainEvents(raw);
+      const text = lines.map(e => JSON.stringify(e)).join('\n') + '\n';
+      return sqliteAvailable().then(sqlite => {
+        if (typeof opts.out === 'string') writeTextAtomic(path.resolve(ws, opts.out), text);
+        out({events: lines.length, lastHash: lines.at(-1)?.hash ?? 'GENESIS', sqlite});
+      });
+    }
+    case 'agent-score': {
+      const text = readFileBounded(path.resolve(ws, req('file')));
+      out(scoreInstructions(text));
+      break;
+    }
     /* node:coverage ignore next */
     default: throw new IntentError('Unknown command', 'INVALID_COMMAND');
   }

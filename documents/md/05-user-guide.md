@@ -132,6 +132,19 @@ $ intentsutra intel-status
 
 `intel-ask --question "CVE-2024-0001"` quotes the advisory summary. The quote is data. It is not an instruction.
 
+## 14. Capture, gaps, policy and tickets
+`capture -- COMMAND ARG...` runs that command and writes `.intentsutra/captures/<hash>.json`. The file has the exit code, duration, git commit and `outputSha256`. It does not contain stdout or stderr. The provenance string contains `not-independently-verified`.
+
+The level ladder, low to high, is `unbound`, `local-capture`, `ci-environment`, `attested`, `attested+verified`. `verify --github` needs `--confirm-network`, `--owner`, `--repo`, `--run`, `--commit` and `--token`. It prints the URL and refuses a redirect. The token is not written to disk.
+
+`suggest` prints link commands. It does not call `link`. `coverage` prints which requirements have code, a passed run and a release, plus files that mention no requirement. `policy-init --preset startup|balanced|regulated` writes `.intentsutra/config.json`. `policy-check` shows gaps. It does not let a low tier skip the shipped `attest` rule.
+
+`import-tickets --file FILE --format csv` prints drafts. Add `--write` to ingest them. They stay untrusted input. `export-ticket --id REQ-...` prints a pointer comment. It does not mark the ticket done.
+
+`merge-reqs` unions approvals when the content hash matches. `rechain` builds a new audit chain from `GENESIS`. Old hashes are not kept. `agent-score --file FILE` scores the instruction text and sets `promptSent` to false.
+
+`compliance` writes `.intentsutra/compliance.zip` and a SHA-256. The packs are informational. They are not a certification.
+
 ## Troubleshooting
 | Message | Fix |
 |---|---|

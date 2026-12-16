@@ -1,0 +1,4 @@
+# Example, not executed by GitHub.
+# steps:
+# - script: intentsutra ci-export --format sarif --out intentsutra.sarif
+#   displayName: IntentSutra SARIF

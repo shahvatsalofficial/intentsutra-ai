@@ -1,17 +1,17 @@
 {
   "schemaVersion": "1.0",
   "tool": "intentsutra-ai",
-  "toolVersion": "0.6.0",
-  "generatedAt": "2026-12-15T03:03:20.217Z",
+  "toolVersion": "0.7.0",
+  "generatedAt": "2026-12-15T20:59:27.702Z",
   "source": {
     "gitCommit": null
   },
-  "projectId": "intent-32b9435153",
+  "projectId": "intent-847544591e",
   "verdict": "PASS",
   "summary": {
     "requirements": 5,
-    "checks": 19,
-    "passed": 19,
+    "checks": 20,
+    "passed": 20,
     "failed": 0,
     "bySeverity": {
       "critical": 0,
@@ -22,7 +22,7 @@
     },
     "attested": 0,
     "auditEvents": 8,
-    "auditChainHead": "a7ae3dc2508b54a549fb053dc915e52b74ff917452de1d0fad238e6f78b56c5b"
+    "auditChainHead": "338e4197873560979f9e56569e1363d6ce0b7fd60d9088b0eeeb0238de897283"
   },
   "checks": [
     {
@@ -81,11 +81,11 @@
     },
     {
       "id": "AUD-07",
-      "title": "Approvals never claim a verified identity",
+      "title": "A verified identity is accepted only when the approval signature checks",
       "severity": "high",
       "status": "pass",
       "failures": [],
-      "note": "All approvals are explicitly self-attested",
+      "note": "Unsigned approvals stay identityVerified=false. identityVerified=true has a signature that verifies",
       "limitation": ""
     },
     {
@@ -195,6 +195,15 @@
       "failures": [],
       "note": "No imported test-run evidence",
       "limitation": "Pipeline integrity is checked only when a test-run is linked."
+    },
+    {
+      "id": "AUD-20",
+      "title": "Approvals are by someone on the approver list when trust.json exists",
+      "severity": "high",
+      "status": "pass",
+      "failures": [],
+      "note": "Not evaluated: no trust.json is installed",
+      "limitation": "Without trust.json this check does not fail the audit."
     }
   ],
   "requirements": [
@@ -244,7 +253,8 @@
     "Imported test-run and release outcomes are user-supplied claims; this tool never executes tests.",
     "The audit chain is tamper-evident for edits, not tamper-proof against a full rewrite.",
     "Secret redaction is heuristic. A PASS verdict is not a certification, legal opinion or proof that software is correct.",
-    "AUD-18 and AUD-19 do not fail a workspace that has no intel bundle or no pipeline file. The note says not evaluated. intel-scan fails closed when the bundle is missing."
+    "AUD-18 and AUD-19 do not fail a workspace that has no intel bundle or no pipeline file. The note says not evaluated. intel-scan fails closed when the bundle is missing.",
+    "AUD-20 does not fail a workspace that has no trust.json. The note says not evaluated."
   ],
-  "seal": "ccc52b4a93046be55ba92df7476aff414965351d4a0b8185f012edaae970adf3"
+  "seal": "3c2eaaff5fffb6755d787572adde5afa9b0c6431a34bf952ff37aeab5bb3648a"
 }

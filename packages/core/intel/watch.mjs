@@ -1,21 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Vatsal Shah
 // Write a local schedule. This does not call a webhook and does not start a service.
+import fs from 'node:fs';
 import path from 'node:path';
 import {IntentError} from '../errors.mjs';
 import {writeTextAtomic} from '../common.mjs';
 import {intelPaths} from './bundle.mjs';
+
+const VERSION = JSON.parse(fs.readFileSync(new URL('../../../package.json', import.meta.url), 'utf8')).version;
 
 const CHECKOUT = 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1';
 const SETUP = 'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0';
 
 function github(webhook) {
   const notify = webhook ? `\n      - name: POST digest URL\n        run: curl --fail --silent --show-error -X POST ${JSON.stringify(webhook)} -d @intel.json\n` : '';
-  return `name: intentsutra-intel\non:\n  workflow_dispatch:\n  schedule:\n    - cron: '0 6 * * 1'\npermissions:\n  contents: read\njobs:\n  intel:\n    runs-on: ubuntu-latest\n    timeout-minutes: 15\n    steps:\n      - uses: ${CHECKOUT}\n        with:\n          persist-credentials: false\n      - uses: ${SETUP}\n        with:\n          node-version: '24'\n      - run: npx -y intentsutra-ai@0.6.0 intel-scan --format json --out intel.json\n${notify}`;
+  return `name: intentsutra-intel\non:\n  workflow_dispatch:\n  schedule:\n    - cron: '0 6 * * 1'\npermissions:\n  contents: read\njobs:\n  intel:\n    runs-on: ubuntu-latest\n    timeout-minutes: 15\n    steps:\n      - uses: ${CHECKOUT}\n        with:\n          persist-credentials: false\n      - uses: ${SETUP}\n        with:\n          node-version: '24'\n      - run: npx -y intentsutra-ai@${VERSION} intel-scan --format json --out intel.json\n${notify}`;
 }
 
 function gitlab() {
-  return `intentsutra-intel:\n  image: node:24\n  script:\n    - npx -y intentsutra-ai@0.6.0 intel-scan --format json --out intel.json\n`;
+  return `intentsutra-intel:\n  image: node:24\n  script:\n    - npx -y intentsutra-ai@${VERSION} intel-scan --format json --out intel.json\n`;
 }
 
 function systemd() {

@@ -27,22 +27,22 @@ export const DIAGRAMS = {
     `<rect class="bx zone" x="412" y="14" width="360" height="220" rx="16"/>${txt(592, 40, 'REVISION 2', 'tb')}` + box(432, 56, 320, 40, 'Approval needed again', 'none yet', 'warn') + box(432, 106, 320, 40, 'No current evidence', 'link to revision 2 only', 'warn') + box(432, 156, 320, 40, 'Old entries: stale history', 'visible, never promoted', 'bad') + txt(592, 218, 'starts clean; nothing carried over', 't2') +
     arrow('M368 124 H412') + txt(390, 112, 'revise', 't2')),
 
-  trust: () => svg(780, 230, 'Trust boundaries: untrusted requirement text, issues and imported results go into the IntentSutra process. intel-sync is the only download. The process never runs tests or project code, and writes only to the .intentsutra folder and report folders you choose.',
+  trust: () => svg(780, 230, 'Trust boundaries: untrusted requirement text, issues and imported results go into the IntentSutra process. intel-sync is the download. capture runs only the command after --. Other commands do not run project code.',
     `<rect class="bx zone" x="8" y="20" width="220" height="190" rx="16"/>${txt(118, 44, 'UNTRUSTED INPUT', 't1')}${txt(118, 80, 'requirement Markdown / JSON')}${txt(118, 104, 'issue and PR text')}${txt(118, 128, 'imported test results')}${txt(118, 152, 'hostile text stays data', 't2')}` +
-    `<rect class="bx br" x="280" y="20" width="240" height="190" rx="16"/>${txt(400, 44, 'INTENTSUTRA PROCESS', 'tb')}${txt(400, 80, 'intel-sync is the download')}${txt(400, 104, 'never runs tests or code')}${txt(400, 128, 'workspace-only regular files')}${txt(400, 152, 'size caps, symlinks refused', 't2')}${txt(400, 184, 'every change audited', 't2')}` +
+    `<rect class="bx br" x="280" y="20" width="240" height="190" rx="16"/>${txt(400, 44, 'INTENTSUTRA PROCESS', 'tb')}${txt(400, 80, 'intel-sync is the download')}${txt(400, 104, 'capture runs one command')}${txt(400, 128, 'workspace-only regular files')}${txt(400, 152, 'size caps, symlinks refused', 't2')}${txt(400, 184, 'every change audited', 't2')}` +
     `<rect class="bx ok" x="572" y="20" width="200" height="190" rx="16"/>${txt(672, 44, 'OUTPUT (YOU CHOOSE)', 'tg')}${txt(672, 80, '.intentsutra/')}${txt(672, 104, 'traceability reports')}${txt(672, 128, 'audit-report .json')}${txt(672, 152, '.md  and  .html')}` +
-    arrow('M228 115 H280') + arrow('M520 115 H572') + txt(400, 228, 'Blocked by design: network, shell, test execution, silent uploads', 't2')),
+    arrow('M228 115 H280') + arrow('M520 115 H572') + txt(400, 228, 'Requirement text is never executed. Network calls need --confirm-network', 't2')),
 
   audit: () => svg(780, 280, 'Independent audit: the registry, the audit log and the evidence files are read separately. The auditor recomputes hashes and cross-checks the registry against the log. If a registry entry has no matching audit event the verdict is FAIL; otherwise PASS or PASS with findings. The report is sealed with SHA-256.',
     box(10, 20, 150, 56, 'Registry', 'requirements.json') + box(10, 110, 150, 56, 'Audit log', 'audit.jsonl, hash chain') + box(10, 200, 150, 56, 'Evidence files', 'workspace files') +
-    box(230, 100, 190, 76, 'Independent auditor', '19 checks, recomputes', 'br') +
+    box(230, 100, 190, 76, 'Independent auditor', '20 checks, recomputes', 'br') +
     diamond(540, 138, 130, 96, 'Explained?') + box(640, 20, 130, 56, 'PASS', 'no failures', 'ok') + box(640, 100, 130, 76, 'FAIL', 'edit without a matching event', 'bad') + box(640, 200, 130, 56, 'Sealed report', 'JSON · MD · HTML', 'ok') +
     arrow('M160 48 C200 48 200 124 230 124') + arrow('M160 138 H230') + arrow('M160 228 C200 228 200 152 230 152') + arrow('M420 138 H475') + arrow('M540 90 V48 H640') + arrow('M605 138 H640') + arrow('M540 186 V228 H640') +
     txt(560, 64, 'yes', 't2', 'start') + txt(612, 130, 'no', 't2', 'start')),
 
   arch: () => svg(780, 330, 'Architecture: the CLI and the loopback server call the core modules. Core contains the registry, requirements parser, trace evaluator, reports, assurance auditor, audit chain and installer. Data is stored in .intentsutra.',
     box(180, 10, 180, 50, 'CLI', 'packages/cli', 'br') + box(420, 10, 180, 50, 'Server', 'loopback, read-only', 'br') +
-    box(10, 120, 130, 56, 'registry', 'init, ingest, revise') + box(155, 120, 130, 56, 'requirements', 'parser, questions') + box(300, 120, 130, 56, 'trace', 'state, impact') + box(445, 120, 130, 56, 'reports', 'JSON · MD · HTML') + box(590, 120, 180, 56, 'assurance', '19 checks, seal', 'ok') +
+    box(10, 120, 130, 56, 'registry', 'init, ingest, revise') + box(155, 120, 130, 56, 'requirements', 'parser, questions') + box(300, 120, 130, 56, 'trace', 'state, impact') + box(445, 120, 130, 56, 'reports', 'JSON · MD · HTML') + box(590, 120, 180, 56, 'assurance', '20 checks, seal', 'ok') +
     box(10, 230, 180, 50, 'audit chain', 'audit.jsonl', 'warn') + box(210, 230, 180, 50, 'common', 'hash, paths, redaction') + box(410, 230, 180, 50, 'installer', 'IDE instruction packs') + box(610, 230, 160, 50, '.intentsutra/', 'registry + log', 'zone') +
     arrow('M270 60 V90 H75 V120') + arrow('M270 60 V120') + arrow('M270 60 V90 H365 V120') + arrow('M270 60 V90 H510 V120') + arrow('M270 60 V90 H680 V120') + arrow('M510 60 V90') + arrow('M75 176 V230', true) + arrow('M365 176 V204 H300 V230', true) + arrow('M680 176 V230', true) +
     txt(390, 316, 'dependency direction: cli and server depend on core; core never depends on the CLI', 't2')),

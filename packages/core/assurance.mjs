@@ -16,6 +16,7 @@ import {parseTestResult} from './testresults.mjs';
 import {loadPolicy, policyViolations} from './policy.mjs';
 import {withLock} from './store.mjs';
 import {auditEol, auditPipelines} from './intel/audit-hooks.mjs';
+import {approvalIdentityOk, approverAllowed, loadTrust} from './identity.mjs';
 
 export const AUDIT_SCHEMA_VERSION = '1.0';
 const SEVERITY_ORDER = ['critical', 'high', 'medium', 'low', 'info'];
@@ -78,9 +79,9 @@ export function runAudit(workspace) {
     reg.requirements.flatMap(r => r.links.filter(l => ['test-run', 'release'].includes(l.kind) && !/not-independently-verified/.test(l.provenance ?? '')).map(l => `${r.id}: ${l.kind} link lost its unverified label (${l.provenance})`)),
     'No imported claim has been upgraded');
 
-  add('AUD-07', 'Approvals never claim a verified identity', 'high',
-    reg.requirements.flatMap(r => [...r.approvals, ...(r.attestations ?? [])].filter(a => a.identityVerified !== false).map(a => `${r.id}: entry claims identityVerified=${a.identityVerified}`)),
-    'All approvals are explicitly self-attested');
+  add('AUD-07', 'A verified identity is accepted only when the approval signature checks', 'high',
+    reg.requirements.flatMap(r => [...r.approvals, ...(r.attestations ?? [])].filter(a => !approvalIdentityOk(a)).map(a => `${r.id}: identityVerified=${a.identityVerified} does not match a checking signature`)),
+    'Unsigned approvals stay identityVerified=false. identityVerified=true has a signature that verifies');
 
   // Registry/audit consistency: every mutation must have left an audit event.
   const count = (action, id, pick = d => d.id) => events.filter(e => e.action === action && pick(e.details ?? {}) === id).length;
@@ -181,6 +182,17 @@ export function runAudit(workspace) {
   const pipes = auditPipelines(workspace, rows);
   add('AUD-19', 'Imported test results are not paired with a result-hiding pipeline', 'high', pipes.failures, pipes.passNote, pipes.limitation);
 
+  let trust = null;
+  let trustErr = null;
+  try { trust = loadTrust(workspace); } catch (err) { trustErr = err.message; }
+  const approverFails = trustErr ? [trustErr] : [];
+  if (trust) for (const r of reg.requirements) for (const a of r.approvals) {
+    if (!approverAllowed(trust, a.reviewer).allowed) approverFails.push(`${r.id}: ${a.reviewer} is not on the approver list`);
+  }
+  add('AUD-20', 'Approvals are by someone on the approver list when trust.json exists', 'high', approverFails,
+    trust ? 'Every approval names an approver in trust.json' : 'Not evaluated: no trust.json is installed',
+    'Without trust.json this check does not fail the audit.');
+
   checks.sort((a, b) => a.id.localeCompare(b.id));
   const failed = checks.filter(c => c.status === 'fail');
   const sev = Object.fromEntries(SEVERITY_ORDER.map(k => [k, failed.filter(c => c.severity === k).length]));
@@ -202,7 +214,8 @@ export function runAudit(workspace) {
       'Imported test-run and release outcomes are user-supplied claims; this tool never executes tests.',
       'The audit chain is tamper-evident for edits, not tamper-proof against a full rewrite.',
       'Secret redaction is heuristic. A PASS verdict is not a certification, legal opinion or proof that software is correct.',
-      'AUD-18 and AUD-19 do not fail a workspace that has no intel bundle or no pipeline file. The note says not evaluated. intel-scan fails closed when the bundle is missing.'
+      'AUD-18 and AUD-19 do not fail a workspace that has no intel bundle or no pipeline file. The note says not evaluated. intel-scan fails closed when the bundle is missing.',
+      'AUD-20 does not fail a workspace that has no trust.json. The note says not evaluated.'
     ]
   };
   report.seal = sha256(canonical({...report, seal: undefined}));

@@ -10,7 +10,7 @@
 5. **Tamper evidence, honestly labelled.** SHA-256 chains and seals detect edits; they are not signatures.
 
 ## Layers
-| Layer | Implementation in 0.6.0 | Status |
+| Layer | Implementation in 0.7.0 | Status |
 |---|---|---|
 | Business | Roles: product owner approves, engineer links, auditor verifies | implemented as process contract |
 | Capability | intake, elicitation, versioning, acceptance, approval, evidence graph, impact, reports, audit | implemented |
@@ -29,7 +29,7 @@
 | `packages/core/registry.mjs` | init, ingest, revise, approve, link, attest; every mutation appends an audit event |
 | `packages/core/trace.mjs` | per-requirement state, evidence integrity re-check, impact |
 | `packages/core/reports.mjs` | JSON, Markdown, HTML traceability and companion artifacts |
-| `packages/core/assurance.mjs` | independent audit: 19 checks (AUD-01..19), severity, seal, JSON/MD/HTML |
+| `packages/core/assurance.mjs` | independent audit: 20 checks (AUD-01..20), severity, seal, JSON/MD/HTML |
 | `packages/core/intel/` | signed offline bundle, lockfiles, SBOM, end-of-life, config rules, exposure, brief, ask, MCP |
 | `packages/core/interop.mjs` | offline Doorstop, StrictDoc, OpenFastTrace and ReqIF import/export |
 | `packages/core/rfc3161.mjs` | RFC 3161 TimeStampReq/Resp for the canonical audit report |

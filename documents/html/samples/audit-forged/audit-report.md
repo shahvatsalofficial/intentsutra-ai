@@ -1,10 +1,10 @@
 # IntentSutra AI — Independent Audit Report
 
-**Verdict: FAIL** · Project `intent-32b9435153` · Generated 2026-12-15T03:03:23.137Z
+**Verdict: FAIL** · Project `intent-847544591e` · Generated 2026-12-15T20:59:35.545Z
 
-Seal (SHA-256): `d6c78bf0076bcd10de0a4bcea9946cdf6b1e327a35d18cf9d9f580044468514b`
+Seal (SHA-256): `28f47fe2f9b5c58776d72673249df9cee930e7725fb90b062c3ffb3466e7d279`
 
-Requirements 5 · Checks 19 · Passed 17 · Failed 2 · Audit events 8 · Human-attested 0
+Requirements 5 · Checks 20 · Passed 18 · Failed 2 · Audit events 8 · Human-attested 0
 
 > This is an evidence-integrity review. It is not a certification, a compliance opinion or proof that any requirement is implemented.
 
@@ -18,7 +18,7 @@ Requirements 5 · Checks 19 · Passed 17 · Failed 2 · Audit events 8 · Human-
 | AUD-04 | No false completion: every attested requirement has current approval, code, passed test-run and release evidence | critical | PASS | 0 attested requirement(s) re-derived |
 | AUD-05 | Approvals and attestations are bound to a valid revision | high | PASS | All approvals/attestations reference existing revisions |
 | AUD-06 | Imported test and release claims keep their "not independently verified" label | high | PASS | No imported claim has been upgraded |
-| AUD-07 | Approvals never claim a verified identity | high | PASS | All approvals are explicitly self-attested |
+| AUD-07 | A verified identity is accepted only when the approval signature checks | high | PASS | Unsigned approvals stay identityVerified=false. identityVerified=true has a signature that verifies |
 | AUD-08 | Registry state is explained by the audit log (no silent edits) | critical | FAIL | 1 violation(s) |
 | AUD-09 | Source files are classified untrusted and hash-pinned | medium | PASS | All sources carry untrusted-input label and SHA-256 |
 | AUD-10 | Stale evidence is visible, not silently reused | info | PASS | 3 stale link(s) preserved as history across 1 requirement(s) |
@@ -31,6 +31,7 @@ Requirements 5 · Checks 19 · Passed 17 · Failed 2 · Audit events 8 · Human-
 | AUD-17 | Test outcomes were parsed, not typed by hand | medium | PASS | No hand-typed test outcomes |
 | AUD-18 | End-of-life in scanned files is evaluated when an intel bundle is installed | high | PASS | Not evaluated: no intel bundle is installed |
 | AUD-19 | Imported test results are not paired with a result-hiding pipeline | high | PASS | No imported test-run evidence |
+| AUD-20 | Approvals are by someone on the approver list when trust.json exists | high | PASS | Not evaluated: no trust.json is installed |
 
 ## Findings
 
@@ -59,6 +60,7 @@ Requirements 5 · Checks 19 · Passed 17 · Failed 2 · Audit events 8 · Human-
 - The audit chain is tamper-evident for edits, not tamper-proof against a full rewrite.
 - Secret redaction is heuristic. A PASS verdict is not a certification, legal opinion or proof that software is correct.
 - AUD-18 and AUD-19 do not fail a workspace that has no intel bundle or no pipeline file. The note says not evaluated. intel-scan fails closed when the bundle is missing.
+- AUD-20 does not fail a workspace that has no trust.json. The note says not evaluated.
 
 ### Per-check limits
 
@@ -70,3 +72,4 @@ Requirements 5 · Checks 19 · Passed 17 · Failed 2 · Audit events 8 · Human-
 - AUD-17: Evidence linked before version 0.3.0 may carry a typed outcome.
 - AUD-18: A missing bundle is not a clean end-of-life result. Run intel-sync, then audit again.
 - AUD-19: Pipeline integrity is checked only when a test-run is linked.
+- AUD-20: Without trust.json this check does not fail the audit.

@@ -69,7 +69,13 @@ Copy-paste sample, checked in CI: [`examples/interop/roundtrip.mjs`](examples/in
 | Revision history; stale approvals and links preserved | `revise`, `impact` | history snapshots |
 | Attestation gate (approval + code + imported pass + imported release) | `attest` | `human-attested-evidence-linked`, never "completed" |
 | Traceability reports | `trace`, `report` | JSON, Markdown, HTML, feature file, questions, manifest |
-| **Independent audit, 19 checks (AUD-01..19), sealed** | `audit`, `verify` | `audit-report.json`, `.md`, `.html` |
+| **Independent audit, 20 checks (AUD-01..20), sealed** | `audit`, `verify` | `audit-report.json`, `.md`, `.html` |
+| Local command capture (hash only, not the output text) | `capture -- COMMAND` | `.intentsutra/captures/*.json` |
+| Dry-run link suggestions and a coverage matrix | `suggest`, `coverage` | JSON on stdout; nothing is linked |
+| Ed25519 approval signature | `approve --sign --key private.pem` | signature on the approval; forged `identityVerified: true` fails AUD-07 |
+| Extra tier gates, informational only beside `attest` | `policy-init`, `policy-check` | `.intentsutra/config.json` |
+| JUnit, SARIF, changed-since, ratchet | `ci-export` | a report file |
+| Ticket text as an untrusted draft | `import-tickets`, `export-ticket` | a draft; the ticket is never marked done |
 | Signed offline intel bundle, dependency scan, SBOM, end-of-life, config rules | `intel-sync`, `intel-scan`, `intel-sbom`, `intel-status` | `.intentsutra/intel/`, CycloneDX or SPDX JSON |
 | Offline Doorstop, StrictDoc, OpenFastTrace and ReqIF import; export ReqIF, Markdown, Doorstop, StrictDoc or OpenFastTrace | `import-interop`, `export-interop` | requirements plus `matrix.md`, `export.reqif`, or a folder of YAML |
 | RFC 3161 timestamp of the audit report | `audit --timestamp local` or a TSA URL, `verify --timestamp` | `audit-report.tsr` |
@@ -89,7 +95,8 @@ Real files produced by this repository's code:
 ## Safety model (what the code actually enforces)
 - **Offline by default.** `intel-sync` is the command that downloads a bundle. It prints every URL and refuses redirects. `intel-exposure --watch-org` and `--live-url` refuse unless you pass `--confirm-network`. The optional API binds `127.0.0.1`, needs a 24+ character bearer token, accepts GET only, sends no CORS headers.
 - **Untrusted input.** Requirement text is data and is never executed. Workspace-only regular files, symlinks and oversize files refused, 2 MiB cap, 500-item import cap.
-- **Humans decide.** Approval needs a named reviewer, note, the exact revision and `--confirm-human`.
+- **Humans decide.** Approval needs a named reviewer, note, the exact revision and `--confirm-human`. `approve --sign` adds an Ed25519 signature. Unsigned approvals stay `identityVerified: false`.
+- **Capture is explicit.** `capture` runs only the command after `--` and stores a hash of the output, not the output text. No other command runs project code. Requirement text is never executed.
 - **Unknown stays unknown.** Missing facts become questions and `[TO CONFIRM]` placeholders.
 - **Tamper evidence, honestly labelled.** Hash chains and seals detect edits; they are **not** signatures. A user with write access can rewrite everything.
 
@@ -110,7 +117,7 @@ intentsutra install-ide --host claude --target ./my-project
 ```
 
 ## Status and roadmap
-Implemented and tested: registry, revisions, approvals, evidence, stale detection, reports, independent audit, API, installer. **Planned, not built:** real test-execution capture, verified identity, signed audit, dashboard, database, MCP server, connectors. See [STATUS](docs/STATUS.md) and [ROADMAP](ROADMAP.md).
+Implemented and tested: registry, revisions, approvals, evidence, stale detection, reports, independent audit, API, installer, local capture, dry-run suggestions, signed approvals, workspace policy checks, ticket drafts and audit re-chain. **Still not claimed:** SSO, a live Fulcio or Rekor check, a dashboard, ticket connectors that write back to a host, and a 50,000-requirement benchmark. See [STATUS](docs/STATUS.md) and [ROADMAP](ROADMAP.md).
 
 ## Documentation
 [Executive summary](documents/md/01-executive-summary.md) · [Functional spec](documents/md/02-functional-specification.md) · [Architecture](documents/md/03-architecture.md) · [Technical reference](documents/md/04-technical-reference.md) · [User guide](documents/md/05-user-guide.md) · [Security](documents/md/06-security-and-privacy.md) · [Rules and evidence](documents/md/07-rules-and-evidence.md) · [Test report](documents/md/08-test-report.md) · [Operations](documents/md/09-operations-and-release.md) · [Legal](documents/md/10-legal-and-governance.md) · [Roadmap and FAQ](documents/md/11-roadmap-and-faq.md) · [Glossary](documents/md/12-glossary.md) · [Assurance](documents/md/13-assurance-and-evidence.md)
