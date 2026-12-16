@@ -4,20 +4,37 @@ const store = {
   get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } }
 };
-// Light is the default. Dark only when the visitor chose it with the toggle.
-function applyTheme(theme) {
-  root.setAttribute('data-theme', theme);
-  document.querySelectorAll('.theme-btn').forEach((b) => {
-    b.setAttribute('aria-pressed', String(theme === 'dark'));
-    b.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
-  });
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme === 'dark' ? '#0b1020' : '#0f766e');
+const CHOICES = ['auto', 'light', 'dark', 'mix'];
+function resolve(choice) {
+  if (choice === 'auto') return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return CHOICES.includes(choice) ? choice : 'light';
 }
-applyTheme(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+function applyTheme(choice) {
+  const theme = resolve(choice);
+  root.setAttribute('data-theme', theme);
+  root.setAttribute('data-theme-choice', choice);
+  document.querySelectorAll('.theme-choice').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.getAttribute('data-choice') === choice));
+  });
+  document.querySelectorAll('.theme-btn').forEach((b) => {
+    b.setAttribute('aria-pressed', String(theme === 'dark' || theme === 'mix'));
+    b.setAttribute('aria-label', 'Theme is ' + choice + '. Activate to change it.');
+  });
+  const chrome = theme === 'dark' || theme === 'mix' ? '#170B12' : '#FDF8FA';
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', chrome);
+}
+let choice = store.get(KEY) || 'auto';
+if (!CHOICES.includes(choice)) choice = 'auto';
+applyTheme(choice);
 document.querySelectorAll('.theme-btn').forEach((b) => b.addEventListener('click', () => {
-  const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-  applyTheme(next);
-  store.set(KEY, next);
+  choice = CHOICES[(CHOICES.indexOf(choice) + 1) % CHOICES.length];
+  applyTheme(choice);
+  store.set(KEY, choice);
+}));
+document.querySelectorAll('.theme-choice').forEach((b) => b.addEventListener('click', () => {
+  choice = b.getAttribute('data-choice') || 'auto';
+  applyTheme(choice);
+  store.set(KEY, choice);
 }));
 
 // Mobile drawer
@@ -126,6 +143,7 @@ q?.addEventListener('keydown', (event) => {
   if (event.key === 'Enter') { event.preventDefault(); (opts[active >= 0 ? active : 0]).click(); }
 });
 document.addEventListener('click', (event) => { if (!event.target.closest('.search')) hideResults(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/intentsutra-ai/sw.js').catch(() => {});
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') setDrawer(false);
   if (event.key === '/' && document.activeElement !== q && !event.metaKey && !event.ctrlKey && !event.altKey && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName ?? '')) {

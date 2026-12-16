@@ -37,3 +37,5 @@ Open the docs site and check `test-results/environment.json` shows the new versi
 | macOS job `cancelled` | no runner was assigned; re-run the failed jobs |
 
 `docs/RELEASE_CHECKLIST.md` lists the broader quality gates that are **not** yet met.
+
+The docs theme is Auto, Light, Dark and Mix. FAQ text comes from `documents/faq.json`. The GitHub social preview file in the repo is `assets/brand/github-social-preview-1280x640.png`. The release workflow does not upload that image into the repository settings screen.

@@ -1,8 +1,8 @@
 # IntentSutra AI — documents
 
-Documentation website and Markdown set for **IntentSutra AI 0.7.0**.
+Documentation website and Markdown set for **IntentSutra AI 0.8.0**.
 
-- Website source: `md/` (Markdown) built by `build.mjs` into `html/` (light default, dark toggle, responsive)
+- Website source: `md/` (Markdown) built by `build.mjs` into `html/` (Auto, Light, Dark, Mix)
 - Rendered Markdown with real numbers: `md-rendered/`
 - Proof copied beside the pages: `html/test-results/`, `html/samples/`
 - Rebuild: `npm run proof && npm run docs:build`

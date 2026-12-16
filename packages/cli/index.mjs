@@ -9,7 +9,7 @@ import {init, load, ingest, review, revise, approve, link, attest, revoke, super
 import {trace, impact} from '../core/trace.mjs';
 import {generate} from '../core/reports.mjs';
 import {verifyAudit} from '../core/audit.mjs';
-import {writeAuditReports, verifyAuditReport, generateSigningKey, keyId, runAudit} from '../core/assurance.mjs';
+import {writeAuditReports, verifyAuditReport, generateSigningKey, keyId, runAudit, diffAuditReports} from '../core/assurance.mjs';
 import {createServer} from '../server/server.mjs';
 import {installIde, checkInstall, uninstallIde, HOSTS} from '../core/installer.mjs';
 import {canonical, readJson, readFileBounded, workspaceState, writeJsonAtomic, writeTextAtomic} from '../core/common.mjs';
@@ -43,7 +43,7 @@ import {scoreInstructions} from '../core/agentscore.mjs';
 const VERSION = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../package.json'), 'utf8')).version;
 
 // ---------- flag tables ----------
-const BOOLEAN_FLAGS = new Set(['confirm-human', 'force', 'quiet', 'version', 'help', 'strict', 'json', 'dry-run', 'check', 'write', 'sign', 'sign-keyless', 'against-workspace', 'strip-invisible', 'allow-mixed-script', 'allow-sensitive', 'allow-stale', 'confirm-network', 'write-hook', 'github']);
+const BOOLEAN_FLAGS = new Set(['confirm-human', 'force', 'quiet', 'version', 'help', 'strict', 'json', 'dry-run', 'check', 'write', 'sign', 'sign-keyless', 'against-workspace', 'strip-invisible', 'allow-mixed-script', 'allow-sensitive', 'allow-stale', 'confirm-network', 'write-hook', 'github', 'anonymise']);
 const VALUE_FLAGS = new Set(['workspace', 'file', 'id', 'revision', 'reviewer', 'note', 'kind', 'ref', 'outcome', 'out', 'token', 'port', 'target', 'host', 'report', 'key', 'signature', 'privacy', 'reason', 'approval', 'attestation', 'link', 'fail-on', 'path', 'shell', 'format', 'oidc-token', 'fulcio-url', 'rekor-url', 'certificate-identity', 'timestamp', 'trust-root', 'url', 'question', 'webhook', 'watch-org', 'live-url', 'preset', 'since', 'baseline', 'owner', 'repo', 'run', 'commit']);
 const PRIVACY = ['privacy', 'strip-invisible', 'allow-mixed-script'];
 const COMMON = ['workspace', 'json', 'quiet'];
@@ -65,7 +65,8 @@ const COMMANDS = {
   unlink: ['id', 'reviewer', 'reason', 'link', 'confirm-human', 'privacy'],
   supersede: ['id', 'revision', 'link', 'ref', 'outcome', 'reviewer', 'reason', 'confirm-human', 'allow-sensitive', 'privacy'],
   report: ['out'],
-  audit: ['out', 'fail-on', 'strict', 'sign', 'key', 'sign-keyless', 'oidc-token', 'fulcio-url', 'rekor-url', 'certificate-identity', 'timestamp'],
+  audit: ['out', 'fail-on', 'strict', 'sign', 'key', 'sign-keyless', 'oidc-token', 'fulcio-url', 'rekor-url', 'certificate-identity', 'timestamp', 'anonymise'],
+  'report-diff': ['file', 'report'],
   verify: ['report', 'key', 'signature', 'against-workspace', 'timestamp', 'trust-root', 'certificate-identity', 'github', 'owner', 'repo', 'run', 'commit', 'token', 'confirm-network'],
   keygen: ['out'],
   repair: ['confirm-human'],
@@ -135,7 +136,8 @@ Unique       capture -- COMMAND ARG...     record exit, duration, commit and out
              import-tickets --file FILE --format csv|clickup|jira|linear|github|notion|openspec|speckit [--write]
              export-ticket --id REQ-...    pointer comment; never marks a ticket done
              merge-reqs --file FILE | rechain --file FILE [--out FILE] | agent-score --file FILE
-Audit        audit [--out audit-out] [--fail-on fail|findings|never] [--sign --key private.pem] [--sign-keyless] [--timestamp local|URL] [--quiet]
+Audit        audit [--out audit-out] [--fail-on fail|findings|never] [--anonymise] [--sign --key private.pem] [--sign-keyless] [--timestamp local|URL] [--quiet]
+             report-diff --file a.json --report b.json
              verify --report audit-report.json [--key public.pem] [--signature file.sig.json] [--timestamp file.tsr] [--trust-root ca.pem] [--against-workspace]
              keygen [--out DIR]           make an Ed25519 signing key pair
 Safety       scan-secrets [--path DIR]    list secret-like text in state, reports and linked evidence (values never printed)
@@ -378,6 +380,10 @@ function main(argv) {
     case 'unlink': out(revoke(ws, req('id'), {target: 'link', n: req('link'), reviewer: req('reviewer'), reason: req('reason'), confirmHuman: opts['confirm-human'] === true, privacy})); break;
     case 'supersede': out(supersede(ws, req('id'), {n: req('link'), ref: req('ref'), revision: req('revision'), outcome: opts.outcome, reviewer: req('reviewer'), reason: req('reason'), confirmHuman: opts['confirm-human'] === true, allowSensitive: opts['allow-sensitive'] === true, privacy})); break;
     case 'report': out(generate(ws, typeof opts.out === 'string' ? opts.out : undefined).outputs); break;
+    case 'report-diff': {
+      out(diffAuditReports(readJson(insideWorkspace(ws, req('file'))), readJson(insideWorkspace(ws, req('report')))));
+      break;
+    }
     case 'audit': {
       const failOn = opts['fail-on'] ?? 'fail';
       if (!['fail', 'findings', 'never'].includes(failOn)) throw new IntentError('--fail-on must be fail, findings or never', 'INVALID_FLAG_VALUE');
@@ -386,7 +392,7 @@ function main(argv) {
       const ts = opts.timestamp;
       if (ts !== undefined && ts !== 'local' && !/^https?:\/\//.test(ts)) throw new IntentError('--timestamp must be local or an http(s) URL', 'INVALID_FLAG_VALUE');
       const signingKeyPem = opts.sign ? readPem(opts.key, ws) : undefined;
-      const {report, files} = writeAuditReports(ws, typeof opts.out === 'string' ? opts.out : undefined, {signingKeyPem});
+      const {report, files} = writeAuditReports(ws, typeof opts.out === 'string' ? opts.out : undefined, {signingKeyPem, anonymise: opts.anonymise === true});
       const dir = path.dirname(files.json);
       const jobs = [];
       if (ts === 'local') {

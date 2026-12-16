@@ -6,7 +6,7 @@
 | Milestone | Scope | Status |
 |---|---|---|
 | M0 | offline registry, questions, acceptance drafts, revisions, evidence, reports, loopback API | **implemented**, tested on Windows/Node 24 (see [test report](08-test-report)) |
-| M0.2 | independent audit with sealed JSON/Markdown/HTML reports, `verify`, CI smoke test, proof pack | **implemented** in 0.7.0 |
+| M0.2 | independent audit with sealed JSON/Markdown/HTML reports, `verify`, CI smoke test, proof pack | **implemented** in 0.8.0 |
 | M1 | opt-in isolated runner that captures command, commit SHA, environment, exit code, logs and hashes; richer importer | planned |
 | M2 | authenticated review (OIDC), tamper-resistant approvals | planned |
 | M3 | Git/CI change graph and stale-impact analysis | planned |
@@ -17,6 +17,10 @@
 Do not read M0 passing as "product released at enterprise grade".
 
 ## FAQ
+
+The same short answers live in `documents/faq.json`. The README top ten, the FAQ page and `llms.txt` are checked against that file. Hindi and Gujarati are not in this release. A three-reader study was not run.
+
+
 **Does it run my tests?** Only when you run `capture -- COMMAND`. That stores a hash of the output, not the output, and the label stays not independently verified. `audit` does not run tests.
 
 **Why can I never mark a requirement "complete"?** Because a tool cannot know that. It reports what is observed, imported, attested, stale or missing, and a human decides.

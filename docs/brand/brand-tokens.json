@@ -1,0 +1,27 @@
+{
+  "colors": {
+    "rose": "#9F1A55",
+    "magenta": "#D6336C",
+    "blush": "#FFC7DC",
+    "glow": "#FF8FB8",
+    "ink": "#1F1218",
+    "paper": "#FDF8FA",
+    "deep": "#170B12",
+    "fog": "#F8ECF1",
+    "white": "#FFFFFF",
+    "black": "#14090F"
+  },
+  "contrast": {
+    "white on Rose": 7.63,
+    "Rose on Paper": 7.26,
+    "Rose on white": 7.63,
+    "white on Magenta": 4.62,
+    "Ink on Paper": 17.26,
+    "Blush on Deep": 13.22,
+    "Glow on Deep": 9.03,
+    "Fog on Deep": 16.71,
+    "Rose on Deep (do not use for text)": 2.52,
+    "Deep on Blush": 13.22
+  },
+  "wordmarkWidth": 257.4
+}
