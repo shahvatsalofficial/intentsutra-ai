@@ -14,6 +14,6 @@ $ intentsutra ingest --file team-invitations.json
 }
 
 [stderr]
-workspace: C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-DkrBGF
+workspace: C:\Users\VATSAL~1\AppData\Local\Temp\intsut-proof-PtX933
 
 [exit 0]

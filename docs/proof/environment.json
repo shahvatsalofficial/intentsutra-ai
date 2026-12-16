@@ -1,9 +1,9 @@
 {
-  "version": "0.10.0",
+  "version": "0.10.1",
   "node": "v24.15.0",
   "platform": "win32/x64",
   "os": "Windows_NT 10.0.26300",
-  "recordedAt": "2026-12-16T19:04:49.319Z",
+  "recordedAt": "2026-12-16T20:20:05.163Z",
   "tests": 216,
   "pass": 212,
   "fail": 0,

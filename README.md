@@ -64,7 +64,7 @@ One reusable workflow. It reads the checkout. It does not phone home. Copy these
 ```yaml
 jobs:
   check:
-    uses: shahvatsalofficial/intentsutra-ai/.github/workflows/reusable-intentsutra.yml@v0.10.0
+    uses: shahvatsalofficial/intentsutra-ai/.github/workflows/reusable-intentsutra.yml@v0.10.1
     with:
       command: doctor
 ```

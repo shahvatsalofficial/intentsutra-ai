@@ -2,7 +2,7 @@
 
 > Recorded test, audit and fuzz results with the exact machine, plus defects found and fixed.
 
-Recorded by `npm run proof` on **2026-12-16T19:04:49.319Z**, Node **v24.15.0**, **win32/x64**, IntentSutra **0.10.0**. Raw output: [test-results/test-run.tap](test-results/test-run.tap). Nothing here is hand-edited.
+Recorded by `npm run proof` on **2026-12-16T20:20:05.163Z**, Node **v24.15.0**, **win32/x64**, IntentSutra **0.10.1**. Raw output: [test-results/test-run.tap](test-results/test-run.tap). Nothing here is hand-edited.
 
 ## Summary
 | Suite | Result |
