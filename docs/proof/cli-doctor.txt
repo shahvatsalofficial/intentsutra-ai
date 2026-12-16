@@ -1,6 +1,6 @@
 $ intentsutra doctor
 {
-  "version": "0.8.0",
+  "version": "0.9.0",
   "node": "v24.15.0",
   "minimumNode22": true,
   "offline": true,
@@ -19,7 +19,12 @@ $ intentsutra doctor
     "continue"
   ],
   "hostExecutionVerified": false,
-  "serverMode": "authenticated-loopback-read-only"
+  "serverMode": "authenticated-loopback-read-only",
+  "supportedNode": {
+    "ok": true,
+    "version": "24.15.0",
+    "message": "Node.js 24.15.0 is a supported release (22 or 24)."
+  }
 }
 
 [exit 0]

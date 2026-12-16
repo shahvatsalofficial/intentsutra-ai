@@ -8,7 +8,8 @@ import {spawn, spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {init, load, ingest, approve, link} from '../packages/core/registry.mjs';
 import {verifyAudit} from '../packages/core/audit.mjs';
-import {acquire, release, lockStatus, repair, recover} from '../packages/core/store.mjs';
+import {acquire, release, lockStatus, lockContended, repair, recover} from '../packages/core/store.mjs';
+import {retryFs, writeJsonAtomic} from '../packages/core/common.mjs';
 import {workspaceState} from '../packages/core/common.mjs';
 import {temp, fixture, withReq, req} from './helpers.mjs';
 
@@ -63,6 +64,38 @@ test('repair refuses and quarantines a modified audit event', () => {
 
     assert.throws(() => repair(t.path, {confirmHuman: true}), /modified or is unreadable|quarantine/i);
     assert.ok(fs.existsSync(s.quarantine));
+  } finally { t.clean(); }
+});
+
+test('lock contention treats Windows EPERM as a retry, and a rename retries once', () => {
+  assert.equal(lockContended('EEXIST'), true);
+  assert.equal(lockContended('EPERM'), true);
+  assert.equal(lockContended('EBUSY'), true);
+  assert.equal(lockContended('EACCES'), true);
+  assert.equal(lockContended('ENOENT'), false);
+  for (const code of ['EPERM', 'EBUSY', 'EACCES']) {
+    let hit = false;
+    assert.equal(retryFs(() => {
+      if (!hit) { hit = true; const e = new Error(code); e.code = code; throw e; }
+      return code;
+    }), code);
+  }
+  assert.throws(() => retryFs(() => { const e = new Error('missing'); e.code = 'ENOENT'; throw e; }), /missing/);
+  assert.throws(() => retryFs(() => { const e = new Error('stuck'); e.code = 'EBUSY'; throw e; }, 2), /stuck/);
+  assert.equal(retryFs(() => 7), 7);
+  const t = temp();
+  try {
+    const dest = path.join(t.path, 'out.json');
+    const orig = fs.renameSync;
+    let n = 0;
+    fs.renameSync = (a, b) => {
+      n += 1;
+      if (n === 1) { const e = new Error('busy'); e.code = 'EPERM'; throw e; }
+      return orig.call(fs, a, b);
+    };
+    try { writeJsonAtomic(dest, {ok: true}); }
+    finally { fs.renameSync = orig; }
+    assert.equal(JSON.parse(fs.readFileSync(dest, 'utf8')).ok, true);
   } finally { t.clean(); }
 });
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Vatsal Shah
 import fs from 'node:fs';
-import {sha256, canonical, now, safeText} from './common.mjs';
+import {sha256, canonical, now, safeText, retryFs} from './common.mjs';
 import {IntentError} from './errors.mjs';
 
 /** Verifies the hash chain. `collect: true` also returns every event hash (used by report verification). */
@@ -36,7 +36,7 @@ export function crashPoint(name) {
 export function appendEventLine(file, event) {
   const line = JSON.stringify(event) + '\n';
   if (process.env.INTENTSUTRA_TEST_CRASH_AT === 'mid-audit-append') { fs.appendFileSync(file, line.slice(0, Math.floor(line.length / 2)), {encoding: 'utf8', mode: 0o600}); crashPoint('mid-audit-append'); }
-  fs.appendFileSync(file, line, {encoding: 'utf8', mode: 0o600});
+  retryFs(() => fs.appendFileSync(file, line, {encoding: 'utf8', mode: 0o600}));
 }
 
 export function appendAudit(file, action, details = {}) {

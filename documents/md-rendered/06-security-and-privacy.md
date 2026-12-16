@@ -8,7 +8,7 @@ Default is local. There is no telemetry. The tool reads files you point it at, i
 {{svg:trust}}
 
 ## Threat model
-| Threat | Control in 0.8.0 | Test |
+| Threat | Control in 0.9.0 | Test |
 |---|---|---|
 | Prompt injection in requirement or issue text | text is data; no LLM in the CLI; source labelled `untrusted-input` | requirements tests |
 | Path traversal | `inside()` resolves against the real workspace root and rejects escapes | `refuses path traversal` |
@@ -21,7 +21,8 @@ Default is local. There is no telemetry. The tool reads files you point it at, i
 | Silent registry edit | every mutation must have an audit event (AUD-08) | forgery test |
 | Stale evidence promotion | link must match current revision; old links are history | revision tests |
 | HTML/Markdown injection | all output escaped; pipes escaped in tables | injection tests + 200 fuzzed renders |
-| Local API abuse | loopback only, bearer token 24+ chars, GET only, no CORS, rate limit | server tests |
+| Local API abuse | loopback only, bearer token 24+ chars, GET only unless `ui --allow-write`, Host check, token refused in the query string, no CORS, rate limit | server tests |
+| Rolled-back audit log | `audit --expect-checkpoint HEAD` fails when that head is gone. The head is a hash you keep outside the folder | trust tests |
 | Malicious test scripts | the tool never executes tests or project code | by design |
 | Poisoned or stale intel bundle | Ed25519 over canonical JSON, pinned public key, monotonic sequence, 7-day age warning, 5 MB cap | intel tests |
 | Secret printed by intel | findings name the kind and a revoke URL; the matched text is not printed | exposure tests |
@@ -36,6 +37,7 @@ Default is local. There is no telemetry. The tool reads files you point it at, i
 - Hashes show a file is unchanged since linking. They do not show that it works.
 - Secret redaction is heuristic, not data-loss prevention. Do not put real secrets or personal data in requirements.
 - The API has no TLS and must not be exposed beyond loopback.
+- `audit --expect-checkpoint` compares a head you stored outside the workspace. A person who rewrites both the log and that outside copy is not caught. A checkpoint does not prove the wall clock. `audit --as-of` re-checks the stored head. It does not replay the workspace.
 
 ## Reporting a vulnerability
 Use GitHub private vulnerability reporting on the repository, or the contact in `SECURITY.md`. Do not post secrets in public issues.

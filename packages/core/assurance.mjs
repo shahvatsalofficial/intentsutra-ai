@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import {execFileSync} from 'node:child_process';
+import {execFileSync} from 'node:child_process'; // intentsutra-allow-network: local git, not a socket
 import {load, activeSet} from './registry.mjs';
 import {verifyAudit} from './audit.mjs';
 import {traceRequirement} from './trace.mjs';
@@ -85,14 +85,15 @@ export function runAudit(workspace) {
 
   // Registry/audit consistency: every mutation must have left an audit event.
   const count = (action, id, pick = d => d.id) => events.filter(e => e.action === action && pick(e.details ?? {}) === id).length;
+  const undone = (kind, id) => events.filter(e => e.action === 'mutation.undone' && (e.details ?? {}).id === id && (e.details ?? {}).kind === kind).reduce((n, e) => n + (Number.isInteger(e.details?.n) ? e.details.n : 1), 0);
   const consistency = [];
   if (chain.valid) for (const r of reg.requirements) {
     const exp = {
-      approvals: [count('requirement.approval-self-attested', r.id), r.approvals.length],
-      links: [count('evidence.linked', r.id) + count('evidence.superseded', r.id), r.links.length],
-      attestations: [count('requirement.human-attested', r.id), (r.attestations ?? []).length],
-      revisions: [count('requirement.revised', r.id), r.revision - 1],
-      revocations: [count('requirement.entry-voided', r.id) + count('evidence.superseded', r.id), (r.voids ?? []).length]
+      approvals: [count('requirement.approval-self-attested', r.id) - undone('approvals', r.id), r.approvals.length],
+      links: [count('evidence.linked', r.id) + count('evidence.superseded', r.id) - undone('links', r.id), r.links.length],
+      attestations: [count('requirement.human-attested', r.id) - undone('attestations', r.id), (r.attestations ?? []).length],
+      revisions: [count('requirement.revised', r.id) - undone('revisions', r.id), r.revision - 1],
+      revocations: [count('requirement.entry-voided', r.id) + count('evidence.superseded', r.id) - undone('revocations', r.id), (r.voids ?? []).length]
     };
     for (const [k, [ev, st]] of Object.entries(exp)) if (ev !== st) consistency.push(`${r.id}: registry has ${st} ${k} but audit log records ${ev}`);
     if (!events.some(e => e.action === 'requirements.ingested' && (e.details?.added ?? []).includes(r.id))) consistency.push(`${r.id}: no ingest event in audit log`);

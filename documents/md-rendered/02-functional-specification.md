@@ -3,7 +3,7 @@
 > Scope, personas, numbered functional requirements, traceability states and exit codes.
 
 ## Scope
-In scope for 0.8.0: local Markdown/JSON import, schema validation, deterministic question prompts, reviewable acceptance scenarios, explicit self-attested approval, optional Ed25519 approval signatures, revision history, evidence links with SHA-256, local command capture (hash only), dry-run link suggestions, workspace policy checks, ticket drafts, change impact, traceability reports, independent audit report, audit chain, authenticated loopback read-only API, project-local IDE instruction packs.
+In scope for 0.9.0: local Markdown/JSON import, schema validation, deterministic question prompts, reviewable acceptance scenarios, explicit self-attested approval, optional Ed25519 approval signatures, revision history, evidence links with SHA-256, local command capture (hash only), dry-run link suggestions, workspace policy checks, ticket drafts, change impact, traceability reports, independent audit report, audit chain, authenticated loopback read-only API, project-local IDE instruction packs.
 
 Out of scope: natural-language semantic extraction, rich Markdown grammar, SSO, a dashboard, writing a ticket status back to a host, live Fulcio or Rekor, and a measured 50,000-requirement benchmark.
 

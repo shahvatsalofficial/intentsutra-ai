@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Vatsal Shah
 // Find secret-shaped text and name the kind. Never return the matched text.
-import {execFileSync} from 'node:child_process';
+import {execFileSync} from 'node:child_process'; // intentsutra-allow-network: local git log, not a socket
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';

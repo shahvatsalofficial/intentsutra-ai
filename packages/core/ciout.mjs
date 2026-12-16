@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Vatsal Shah
-import {execFileSync} from 'node:child_process';
+import {execFileSync} from 'node:child_process'; // intentsutra-allow-network: local git diff, not a socket
 import {escapeHtml} from './common.mjs';
 import {IntentError} from './errors.mjs';
 

@@ -2,7 +2,7 @@
 // Copyright 2026 Vatsal Shah
 // Installs every host pack into a temp project and checks the files that host would read.
 // Spawns the host binary for --version only when it is on PATH. Does not send a prompt.
-import {spawnSync} from 'node:child_process';
+import {spawnSync} from 'node:child_process'; // intentsutra-allow-network: local IDE --version probe, not a socket
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

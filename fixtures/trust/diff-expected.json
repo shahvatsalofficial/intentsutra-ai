@@ -1,0 +1,8 @@
+{
+  "profile": "structural",
+  "changes": [
+    {"id": "REQ-A", "change": "changed", "from": 1, "to": 2},
+    {"id": "REQ-B", "change": "added"},
+    {"id": "REQ-C", "change": "removed"}
+  ]
+}

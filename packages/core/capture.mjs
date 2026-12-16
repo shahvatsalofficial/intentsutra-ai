@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Vatsal Shah
 // Local evidence capture. The stored record keeps hashes, not the command output.
-import {spawnSync} from 'node:child_process';
-import {execFileSync} from 'node:child_process';
+import {spawnSync} from 'node:child_process'; // intentsutra-allow-network: local command named after --
+import {execFileSync} from 'node:child_process'; // intentsutra-allow-network: local git, not a socket
 import {sha256} from './common.mjs';
 import {IntentError} from './errors.mjs';
 

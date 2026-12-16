@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.9.0 — 2026-12-16
+### Added
+- **Offline trust.** `offline-check` lists every command that can open a socket. `scripts/offline-lint.mjs` fails if `packages/` (except `packages/server`) adds `fetch(` or a Node network import without `intentsutra-allow-network` on that line. `--offline` and `INTENTSUTRA_OFFLINE=1` refuse those commands. `check-update` prints the registry URL and does not fetch unless `--confirm-network`. There is no automatic update check. `verify-install` hashes files against `SHA256SUMS` and names a one-byte change. `TRUST.md` is linked from the README.
+- **Air-gap kit.** `intel-export` and `intel-import` move a signed bundle, print its age, refuse a tampered bundle and refuse an older sequence. `Dockerfile` is distroless and non-root. It is not published, so there is no digest.
+- **Threats and privacy.** `THREATMODEL.md` and `PRIVACY.md`. `pii-scan` flags emails, phones and id-like numbers. It does not detect personal names and it does not block the write. `redact --field note` replaces an approval note with a SHA-256 commitment and appends `field.redacted`. The old log line stays. `report --share-safe` strips notes, reviewer names, paths and host-like tokens. `encrypt-export` encrypts a copy. The live registry stays JSON.
+- **Local ui.** `intentsutra ui` serves a loopback page with no external URL. Wrong `Host` is refused. The token is refused in the query string. Writes need `--allow-write`, a CSRF header and `x-confirm-human`. `editors/vscode/` is offline source. It is not on the Marketplace.
+- **Baselines and packs.** `baseline`, `diff`, `pack` and `verify-isp`. `audit --as-of` says whether the stored head moved. It does not replay the workspace. OSCAL, VEX, SARIF and CSV output are structural profiles, not official schema validation.
+- **Checkpoints.** `checkpoint` records the audit head. `audit --expect-checkpoint` fails when that head is gone. `checkpoint --git-tag` makes a local tag only inside a git repo and does not push it. No QR code and no live Rekor.
+- **First run and safe writes.** `demo`, `next`, `why` and `status`. `--plain` adds no emoji. `init --interactive` does not ask questions when `CI=true` or when stdin is not a terminal. `--dry-run` on a write command writes nothing. `undo --yes` restores the previous registry and appends `mutation.undone`. The log is not rewritten. The registry copy is taken while the workspace lock is held. A Windows `EPERM` or `EBUSY` while another process releases that lock is retried.
+- **Public API.** `package.json` `exports` points at `parse`, `ingest`, `audit`, `verifyReport` and `trace`. `packages/index.d.ts` is hand-written. `intentsutra --capabilities` prints the surface. Node 22 and 24 are supported. Other Node versions get a clear message.
+
+### Limits
+`npm pack` is not claimed byte-identical. No Linux, macOS and Windows single-file binaries were built. No container was pushed. Lighthouse and axe were not measured. A five-person timing study was not run. The VS Code extension was not published. Official OSCAL, CycloneDX, SPDX and SARIF schema validation was not run. A checkpoint does not prove the wall clock.
+
 ## 0.8.0 — 2026-12-16
 ### Added
 - **Rose brand on the docs site.** Auto, Light, Dark and Mix. Mix keeps a light page with a dark header, hero and code. Buttons use white on Rose. Dark text uses Glow on Deep. Rose text on Deep is not used.

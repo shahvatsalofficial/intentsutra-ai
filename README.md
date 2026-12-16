@@ -13,6 +13,7 @@
   <a href="LICENSE">Apache-2.0</a> ·
   <a href="https://www.npmjs.com/package/intentsutra-ai">npm</a> ·
   <a href="https://shahvatsalofficial.github.io/intentsutra-ai/">Docs</a> ·
+  <a href="TRUST.md">Trust</a> ·
   Node.js 22+
 </p>
 
@@ -58,7 +59,7 @@ Full list: [FAQ](https://shahvatsalofficial.github.io/intentsutra-ai/faq.html) (
 
 ## Honest limits
 
-Reviewer names are self-attested unless a signature checks. The tool does not run your tests. An audit PASS is not a certificate. Hindi and Gujarati are not in this release. A three-reader study was not run. Lighthouse and axe were not measured for this release.
+Reviewer names are self-attested unless a signature checks. The tool does not run your tests. An audit PASS is not a certificate. Hindi and Gujarati are not in this release. A three-reader study was not run. Lighthouse and axe were not measured for this release. Three OS binaries, a published container digest and a Marketplace extension were not shipped.
 
 Brand files: `assets/brand/` and `docs/brand/`. [Brand page](https://shahvatsalofficial.github.io/intentsutra-ai/brand.html).
 

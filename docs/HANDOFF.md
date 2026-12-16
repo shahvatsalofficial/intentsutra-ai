@@ -6,12 +6,12 @@ This file is the shared memory of the repository. Tool-private memory is not vis
 
 | Item | State on 2026-12-16 |
 |---|---|
-| Version in this tree | `0.8.0` (rose docs theme, faq.json, anonymised audit share copy, report-diff). Confirm what npm and GitHub show with `npm view intentsutra-ai dist-tags.latest` and `gh release list` before saying it is published |
+| Version in this tree | `0.9.0` (offline trust, checkpoints, baselines, dry-run writes, public `exports`). Confirm what npm and GitHub show with `npm view intentsutra-ai dist-tags.latest` and `gh release list` before saying it is published |
 | Docs site | live at https://shahvatsalofficial.github.io/intentsutra-ai/ |
 | `main` protection | on. Required checks, strict, admins included, force-push off, deletion off, conversation resolution on. Required check names: `Tests with a coverage floor`, `Committed docs site matches its sources`, `Verify shipped pack (no hidden Unicode)`, `Zero runtime dependencies`, `test (ubuntu-latest, node 24)`, `test (windows-latest, node 24)`. The macOS CI job still runs. It is not a required check |
 | Release rule | one ClickUp plan, one version. Do not ship a second epic in the same tag |
 | Interop | Doorstop, StrictDoc, OpenFastTrace and ReqIF fields listed in `docs/STATUS.md`. Not an OMG certificate. Example: `examples/interop/roundtrip.mjs` |
-| Trust extras | `audit --timestamp local\|URL`, `audit --sign-keyless`, `ide-smoke`. Keyless CI uses a local server. Bundle type is IntentSutra's own. No Fulcio root pinned |
+| Trust extras | `TRUST.md`, `offline-check`, `checkpoint`, `audit --expect-checkpoint`, `verify-install`, `check-update` (fetch only with `--confirm-network`). `audit --timestamp local\|URL` and `audit --sign-keyless` remain. No Fulcio root pinned. No live Rekor. `npm pack` is not claimed byte-identical |
 | Intel | `intel-sync` downloads and prints every URL. Other intel commands are offline. Sample bundle is synthetic. ADR: `docs/adr/intel-bundle.md`. AUD-18 stays pass with "not evaluated" when no bundle is installed. `intel-scan` fails closed |
 
 Open decisions for the owner:

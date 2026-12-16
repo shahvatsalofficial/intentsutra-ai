@@ -7,6 +7,8 @@ Pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`. It runs the tests, 
 
 `pages.yml` publishes `documents/html/` when `documents/**` changes on `main`.
 
+`quality.yml` also runs `node scripts/offline-lint.mjs`. That job is not a required check. Do not add it to branch protection until it has gone green on `main`.
+
 ## Steps
 Order matters: bump the version **before** the proof, so the proof records the version you ship.
 

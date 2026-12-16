@@ -39,17 +39,18 @@ import {auditSarif, changedFiles, jobSummary, ratchet, toJunit, touchedRequireme
 import {draftFrom, exportComment, parseCsv} from '../core/tickets.mjs';
 import {mergeRequirement, rechainEvents, sqliteAvailable} from '../core/layout.mjs';
 import {scoreInstructions} from '../core/agentscore.mjs';
+import {asOfBaseline, capabilityDocument, checkUpdate, createBaseline, decryptExport, diffBaselines, encryptExport, expectCheckpoint, exportIntel, gitTagCheckpoint, importIntel, interactiveAllowed, nextCommand, nodeSupport, packBaseline, present, readCheckpoints, redactNote, restoreSnapshot, scanRegistryPii, shareSafe, statusReport, structuralProfiles, tightenStateDir, timeWarnings, undoLast, verifyInstall, verifyIsp, whyNotReady, writeCheckpoint, writeDemo, writeSums} from '../core/trustkit.mjs';
 
 const VERSION = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../package.json'), 'utf8')).version;
 
 // ---------- flag tables ----------
-const BOOLEAN_FLAGS = new Set(['confirm-human', 'force', 'quiet', 'version', 'help', 'strict', 'json', 'dry-run', 'check', 'write', 'sign', 'sign-keyless', 'against-workspace', 'strip-invisible', 'allow-mixed-script', 'allow-sensitive', 'allow-stale', 'confirm-network', 'write-hook', 'github', 'anonymise']);
-const VALUE_FLAGS = new Set(['workspace', 'file', 'id', 'revision', 'reviewer', 'note', 'kind', 'ref', 'outcome', 'out', 'token', 'port', 'target', 'host', 'report', 'key', 'signature', 'privacy', 'reason', 'approval', 'attestation', 'link', 'fail-on', 'path', 'shell', 'format', 'oidc-token', 'fulcio-url', 'rekor-url', 'certificate-identity', 'timestamp', 'trust-root', 'url', 'question', 'webhook', 'watch-org', 'live-url', 'preset', 'since', 'baseline', 'owner', 'repo', 'run', 'commit']);
+const BOOLEAN_FLAGS = new Set(['confirm-human', 'force', 'quiet', 'version', 'help', 'strict', 'json', 'dry-run', 'check', 'write', 'sign', 'sign-keyless', 'against-workspace', 'strip-invisible', 'allow-mixed-script', 'allow-sensitive', 'allow-stale', 'confirm-network', 'write-hook', 'github', 'anonymise', 'offline', 'yes', 'plain', 'capabilities', 'fix', 'interactive', 'git-tag', 'allow-write', 'share-safe', 'exclude-evidence-content', 'since-checkpoint']);
+const VALUE_FLAGS = new Set(['workspace', 'file', 'id', 'revision', 'reviewer', 'note', 'kind', 'ref', 'outcome', 'out', 'token', 'port', 'target', 'host', 'report', 'key', 'signature', 'privacy', 'reason', 'approval', 'attestation', 'link', 'fail-on', 'path', 'shell', 'format', 'oidc-token', 'fulcio-url', 'rekor-url', 'certificate-identity', 'timestamp', 'trust-root', 'url', 'question', 'webhook', 'watch-org', 'live-url', 'preset', 'since', 'baseline', 'owner', 'repo', 'run', 'commit', 'name', 'to', 'event', 'field', 'passphrase', 'expect-checkpoint', 'as-of']);
 const PRIVACY = ['privacy', 'strip-invisible', 'allow-mixed-script'];
-const COMMON = ['workspace', 'json', 'quiet'];
+const COMMON = ['workspace', 'json', 'quiet', 'dry-run', 'offline'];
 const COMMANDS = {
-  help: [], version: [], doctor: [],
-  init: [],
+  help: ['capabilities'], version: ['capabilities'], doctor: ['fix'],
+  init: ['interactive'],
   ingest: ['file', ...PRIVACY],
   'import-interop': ['file', 'format', ...PRIVACY],
   'export-interop': ['format', 'out'],
@@ -64,8 +65,8 @@ const COMMANDS = {
   revoke: ['id', 'reviewer', 'reason', 'approval', 'attestation', 'link', 'confirm-human', 'privacy'],
   unlink: ['id', 'reviewer', 'reason', 'link', 'confirm-human', 'privacy'],
   supersede: ['id', 'revision', 'link', 'ref', 'outcome', 'reviewer', 'reason', 'confirm-human', 'allow-sensitive', 'privacy'],
-  report: ['out'],
-  audit: ['out', 'fail-on', 'strict', 'sign', 'key', 'sign-keyless', 'oidc-token', 'fulcio-url', 'rekor-url', 'certificate-identity', 'timestamp', 'anonymise'],
+  report: ['out', 'share-safe'],
+  audit: ['out', 'fail-on', 'strict', 'sign', 'key', 'sign-keyless', 'oidc-token', 'fulcio-url', 'rekor-url', 'certificate-identity', 'timestamp', 'anonymise', 'expect-checkpoint', 'since-checkpoint', 'as-of'],
   'report-diff': ['file', 'report'],
   verify: ['report', 'key', 'signature', 'against-workspace', 'timestamp', 'trust-root', 'certificate-identity', 'github', 'owner', 'repo', 'run', 'commit', 'token', 'confirm-network'],
   keygen: ['out'],
@@ -74,6 +75,7 @@ const COMMANDS = {
   'scan-secrets': ['path', 'privacy'],
   'verify-pack': ['path'],
   serve: ['token', 'port'],
+  ui: ['token', 'port', 'allow-write'],
   'ide-smoke': [],
   'intel-sync': ['url', 'key'],
   'intel-status': [],
@@ -100,9 +102,30 @@ const COMMANDS = {
   'export-ticket': ['id'],
   'merge-reqs': ['file'],
   rechain: ['file', 'out'],
-  'agent-score': ['file']
+  'agent-score': ['file'],
+  'offline-check': [],
+  'verify-install': ['path', 'write'],
+  'check-update': ['confirm-network'],
+  'intel-export': ['to'],
+  'intel-import': ['file', 'key'],
+  redact: ['id', 'event', 'field', 'reason', 'yes'],
+  checkpoint: ['git-tag'],
+  baseline: ['name', 'note'],
+  diff: ['file', 'report'],
+  pack: ['name', 'out', 'key', 'share-safe', 'exclude-evidence-content'],
+  'verify-isp': ['file'],
+  undo: ['yes'],
+  restore: ['file', 'yes'],
+  'encrypt-export': ['out', 'passphrase'],
+  'decrypt-export': ['file', 'passphrase'],
+  demo: [],
+  next: ['plain'],
+  why: ['id', 'plain'],
+  status: ['plain'],
+  profiles: [],
+  'pii-scan': []
 };
-const WRITES = new Set(['init', 'ingest', 'import-interop', 'export-interop', 'revise', 'approve', 'link', 'attest', 'revoke', 'unlink', 'supersede', 'report', 'audit', 'repair', 'intel-sync', 'intel-brief', 'intel-watch', 'capture', 'policy-init', 'import-tickets', 'ci-export', 'rechain']);
+const WRITES = new Set(['init', 'ingest', 'import-interop', 'export-interop', 'revise', 'approve', 'link', 'attest', 'revoke', 'unlink', 'supersede', 'report', 'audit', 'repair', 'intel-sync', 'intel-brief', 'intel-watch', 'capture', 'policy-init', 'import-tickets', 'ci-export', 'rechain', 'redact', 'undo', 'restore', 'baseline', 'pack', 'checkpoint', 'demo', 'encrypt-export', 'intel-export', 'intel-import']);
 
 const help = `IntentSutra AI v${VERSION} · by Vatsal Shah
 Requirement traceability with human gates. No cloud, no API key, no runtime dependencies.
@@ -148,7 +171,15 @@ Tools        ide-smoke                    install all 9 host packs and probe --v
              install-ide --target PATH --host ${HOSTS.join('|')} [--dry-run|--check|--force]
              uninstall-ide --target PATH [--dry-run] [--force]
              serve [--token TOKEN] [--port 0]   read-only loopback viewer
-             doctor | completion --shell bash|zsh|fish|powershell | --version | --help
+             doctor [--fix] | completion --shell bash|zsh|fish|powershell | --version | --help | --capabilities
+Trust        offline-check | verify-install --path DIR [--write] | check-update [--confirm-network] [--offline]
+             checkpoint [--git-tag] | audit --expect-checkpoint HEAD [--since-checkpoint] [--as-of NAME]
+             baseline --name NAME [--note TEXT] | diff --file a.json --report b.json | profiles
+             pack --name NAME --out file.isp [--key private.pem] [--share-safe] [--exclude-evidence-content]
+             verify-isp --file file.isp | redact --id REQ --event N --field note --reason TEXT --yes
+             undo --yes | restore --file snapshots/N.json --yes | encrypt-export --out FILE --passphrase TEXT
+             demo | next [--plain] | why --id REQ [--plain] | status [--plain] | pii-scan | ui [--token TOKEN] [--allow-write]
+             intel-export --to DIR | intel-import --file DIR --key public.pem
 
 Global       --workspace DIR  --json (errors as JSON)  --quiet  --privacy ${PRIVACY_MODES.join('|')}
 Input        --strip-invisible removes hidden characters instead of refusing; --allow-mixed-script allows Latin+Cyrillic words
@@ -244,6 +275,14 @@ const readPem = (file, ws) => readFileBounded(path.resolve(ws, file), 64 * 1024)
 const reportBytes = report => Buffer.from(canonical(report));
 const reportDigest = report => crypto.createHash('sha256').update(reportBytes(report)).digest();
 
+function directoryInsideOrCreate(ws, file) {
+  const dest = insideWorkspace(ws, file);
+  fs.mkdirSync(dest, {recursive: true});
+  const real = fs.realpathSync(dest);
+  const root = fs.realpathSync(ws);
+  if (real !== root && !real.startsWith(root + path.sep)) throw new IntentError('Path escapes approved workspace', 'PATH_ESCAPE');
+  return real;
+}
 function directoryInside(ws, file) {
   const root = fs.realpathSync(ws);
   const dest = path.resolve(root, file);
@@ -278,7 +317,7 @@ async function githubOidcToken() {
   const bearer = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
   if (!url || !bearer) return '';
   const endpoint = url.includes('?') ? `${url}&audience=sigstore` : `${url}?audience=sigstore`;
-  const res = await fetch(endpoint, {headers: {Authorization: `bearer ${bearer}`}});
+  const res = await fetch(endpoint, {headers: {Authorization: `bearer ${bearer}`}}); // intentsutra-allow-network: GitHub OIDC token URL only
   if (!res.ok) throw new IntentError(`GitHub OIDC token request returned HTTP ${res.status}`, 'INVALID_INPUT');
   const json = await res.json();
   if (typeof json.value !== 'string' || !json.value) throw new IntentError('GitHub OIDC response had no token', 'INVALID_INPUT');
@@ -287,12 +326,12 @@ async function githubOidcToken() {
 
 function publishAudit(ws, opts, report, files, failOn) {
   const chain = verifyAudit(load(ws).s.audit);
-  if (!opts.quiet) out({...chain, verdict: report.verdict, summary: report.summary, files});
+  if (!opts.quiet) out({...chain, verdict: report.verdict, summary: report.summary, files, ...(typeof opts['as-of'] === 'string' ? {asOf: asOfBaseline(ws, opts['as-of'])} : {})});
   if ((failOn !== 'never' || opts.strict) && report.verdict === 'FAIL') process.exitCode = 2;
   if (failOn === 'findings' && report.verdict !== 'PASS') process.exitCode = 2;
 }
 
-function main(argv) {
+async function main(argv) {
   const first = argv[0];
   const cmd = first && !first.startsWith('-') ? argv.shift()
     : argv.includes('--version') ? 'version'
@@ -314,6 +353,22 @@ function main(argv) {
     if (picks.length !== 1) throw new IntentError('Choose exactly one of --approval N, --attestation N, --link N', 'INVALID_VOID');
     return {target: picks[0], n: opts[picks[0]], reviewer: req('reviewer'), reason: req('reason'), confirmHuman: opts['confirm-human'] === true, privacy};
   };
+  if ((cmd === 'help' || cmd === 'version') && opts.capabilities === true) {
+    out(capabilityDocument(Object.keys(COMMANDS)));
+    return;
+  }
+  const offline = opts.offline === true || process.env.INTENTSUTRA_OFFLINE === '1';
+  const networkCmd = cmd === 'intel-sync' || cmd === 'check-update' || (cmd === 'verify' && opts.github === true) || (cmd === 'audit' && typeof opts.timestamp === 'string' && opts.timestamp !== 'local') || (cmd === 'intel-exposure' && (typeof opts['watch-org'] === 'string' || typeof opts['live-url'] === 'string'));
+  if (offline && networkCmd) throw new IntentError('Offline mode refuses network commands. Unset INTENTSUTRA_OFFLINE or drop --offline.', 'OFFLINE_REFUSED');
+  if (opts['dry-run'] === true && WRITES.has(cmd)) {
+    out({dryRun: true, command: cmd, writes: []});
+    return;
+  }
+  const confirmed = () => {
+    if (opts.yes === true) return;
+    if (process.env.CI === 'true' || !process.stdin.isTTY) throw new IntentError('Pass --yes. No prompt when stdin is not a terminal or when CI=true.', 'NEEDS_CONFIRM');
+    throw new IntentError('Pass --yes to confirm.', 'NEEDS_CONFIRM');
+  };
   if (WRITES.has(cmd) && !opts.quiet && !opts.json) {
     const resolved = (() => { try { return workspaceState(ws).root; } catch { return null; } })();
     if (resolved) console.error(`workspace: ${resolved}`);
@@ -322,8 +377,21 @@ function main(argv) {
   switch (cmd) {
     case 'help': console.log(help); break;
     case 'version': console.log(VERSION); break;
-    case 'init': out(init(ws)); break;
-    case 'ingest': out(ingest(ws, req('file'), inputOpts)); break;
+    case 'init': {
+      if (opts.interactive === true) {
+        const gate = interactiveAllowed({ci: process.env.CI === 'true', tty: Boolean(process.stdin.isTTY)});
+        if (!gate.ok) throw new IntentError(gate.message, 'NEEDS_CONFIRM');
+      }
+      out(init(ws));
+      break;
+    }
+    case 'ingest': {
+      const result = ingest(ws, req('file'), inputOpts);
+      const pii = scanRegistryPii(ws);
+      if (pii.rows.length && !opts.quiet) console.error(`PII warning: ${pii.rows.map(r => r.id + ' ' + r.kinds.join(',')).join('; ')}. Personal names are not detected. The write was not blocked.`);
+      out({...result, changed: result.added.length, piiWarnings: pii.rows.length});
+      break;
+    }
     case 'import-interop': {
       const fmt = opts.format;
       if (fmt && !IMPORT_FORMATS.includes(fmt)) throw new IntentError(`--format must be one of ${IMPORT_FORMATS.join(', ')}`, 'INVALID_FLAG_VALUE');
@@ -379,12 +447,28 @@ function main(argv) {
     case 'revoke': out(revoke(ws, req('id'), voidInput())); break;
     case 'unlink': out(revoke(ws, req('id'), {target: 'link', n: req('link'), reviewer: req('reviewer'), reason: req('reason'), confirmHuman: opts['confirm-human'] === true, privacy})); break;
     case 'supersede': out(supersede(ws, req('id'), {n: req('link'), ref: req('ref'), revision: req('revision'), outcome: opts.outcome, reviewer: req('reviewer'), reason: req('reason'), confirmHuman: opts['confirm-human'] === true, allowSensitive: opts['allow-sensitive'] === true, privacy})); break;
-    case 'report': out(generate(ws, typeof opts.out === 'string' ? opts.out : undefined).outputs); break;
+    case 'report': {
+      const outputs = generate(ws, typeof opts.out === 'string' ? opts.out : undefined).outputs;
+      if (opts['share-safe'] === true) {
+        const safe = shareSafe(readJson(outputs.json));
+        outputs.share = outputs.json.replace(/\.json$/, '.share.json');
+        writeJsonAtomic(outputs.share, safe);
+      }
+      out(outputs);
+      break;
+    }
     case 'report-diff': {
       out(diffAuditReports(readJson(insideWorkspace(ws, req('file'))), readJson(insideWorkspace(ws, req('report')))));
       break;
     }
     case 'audit': {
+      if (typeof opts['expect-checkpoint'] === 'string') expectCheckpoint(ws, opts['expect-checkpoint']);
+      if (opts['since-checkpoint'] === true) {
+        const cps = readCheckpoints(ws);
+        if (!cps.length) throw new IntentError('No checkpoint', 'NOT_FOUND');
+        expectCheckpoint(ws, cps.at(-1).head);
+      }
+      if (typeof opts['as-of'] === 'string') asOfBaseline(ws, opts['as-of']);
       const failOn = opts['fail-on'] ?? 'fail';
       if (!['fail', 'findings', 'never'].includes(failOn)) throw new IntentError('--fail-on must be fail, findings or never', 'INVALID_FLAG_VALUE');
       if (opts.sign && opts['sign-keyless']) throw new IntentError('Use either --sign or --sign-keyless', 'INVALID_FLAG_VALUE');
@@ -482,7 +566,15 @@ function main(argv) {
     }
     case 'doctor': {
       const policy = loadPolicy();
-      out({version: VERSION, node: process.version, minimumNode22: Number(process.versions.node.split('.')[0]) >= 22, offline: true, runtimeDependencies: 0, secretPatterns: PATTERN_COUNT, policySha256: policy.sha256, ideAdapters: HOSTS, hostExecutionVerified: false, serverMode: 'authenticated-loopback-read-only'});
+      const base = {version: VERSION, node: process.version, minimumNode22: Number(process.versions.node.split('.')[0]) >= 22, offline: true, runtimeDependencies: 0, secretPatterns: PATTERN_COUNT, policySha256: policy.sha256, ideAdapters: HOSTS, hostExecutionVerified: false, serverMode: 'authenticated-loopback-read-only', supportedNode: nodeSupport()};
+      if (opts.fix === true) {
+        let permissions = {fixed: false, reason: 'not-initialized'};
+        try {
+          const state = workspaceState(ws);
+          if (fs.existsSync(state.registry)) permissions = tightenStateDir(state.dir);
+        } catch { permissions = {fixed: false, reason: 'not-initialized'}; }
+        out({...base, permissions});
+      } else out(base);
       break;
     }
     case 'serve': {
@@ -670,11 +762,78 @@ function main(argv) {
       out(scoreInstructions(text));
       break;
     }
+    case 'offline-check': out({paths: capabilityDocument([]).network, lint: 'node scripts/offline-lint.mjs'}); break;
+    case 'verify-install': {
+      const dir = directoryInside(ws, typeof opts.path === 'string' ? opts.path : '.');
+      if (opts.write === true) writeSums(dir);
+      const result = verifyInstall(dir);
+      out(result);
+      if (!result.ok) process.exitCode = 2;
+      break;
+    }
+    case 'check-update': out(await checkUpdate({confirm: opts['confirm-network'] === true, offline, fetchImpl: globalThis.fetch})); break;
+    case 'intel-export': out(exportIntel(ws, directoryInsideOrCreate(ws, req('to')))); break;
+    case 'intel-import': out(importIntel(ws, directoryInside(ws, req('file')), readPem(req('key'), ws))); break;
+    case 'redact': {
+      confirmed();
+      if (opts.field !== 'note') throw new IntentError('--field must be note. The audit log line is not rewritten.', 'INVALID_INPUT');
+      out(redactNote(ws, {id: req('id'), event: req('event'), reason: req('reason')}));
+      break;
+    }
+    case 'checkpoint': {
+      const row = writeCheckpoint(ws);
+      let git = null;
+      if (opts['git-tag'] === true) {
+        const {execFileSync} = await import('node:child_process'); // intentsutra-allow-network: local git tag, only when --git-tag is passed
+        git = gitTagCheckpoint(ws, row.head, execFileSync);
+      }
+      out({...row, code: row.head, git, warnings: timeWarnings(ws), qr: false});
+      break;
+    }
+    case 'baseline': out(createBaseline(ws, req('name'), typeof opts.note === 'string' ? opts.note : '')); break;
+    case 'diff': out(diffBaselines(readJson(insideWorkspace(ws, req('file'))), readJson(insideWorkspace(ws, req('report'))))); break;
+    case 'pack': {
+      const packed = packBaseline(ws, {name: req('name'), shareSafePack: opts['share-safe'] === true, excludeEvidence: opts['exclude-evidence-content'] === true, privatePem: typeof opts.key === 'string' ? readPem(opts.key, ws) : undefined});
+      const dest = insideWorkspace(ws, req('out'));
+      fs.writeFileSync(dest, packed.zip);
+      out({file: dest, sha256: packed.sha256, certified: false});
+      break;
+    }
+    case 'verify-isp': {
+      const result = verifyIsp(insideWorkspace(ws, req('file')));
+      out(result);
+      if (!result.ok) process.exitCode = 2;
+      break;
+    }
+    case 'undo': confirmed(); out(undoLast(ws)); break;
+    case 'restore': confirmed(); out(restoreSnapshot(ws, req('file'))); break;
+    case 'encrypt-export': out(encryptExport(ws, {passphrase: req('passphrase'), out: insideWorkspace(ws, req('out'))})); break;
+    case 'decrypt-export': out({text: decryptExport(insideWorkspace(ws, req('file')), req('passphrase'))}); break;
+    case 'demo': out(writeDemo(ws)); break;
+    case 'next': out(present(nextCommand(ws), {plain: opts.plain === true, noColor: process.env.NO_COLOR !== undefined})); break;
+    case 'why': out(present(whyNotReady(ws, req('id')), {plain: opts.plain === true, noColor: process.env.NO_COLOR !== undefined})); break;
+    case 'status': out(present(statusReport(ws), {plain: opts.plain === true, noColor: process.env.NO_COLOR !== undefined})); break;
+    case 'profiles': out(structuralProfiles({verdict: 'see-audit', requirements: []})); break;
+    case 'pii-scan': out(scanRegistryPii(ws)); break;
+    case 'ui': {
+      const token = typeof opts.token === 'string' ? opts.token : process.env.INTENTSUTRA_TOKEN;
+      if (!token) throw new IntentError('Set INTENTSUTRA_TOKEN or --token', 'MISSING_TOKEN');
+      const port = opts.port ? Number(opts.port) : 0;
+      if (!Number.isInteger(port) || port < 0 || port > 65535) throw new IntentError('Invalid port', 'INVALID_PORT');
+      const server = createServer({workspace: ws, token, port, allowWrite: opts['allow-write'] === true});
+      server.on('listening', () => console.log(`IntentSutra ui at http://127.0.0.1:${server.address().port}/ui`));
+      break;
+    }
     /* node:coverage ignore next */
     default: throw new IntentError('Unknown command', 'INVALID_COMMAND');
   }
 }
 
+const launched = nodeSupport();
+if (!launched.ok) {
+  console.error(launched.message);
+  process.exit(1);
+}
 const argv = process.argv.slice(2);
 try {
   const result = main(argv);
