@@ -44,3 +44,6 @@ Use GitHub private vulnerability reporting on the repository, or the contact in 
 
 ## Privacy
 No personal data is collected by the tool. Reviewer names you type are stored in your own registry. Exported reports contain requirement text and file paths; review before sharing.
+
+### Docs site analytics
+The GitHub Pages docs site is separate from the CLI. After you Accept on the banner, the site can load Google Tag Manager (`GTM-KMNBCNR2`) and Google Analytics 4 (`G-KT1XQJ5YPN`) to count page views. Decline keeps those scripts off. Ads and ad personalization stay denied. The choice is stored in this browser as `is-docs-analytics`. Open **Cookie settings** in the footer to change it. The CLI still sends nothing.

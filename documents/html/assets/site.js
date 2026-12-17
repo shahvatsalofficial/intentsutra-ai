@@ -4,6 +4,90 @@ const store = {
   get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } }
 };
+
+// Docs-site analytics only. The CLI still sends nothing.
+// GTM-KMNBCNR2 and GA4 G-KT1XQJ5YPN load after Accept. Decline keeps them off.
+const GTM_ID = 'GTM-KMNBCNR2';
+const GA_ID = 'G-KT1XQJ5YPN';
+const CONSENT_KEY = 'is-docs-analytics';
+let tagsLoaded = false;
+
+function loadAnalytics() {
+  if (tagsLoaded) return;
+  tagsLoaded = true;
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag('consent', 'update', {
+    analytics_storage: 'granted',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+  });
+  gtag('js', new Date());
+  (function (w, d, s, l, i) {
+    w[l] = w[l] || [];
+    w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+    const f = d.getElementsByTagName(s)[0];
+    const j = d.createElement(s);
+    const dl = l !== 'dataLayer' ? `&l=${l}` : '';
+    j.async = true;
+    j.src = `https://www.googletagmanager.com/gtm.js?id=${i}${dl}`;
+    f.parentNode.insertBefore(j, f);
+  })(window, document, 'script', 'dataLayer', GTM_ID);
+  const ga = document.createElement('script');
+  ga.async = true;
+  ga.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
+  document.head.appendChild(ga);
+  gtag('config', GA_ID, { anonymize_ip: true });
+}
+
+(function initConsent() {
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  window.gtag = window.gtag || gtag;
+  gtag('consent', 'default', {
+    analytics_storage: 'denied',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    wait_for_update: 500,
+  });
+  const box = document.getElementById('consent');
+  const choice = store.get(CONSENT_KEY);
+  if (choice === 'accepted') {
+    loadAnalytics();
+    if (box) box.hidden = true;
+    return;
+  }
+  if (choice === 'rejected') {
+    if (box) box.hidden = true;
+    return;
+  }
+  if (box) box.hidden = false;
+})();
+
+document.addEventListener('click', (e) => {
+  if (e.target.closest?.('#consent-accept')) {
+    store.set(CONSENT_KEY, 'accepted');
+    loadAnalytics();
+    const box = document.getElementById('consent');
+    if (box) box.hidden = true;
+    return;
+  }
+  if (e.target.closest?.('#consent-decline')) {
+    store.set(CONSENT_KEY, 'rejected');
+    const box = document.getElementById('consent');
+    if (box) box.hidden = true;
+    return;
+  }
+  if (e.target.closest?.('#consent-reopen')) {
+    e.preventDefault();
+    const box = document.getElementById('consent');
+    if (box) box.hidden = false;
+  }
+});
+
 const CHOICES = ['auto', 'light', 'dark', 'mix'];
 function resolve(choice) {
   if (choice === 'auto') return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';

@@ -10,4 +10,4 @@ IntentSutra does not phone home. Requirements, approvals and evidence hashes sta
 
 `encrypt-export` writes an AES-256-GCM file. It is for a lost laptop. It does not hide data from someone who can read the workspace. The live `requirements.json` stays readable JSON.
 
-No account, no cookie and no analytics are required.
+The CLI needs no account, cookie or analytics. The optional GitHub Pages docs site can count page views with Google Tag Manager (`GTM-KMNBCNR2`) and Google Analytics 4 (`G-KT1XQJ5YPN`) only after you Accept. Decline keeps those scripts off. Ads stay denied. See `documents/md/06-security-and-privacy.md#docs-site-analytics`.

@@ -73,3 +73,23 @@ ol.flow>li.warn{border-color:color-mix(in srgb,var(--warn) 45%,var(--line));back
   body{padding-bottom:4.5rem}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Consent-gated docs analytics (GTM/GA load only after Accept) */
+.consent{position:fixed;left:0;right:0;bottom:0;z-index:150;padding:1rem 1.1rem 1.15rem;background:var(--surface);border-top:1px solid var(--line2);box-shadow:0 -10px 32px color-mix(in srgb,#000 12%,transparent);color:var(--fg)}
+.consent[hidden]{display:none!important}
+.consent-in{max-width:72rem;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:1.25rem 1.75rem}
+.consent-copy{min-width:0;flex:1}
+.consent-copy p{margin:0;color:var(--muted);font-size:.94rem;line-height:1.45;max-width:52rem}
+.consent-copy #consent-title{display:block;color:var(--fg);font-size:1rem;font-weight:750;margin-bottom:.2rem}
+.consent-copy a{color:var(--brand);font-weight:650;text-decoration:underline}
+.consent-actions{display:flex;flex-wrap:nowrap;gap:.55rem;flex-shrink:0}
+.consent-actions .btn{min-height:2.65rem;white-space:nowrap}
+.legal a#consent-reopen{color:inherit;font-weight:650;text-decoration:underline;cursor:pointer}
+@media (max-width:720px){
+  .consent{padding:.9rem .9rem 1.1rem}
+  .consent-in{flex-direction:column;align-items:stretch}
+  .consent-actions{width:100%}
+  .consent-actions .btn{flex:1;justify-content:center}
+  body{padding-bottom:calc(4.5rem + 7.5rem)}
+}
+@media print{.consent{display:none!important}}
