@@ -27,6 +27,8 @@ Reports are useful working papers: they show what was recorded, when, against wh
 ## Privacy and data protection
 The tool processes only data you give it, locally. It sends nothing anywhere. If requirements contain personal data, you remain the controller of that data; keep it out of requirement text, and review reports before sharing.
 
+The optional GitHub Pages docs site can count page views with Google Tag Manager and Google Analytics 4 only after you Accept. Decline keeps those scripts off. Details: [Security and privacy](06-security-and-privacy.md#docs-site-analytics).
+
 ## Accessibility statement
 Reports are semantic HTML with table headers, landmark regions, visible focus, light/dark themes, a print style and no script. WCAG 2.2 is a design reference only; **no conformance is claimed** because no manual or assistive-technology testing has been recorded.
 
