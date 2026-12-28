@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
-if (!process.env.INTENTSUTRA_TEST_DATE) process.env.INTENTSUTRA_TEST_DATE = '2026-12-15T00:00:00.000Z';
+if (!process.env.INTENTSUTRA_TEST_DATE) process.env.INTENTSUTRA_TEST_DATE = '2026-12-29T00:00:00.000Z';
 import {fileURLToPath} from 'node:url';
 import {temp, fixture, withReq, req} from './helpers.mjs';
 import {generateSigningKey} from '../packages/core/assurance.mjs';
@@ -44,22 +44,22 @@ test('signed bundle verifies offline and rejects tamper, downgrade, key change a
     const keys = install(t.path);
     const loaded = loadInstalled(t.path);
     assert.equal(loaded.bundle.sequence, 3);
-    assert.equal(freshness(loaded.bundle, Date.parse('2026-12-15T00:00:00.000Z')).stale, false);
-    assert.equal(bundleStatus(t.path, Date.parse('2026-12-30T00:00:00.000Z')).stale, true);
-    assert.equal(clockMs(), Date.parse('2026-12-15T00:00:00.000Z'));
+    assert.equal(freshness(loaded.bundle, Date.parse('2026-12-29T00:00:00.000Z')).stale, false);
+    assert.equal(bundleStatus(t.path, Date.parse('2027-01-06T00:00:00.000Z')).stale, true);
+    assert.equal(clockMs(), Date.parse('2026-12-29T00:00:00.000Z'));
     const part = path.join(t.path, '.intentsutra/intel/part-000003.json');
     const original = fs.readFileSync(part, 'utf8');
     fs.writeFileSync(part, original.replace('"sequence": 3', '"sequence": 9'));
     assert.equal(boom(() => loadInstalled(t.path)).code, 'SIGNATURE_INVALID');
     fs.writeFileSync(part, original);
     const other = generateSigningKey();
-    const next = {...bundle, sequence: 4, generatedAt: '2026-12-14T13:00:00.000Z'};
+    const next = {...bundle, sequence: 4, generatedAt: '2026-12-28T13:00:00.000Z'};
     assert.equal(boom(() => storeBundle(t.path, next, signBundle(next, other.privatePem), other.publicPem)).code, 'SIGNATURE_INVALID');
     const older = {...bundle, sequence: 2};
     assert.equal(boom(() => storeBundle(t.path, older, signBundle(older, keys.privatePem), keys.publicPem)).code, 'INVALID_INPUT');
     const future = {...bundle, sequence: 4, generatedAt: '2099-01-01T00:00:00.000Z'};
     assert.equal(boom(() => storeBundle(t.path, future, signBundle(future, keys.privatePem), keys.publicPem)).code, 'INVALID_INPUT');
-    const huge = {...bundle, sequence: 4, generatedAt: '2026-12-14T13:00:00.000Z', advisories: [{...bundle.advisories[0], summary: 'x'.repeat(MAX_BUNDLE_BYTES)}]};
+    const huge = {...bundle, sequence: 4, generatedAt: '2026-12-28T13:00:00.000Z', advisories: [{...bundle.advisories[0], summary: 'x'.repeat(MAX_BUNDLE_BYTES)}]};
     assert.equal(boom(() => storeBundle(t.path, huge, signBundle(huge, keys.privatePem), keys.publicPem)).code, 'TOO_LARGE');
   } finally { t.clean(); }
 });
@@ -68,7 +68,7 @@ test('delta updates the installed bundle and a withdrawn advisory leaves', () =>
   const t = temp();
   try {
     const {privatePem, publicPem} = install(t.path, {...bundle, sequence: 1});
-    const delta = {...bundle, sequence: 2, delta: true, generatedAt: '2026-12-14T13:00:00.000Z', advisories: [{id: 'GHSA-TEST-0001', withdrawn: true, ecosystem: 'npm', name: 'left-pad', summary: 'withdrawn'}], eol: []};
+    const delta = {...bundle, sequence: 2, delta: true, generatedAt: '2026-12-28T13:00:00.000Z', advisories: [{id: 'GHSA-TEST-0001', withdrawn: true, ecosystem: 'npm', name: 'left-pad', summary: 'withdrawn'}], eol: []};
     storeBundle(t.path, delta, signBundle(delta, privatePem), publicPem);
     const folded = loadInstalled(t.path).bundle;
     assert.equal(folded.advisories.some(a => a.id === 'GHSA-TEST-0001'), false);
