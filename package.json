@@ -54,7 +54,9 @@
     "docs:pages": "node scripts/gen-site-pages.mjs",
     "check:pages": "node scripts/check-pages.mjs",
     "docs:architecture": "node scripts/render-architecture.mjs",
-    "check:architecture": "node scripts/check-architecture.mjs"
+    "check:architecture": "node scripts/check-architecture.mjs",
+    "docs:aeo": "node scripts/gen-aeo.mjs",
+    "check:aeo": "node scripts/check-aeo.mjs"
   },
   "bin": {
     "intentsutra": "packages/cli/index.mjs",

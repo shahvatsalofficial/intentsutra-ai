@@ -54,6 +54,8 @@ const benchPage = spawnSync(process.execPath, [join(ROOT, 'scripts/gen-benchmark
 if (benchPage.status !== 0) errors.push(`benchmarks page generate failed\n${benchPage.stderr || benchPage.stdout}`);
 const comparePage = spawnSync(process.execPath, [join(ROOT, 'scripts/build-compare.mjs')], { cwd: ROOT, encoding: 'utf8' });
 if (comparePage.status !== 0) errors.push(`compare page generate failed\n${comparePage.stderr || comparePage.stdout}`);
+const aeoGen = spawnSync(process.execPath, [join(ROOT, 'scripts/gen-aeo.mjs')], { cwd: ROOT, encoding: 'utf8' });
+if (aeoGen.status !== 0) errors.push(`aeo generate failed\n${aeoGen.stderr || aeoGen.stdout}`);
 const sitePages = spawnSync(process.execPath, [join(ROOT, 'scripts/gen-site-pages.mjs')], { cwd: ROOT, encoding: 'utf8' });
 if (sitePages.status !== 0) errors.push(`site pages generate failed\n${sitePages.stderr || sitePages.stdout}`);
 const pagesCheck = spawnSync(process.execPath, [join(ROOT, 'scripts/check-pages.mjs'), '--skip-build'], { cwd: ROOT, encoding: 'utf8' });
@@ -62,5 +64,7 @@ const archRender = spawnSync(process.execPath, [join(ROOT, 'scripts/render-archi
 if (archRender.status !== 0) errors.push(`architecture render failed\n${archRender.stderr || archRender.stdout}`);
 const archCheck = spawnSync(process.execPath, [join(ROOT, 'scripts/check-architecture.mjs')], { cwd: ROOT, encoding: 'utf8' });
 if (archCheck.status !== 0) errors.push(`architecture check failed\n${archCheck.stderr || archCheck.stdout}`);
+const aeoCheck = spawnSync(process.execPath, [join(ROOT, 'scripts/check-aeo.mjs')], { cwd: ROOT, encoding: 'utf8' });
+if (aeoCheck.status !== 0) errors.push(`aeo check failed\n${aeoCheck.stderr || aeoCheck.stdout}`);
 
 fail(errors, `docs-lint ok: ${agents} agents, ${skills} skills, ${commands.length} commands`);

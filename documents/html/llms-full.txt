@@ -1,0 +1,93 @@
+# IntentSutra AI
+
+Updated 2026-12-15.
+
+## What is IntentSutra?
+
+IntentSutra AI is a local command-line tool that records what was agreed, who approved it, and what proves it. It keeps stable requirement IDs, human approvals bound to one revision, hash-pinned evidence, and an independent audit report. It stays on your computer. It is not a certificate and it is not legal advice.
+
+The strongest state is human-attested-evidence-linked. There is no completed state.
+
+## Is it free?
+
+Yes. IntentSutra AI is free to use, including at work, under the Apache-2.0 license. There is no paid tier, no account and no API key. Keep LICENSE and NOTICE when you redistribute. The published package has zero runtime dependencies. You install it with Node.js and run the doctor command to check the host.
+
+The npm package name is intentsutra-ai.
+
+## Does it work offline?
+
+Yes. Daily commands stay offline and read files in the workspace. The tool does not need the internet for ingest, approve, link, audit or verify. intel-sync is the download and prints every URL before it runs. A missing intel bundle is not a clean scan. You can pass an offline flag to refuse network commands.
+
+See trust.html and 15-offline-trust.html.
+
+## Does it send my code or data anywhere?
+
+No. The CLI has no telemetry and does not upload the workspace. Data stays in the .intentsutra folder unless you run a network command yourself. The docs site can count visits only after you Accept. Decline keeps those tags off. Cookie settings stay in the page footer.
+
+CLI and Pages are separate. The CLI still sends nothing.
+
+## How is it different from the closest rivals?
+
+IntentSutra records revision-bound approvals and a hash-chained audit. Doorstop, StrictDoc and OpenFastTrace were not run on this bench set, so those rows stay NOT_RUN. Choose Doorstop if you already store requirements as Markdown items in git and do not need IntentSutra audit seals. Choose StrictDoc if you need its document model.
+
+Rival rows that did not run are never guessed.
+
+## How do I install it?
+
+Install Node.js 22 or newer, then run npx intentsutra-ai doctor. You can also clone the repository and run npm run demo. The demo uses fixtures in this repo. It does not download a sample and it does not call the network. The same doctor command is the one-line install check on the home page.
+
+Windows and Linux are the CI hosts.
+
+## What does it not do?
+
+It does not run your test suite. It does not mark a requirement complete. It does not treat a ticket or a pull request as proof. Reviewer names are self-attested unless a signature checks. An audit PASS means the records match. It is not a compliance certificate. Hindi and Gujarati are not in this release.
+
+Read Honest limits in the README.
+
+## Who can approve a requirement?
+
+A named person approves one revision with a note and an explicit confirm flag. The name is self-attested unless an Ed25519 signature checks. There is no SSO. A later edit of the requirement makes the old approval stale. The tool will not infer approval from a merged pull request or a closed ticket.
+
+Approval needs --confirm-human.
+
+## What is stale evidence?
+
+Stale evidence is proof that was linked to an older revision of a requirement. When the need changes, old approvals and links stay in the history and stop counting for the new revision. The audit lists them as stale. You link fresh evidence to the current revision. The tool does not silently reuse old proof.
+
+A revision is a new version of a need.
+
+## What does an audit PASS mean?
+
+An audit PASS means the recorded evidence is internally consistent. Twenty checks recompute hashes and cross-check the registry against the log. A PASS is not a certificate, a legal opinion, or proof that the software is correct. The sample forged report shows the same workspace failing after a silent edit.
+
+Verify the JSON seal with intentsutra verify.
+
+## Does it run my tests?
+
+No. IntentSutra does not run your test suite. You can import a test-run result, and the label stays not independently verified. A linked test file is not a passed run. capture can record a command you name and store a hash of the output, not the text. The audit still does not execute tests.
+
+A green file is a pointer, not proof.
+
+## Where is a rival better?
+
+Choose OpenFastTrace if you already tag source comments for tracing and did not run it here. Choose StrictDoc if you need its document model and did not run it on this bench set. Choose Doorstop if you already store requirements as Markdown items in git. Those rival rows stay NOT_RUN. This project does not guess a win.
+
+See compare.html.
+
+## Which Node.js version do I need?
+
+Use Node.js 22 or newer. CI runs Node 22 and Node 24 on Windows and Linux. The package engines field says 22 or newer. Startup accepts the versions this release tested. macOS check not done as of now because the owner uses Windows. There is no native single-file binary in this release.
+
+See the test report for the recorded machine.
+
+## How do I check a report offline?
+
+Run intentsutra verify on the JSON audit report. You can also drop the JSON on the report playground page. That page does not upload the file. If the page and the verify command disagree, trust the command. A seal is a SHA-256 hash of the report. It does not show who wrote the report.
+
+Use a signature when you need a signer.
+
+## What are the honest limits?
+
+Reviewer names are self-attested unless a signature checks. The tool does not run your tests. An audit PASS is not a certificate. Lighthouse and axe were not measured for this release. Three OS binaries, a published container digest and a Marketplace extension were not shipped. A three-reader study was not run.
+
+These limits stay in the README.
