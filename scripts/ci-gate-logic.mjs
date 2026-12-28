@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Vatsal Shah
 // Evaluate ci-gate needs. skipped is allowed only for jobs listed in ALLOW_SKIP.
-export const REQUIRED_JOBS = ['test', 'lint', 'coverage', 'package', 'offline', 'zero-deps', 'docs-lint', 'secrets-scan', 'reusable'];
+export const REQUIRED_JOBS = ['test', 'lint', 'coverage', 'package', 'offline', 'zero-deps', 'docs-lint', 'secrets-scan', 'reusable', 'secrets', 'osv', 'workflows', 'codeql', 'hygiene'];
 
 export function evaluateGate(results, { allowSkip = [], required = REQUIRED_JOBS } = {}) {
   const errors = [];

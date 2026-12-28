@@ -4,9 +4,12 @@
 import { evaluateGate } from './ci-gate-logic.mjs';
 
 if (process.argv.includes('--planted-bad')) {
-  const failed = evaluateGate({ test: 'failure', lint: 'success', coverage: 'success', package: 'success', offline: 'success', 'zero-deps': 'success', 'docs-lint': 'success', 'secrets-scan': 'success', reusable: 'success' });
-  const renamed = evaluateGate({ lint: 'success', coverage: 'success', package: 'success', offline: 'success', 'zero-deps': 'success', 'docs-lint': 'success', 'secrets-scan': 'success', reusable: 'success' });
-  if (!failed.length || !renamed.length) {
+  const clean = { test: 'success', lint: 'success', coverage: 'success', package: 'success', offline: 'success', 'zero-deps': 'success', 'docs-lint': 'success', 'secrets-scan': 'success', reusable: 'success', secrets: 'success', osv: 'success', workflows: 'success', codeql: 'success', hygiene: 'success' };
+  const failed = evaluateGate({ ...clean, test: 'failure' });
+  const renamed = { ...clean };
+  delete renamed.test;
+  const renamedErrors = evaluateGate(renamed);
+  if (!failed.length || !renamedErrors.length) {
     console.error('planted-bad: ci-gate did not fail');
     process.exit(1);
   }

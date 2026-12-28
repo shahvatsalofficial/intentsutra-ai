@@ -43,7 +43,7 @@ test('planted-bad lint, format, types, zero-deps, docs-lint, golden, ci-rules ex
 });
 
 test('ci-gate fails when a needed job failed, cancelled, skipped, or renamed away', () => {
-  const clean = { test: 'success', lint: 'success', coverage: 'success', package: 'success', offline: 'success', 'zero-deps': 'success', 'docs-lint': 'success', 'secrets-scan': 'success', reusable: 'success' };
+  const clean = { test: 'success', lint: 'success', coverage: 'success', package: 'success', offline: 'success', 'zero-deps': 'success', 'docs-lint': 'success', 'secrets-scan': 'success', reusable: 'success', secrets: 'success', osv: 'success', workflows: 'success', codeql: 'success', hygiene: 'success' };
   assert.deepEqual(evaluateGate(clean), []);
   assert.ok(evaluateGate({ ...clean, test: 'failure' }).length);
   assert.ok(evaluateGate({ ...clean, test: 'cancelled' }).length);

@@ -73,7 +73,7 @@ The Monday issue example is `examples/workflows/weekly-audit.yml`. It stays off 
 
 ## How this repo protects itself
 
-Pull requests must pass `ci-gate`. That job needs the Windows and Linux tests, lint, coverage floor, package smoke, offline checks and docs lint. A failed or skipped blocking job cannot merge. macOS check not done as of now (owner uses Windows).
+Pull requests must pass `ci-gate`. That job needs the Windows and Linux tests, lint, coverage floor, package smoke, offline checks, docs lint, secret scan, offline OSV snapshot, workflow pin check and CodeQL. A failed or skipped blocking job cannot merge. macOS check not done as of now (owner uses Windows).
 
 ## Honest limits
 

@@ -33,7 +33,13 @@
     "test:offline": "node scripts/offline-suite.mjs",
     "check:golden": "node scripts/check-golden.mjs",
     "check:ci-gate": "node scripts/run-ci-gate.mjs",
-    "check:paths": "node scripts/changed-paths.mjs"
+    "check:paths": "node scripts/changed-paths.mjs",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "check:osv": "node scripts/osv-offline.mjs",
+    "check:workflows": "node scripts/check-workflows.mjs",
+    "check:pr-title": "node scripts/check-pr-title.mjs",
+    "check:codeowners": "node scripts/check-codeowners.mjs",
+    "docs:ci": "node scripts/gen-ci-docs.mjs"
   },
   "bin": {
     "intentsutra": "packages/cli/index.mjs",
