@@ -92,7 +92,13 @@ for (const file of walk(HTML)) {
   }
   for (const m of html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi)) {
     const attrs = m[1];
-    const text = m[2].replace(/<[^>]+>/g, '').trim();
+    let text = m[2];
+    let prev = '';
+    while (text !== prev) {
+      prev = text;
+      text = text.replace(/<[^>]+>/g, '');
+    }
+    text = text.trim();
     if (!text && !/aria-label=/.test(attrs)) errors.push(`${rel}: button missing name`);
   }
   for (const m of html.matchAll(/\shref="([^"]*)"/g)) {

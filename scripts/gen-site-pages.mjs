@@ -20,9 +20,9 @@ function writeSearchIndex() {
   const index = [];
   for (const p of pages) {
     const file = join(HTML, p.path);
-    if (!existsSync(file)) continue;
-    const html = readFileSync(file, 'utf8');
-    const text = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 2500);
+    let html = '';
+    try { html = readFileSync(file, 'utf8'); } catch { continue; }
+    const text = html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 2500);
     index.push({ t: p.title, u: p.path, x: text });
   }
   writeFileSync(join(HTML, 'search-index.json'), `${JSON.stringify(index)}\n`);
@@ -49,7 +49,7 @@ const statusSrc = process.argv.includes('--fixture')
   ? readFileSync(join(ROOT, 'tests/fixtures/site/STATUS.md'), 'utf8')
   : readFileSync(join(ROOT, 'docs/STATUS.md'), 'utf8');
 
-writePage('changelog', `<p class="eyebrow">Project</p>${mdToSimpleHtml(changelogSrc).replace('<h1>', '<h1>').replace(/<h1>Changelog<\/h1>/, '<h1>Changelog</h1>')}`);
+writePage('changelog', `<p class="eyebrow">Project</p>${mdToSimpleHtml(changelogSrc)}`);
 writePage('roadmap', `<p class="eyebrow">Project</p>${mdToSimpleHtml(roadmapSrc)}`);
 writePage('status', `<p class="eyebrow">Project</p>${mdToSimpleHtml(statusSrc)}`);
 const archDir = join(ROOT, 'docs/architecture');

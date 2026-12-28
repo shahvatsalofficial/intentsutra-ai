@@ -18,7 +18,7 @@ if (!/requirements traceability/i.test(readme)) errors.push('README missing main
 if (!/npx intentsutra-ai doctor/.test(readme)) errors.push('README missing install line');
 if (!/docs\/brand\/demo\.svg/.test(readme)) errors.push('README missing demo image');
 if (!/## Contents/.test(readme)) errors.push('README missing table of contents');
-if (!/img\.shields\.io/.test(readme)) errors.push('README missing badges row');
+if (!readme.includes('img.shields.io')) errors.push('README missing badges row');
 if (!/compare\.html|How we compare/.test(readme)) errors.push('README missing Compare link');
 if (!/benchmarks\.html|How good is it/.test(readme)) errors.push('README missing Benchmarks link');
 if (!/Product owners, QA, release managers and auditors/.test(readme)) errors.push('README missing who it is for');

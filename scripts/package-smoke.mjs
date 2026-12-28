@@ -3,7 +3,7 @@
 // Copyright 2026 Vatsal Shah
 // Pack, install into a temp folder, run version, init, audit, offline-check.
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { cpSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { repoRoot } from './lib/osc-root.mjs';

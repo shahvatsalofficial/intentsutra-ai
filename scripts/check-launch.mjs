@@ -52,7 +52,11 @@ for (const card of ['docs/brand/cards/release.svg', 'docs/brand/cards/audit.svg'
 
 const badge = readFileSync(join(ROOT, 'assets/brand/checked-with-intentsutra.svg'), 'utf8');
 if (!badge.includes('<svg')) errors.push('badge SVG does not parse');
-if (/https?:\/\/(?!www\.w3\.org)/.test(badge)) errors.push('badge SVG makes a network call');
+for (const m of badge.matchAll(/https?:\/\/[^\s"'<>]+/gi)) {
+  let host = '';
+  try { host = new URL(m[0]).hostname.toLowerCase(); } catch { host = ''; }
+  if (host !== 'www.w3.org') errors.push('badge SVG makes a network call');
+}
 
 const demo = join(ROOT, 'docs/brand/demo.gif');
 if (!existsSync(demo)) errors.push('missing demo.gif');

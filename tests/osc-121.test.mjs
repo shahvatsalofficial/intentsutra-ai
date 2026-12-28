@@ -15,7 +15,10 @@ test('clean launch set exits 0', () => {
   assert.equal(check.status, 0, check.stderr || check.stdout);
   const badge = readFileSync(path.join(root, 'assets/brand/checked-with-intentsutra.svg'), 'utf8');
   assert.match(badge, /<svg/);
-  assert.equal(/https?:\/\/(?!www\.w3\.org)/.test(badge), false);
+  const hosts = [...badge.matchAll(/https?:\/\/[^\s"'<>]+/gi)].map((m) => {
+    try { return new URL(m[0]).hostname.toLowerCase(); } catch { return 'invalid'; }
+  });
+  assert.equal(hosts.every((host) => host === 'www.w3.org'), true);
 });
 
 test('planted-bad hype, unknown number or banned phrase exits 1', () => {

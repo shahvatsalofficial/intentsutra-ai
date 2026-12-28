@@ -21,7 +21,7 @@ const offline = status.offline ? 'yes' : 'no';
 const facts = `What: ${status.what} Who: ${status.who} Licence: ${status.licence}. Version: ${status.version}. Offline: ${offline}. Last release: ${status.lastRelease}. Updated ${status.updated}.`;
 
 function htmlText(html) {
-  return html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  return html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, ' ').replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 function walkHtml(dir, acc = []) {
@@ -118,8 +118,9 @@ else readme = readme.replace('<h1 align="center">Know exactly what was agreed, w
 writeFileSync(join(ROOT, 'README.md'), readme);
 
 const homePath = join(HTML, 'index.html');
-if (existsSync(homePath)) {
-  let home = readFileSync(homePath, 'utf8');
+let home = '';
+try { home = readFileSync(homePath, 'utf8'); } catch { home = ''; }
+if (home) {
   const block = `<p class="facts-block">${facts}</p>`;
   if (home.includes('facts-block')) home = home.replace(/<p class="facts-block">[\s\S]*?<\/p>/, block);
   else home = home.replace('<main id="main">', `<main id="main">${block}`);
