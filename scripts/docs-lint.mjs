@@ -78,5 +78,7 @@ const readmeCheck = spawnSync(process.execPath, [join(ROOT, 'scripts/check-readm
 if (readmeCheck.status !== 0) errors.push(`readme check failed\n${readmeCheck.stderr || readmeCheck.stdout}`);
 const metaCheck = spawnSync(process.execPath, [join(ROOT, 'scripts/check-repo-metadata.mjs')], { cwd: ROOT, encoding: 'utf8' });
 if (metaCheck.status !== 0) errors.push(`repo-metadata check failed\n${metaCheck.stderr || metaCheck.stdout}`);
+const launchCheck = spawnSync(process.execPath, [join(ROOT, 'scripts/check-launch.mjs')], { cwd: ROOT, encoding: 'utf8' });
+if (launchCheck.status !== 0) errors.push(`launch check failed\n${launchCheck.stderr || launchCheck.stdout}`);
 
 fail(errors, `docs-lint ok: ${agents} agents, ${skills} skills, ${commands.length} commands`);

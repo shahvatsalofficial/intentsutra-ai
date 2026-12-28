@@ -67,6 +67,9 @@ jobs:
       - run: node scripts/check-repo-metadata.mjs
       - run: node scripts/apply-repo-metadata.mjs
       - run: node scripts/check-release-notes.mjs --fixture
+      - run: node scripts/check-launch.mjs
+      - run: npm run demo
+      - run: npm run doctor
       - name: Fail if the build changed any committed file
         run: |
           git status --porcelain documents
