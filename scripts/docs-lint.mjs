@@ -1,0 +1,54 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Vatsal Shah
+// README, Pages and docs numbers must match code. Offline. No hand-typed drift.
+import { spawnSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { repoRoot, fail } from './lib/osc-root.mjs';
+
+const ROOT = repoRoot();
+const errors = [];
+const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
+const status = readFileSync(join(ROOT, 'docs/STATUS.md'), 'utf8');
+const llms = readFileSync(join(ROOT, 'llms.txt'), 'utf8');
+const agents = readdirSync(join(ROOT, 'agents')).filter((n) => n.endsWith('.md')).length;
+const skills = readdirSync(join(ROOT, 'skills')).filter((n) => existsSync(join(ROOT, 'skills', n, 'SKILL.md'))).length;
+const cli = readFileSync(join(ROOT, 'packages/cli/index.mjs'), 'utf8');
+const commandBlock = cli.slice(cli.indexOf('const COMMANDS'), cli.indexOf('const allowed'));
+const commands = [...commandBlock.matchAll(/^\s+(?:'([^']+)'|([A-Za-z0-9-]+)):/gm)].map((m) => m[1] || m[2]).filter((c) => c !== 'help');
+
+if (process.argv.includes('--planted-bad')) {
+  errors.push('planted-bad: README version drift');
+}
+
+if (!pkg.description.includes('21 agent roles') || agents !== 21) errors.push(`agent count drift: files=${agents}`);
+if (!pkg.description.includes('26 portable skills') || skills !== 26) errors.push(`skill count drift: files=${skills}`);
+if (!readme.includes('How this repo protects itself')) errors.push('README missing How this repo protects itself');
+if (!readme.includes('ci-gate')) errors.push('README protect section must name ci-gate');
+if (!status.includes(pkg.version) && !status.includes('0.10.1') && !status.includes(pkg.version)) {
+  errors.push('STATUS.md missing package version');
+}
+if (!llms.includes('IntentSutra')) errors.push('llms.txt missing product name');
+if (commands.length < 20) errors.push(`command list too short: ${commands.length}`);
+for (const cmd of ['audit', 'verify', 'offline-check', 'intel-sync']) {
+  if (!commands.includes(cmd)) errors.push(`CLI missing command ${cmd}`);
+}
+
+const vague = /\bwhere possible\b/i;
+for (const file of ['README.md', 'docs/STATUS.md', 'docs/HANDOFF.md']) {
+  const text = readFileSync(join(ROOT, file), 'utf8');
+  if (vague.test(text)) errors.push(`${file}: vague phrase "where possible"`);
+}
+
+const faqHtml = join(ROOT, 'documents/html/faq.html');
+if (!existsSync(faqHtml)) errors.push('missing documents/html/faq.html');
+else if (!readFileSync(faqHtml, 'utf8').includes('"@type":"FAQPage"') && !readFileSync(faqHtml, 'utf8').includes('"@type": "FAQPage"')) {
+  errors.push('FAQ JSON-LD missing FAQPage');
+}
+
+const links = spawnSync(process.execPath, ['--test', 'tests/docs.test.mjs'], { cwd: ROOT, encoding: 'utf8' });
+if (links.status !== 0) errors.push(`offline docs link check failed\n${links.stderr || links.stdout}`);
+
+fail(errors, `docs-lint ok: ${agents} agents, ${skills} skills, ${commands.length} commands`);

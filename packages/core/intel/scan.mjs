@@ -6,7 +6,7 @@ import path from 'node:path';
 import {IntentError} from '../errors.mjs';
 import {load} from '../registry.mjs';
 import {writeJsonAtomic} from '../common.mjs';
-import {freshness, intelPaths, loadInstalled} from './bundle.mjs';
+import {clockMs, freshness, intelPaths, loadInstalled} from './bundle.mjs';
 import {matchPackage, packageHints} from './match.mjs';
 import {parseDeps, walkFiles} from './lockfiles.mjs';
 import {matchBulletins, parseInventory, toIcs} from './inventory.mjs';
@@ -53,7 +53,7 @@ function attach(requirements, packages, rules) {
   });
 }
 
-export function scanWorkspace(workspace, {nowMs = Date.now(), allowStale = false} = {}) {
+export function scanWorkspace(workspace, {nowMs = clockMs(), allowStale = false} = {}) {
   const installed = loadInstalled(workspace);
   if (!installed) throw new IntentError('No intel bundle. This is not a clean scan. Run intel-sync.', 'INVALID_INPUT');
   const fresh = freshness(installed.bundle, nowMs);
@@ -126,7 +126,7 @@ function recordHistory(workspace, report) {
   };
 }
 
-export function buildBrief(workspace, nowMs = Date.now()) {
+export function buildBrief(workspace, nowMs = clockMs()) {
   const report = scanWorkspace(workspace, {nowMs, allowStale: true});
   const changed = recordHistory(workspace, report);
   return {

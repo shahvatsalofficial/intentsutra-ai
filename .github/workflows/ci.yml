@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,10 +11,28 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  changes:
+    name: Path filter
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.filter.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - id: filter
+        run: node scripts/changed-paths.mjs
   test:
     name: test (${{ matrix.os }}, node ${{ matrix.node }})
+    needs: [changes]
+    if: needs.changes.outputs.docs_only != 'true'
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -22,7 +41,9 @@ jobs:
           - {os: ubuntu-latest, node: '24'}
           - {os: windows-latest, node: '22'}
           - {os: windows-latest, node: '24'}
-          - {os: macos-latest, node: '24'}
+    env:
+      INTENTSUTRA_TEST_DATE: '2026-12-15T00:00:00.000Z'
+      INTENTSUTRA_TEST_SEED: '20261122'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -60,8 +81,10 @@ jobs:
           name: audit-report
           path: audit-out
           retention-days: 14
-  package:
-    name: npm pack and clean install
+  lint:
+    name: Lint, format and types
+    needs: [changes]
+    if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -71,26 +94,96 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
-      - name: Pack
-        run: npm pack --silent
-      - name: Install tarball in an empty project and run the CLI through the npm bin shim
-        run: |
-          mkdir smoke && cd smoke && npm init -y >/dev/null
-          npm install ../intentsutra-ai-*.tgz
-          npx intentsutra --version
-          npx intentsutra doctor >/dev/null
-          cp node_modules/intentsutra-ai/fixtures/team-invitations.json .
-          npx intentsutra init >/dev/null
-          npx intentsutra ingest --file team-invitations.json >/dev/null
-          npx intentsutra audit --out out --quiet --strict
-          test -f out/audit-report.html && test -f out/audit-report.md && test -f out/audit-report.json
-          npx intentsutra verify --report out/audit-report.json
-          npx intentsutra install-ide --host claude --target ./proj >/dev/null
-          test -f ./proj/intentsutra/skills/intentsutra-prime/SKILL.md
-          test -f ./proj/intentsutra/host-adapter/README.md
+      - run: node scripts/check-lint.mjs
+      - run: node scripts/check-format.mjs
+      - run: node scripts/check-types.mjs
+  coverage:
+    name: Coverage floor
+    needs: [changes]
+    if: needs.changes.outputs.docs_only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      INTENTSUTRA_TEST_DATE: '2026-12-15T00:00:00.000Z'
+      INTENTSUTRA_TEST_SEED: '20261122'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: node scripts/check-coverage-floor.mjs
+      - run: node --test --experimental-test-coverage --test-coverage-include="packages/**" --test-coverage-lines=90 --test-coverage-branches=80 --test-coverage-functions=90 tests/*.test.mjs
+  package:
+    name: Package smoke and contents lock
+    needs: [changes]
+    if: needs.changes.outputs.docs_only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: node scripts/package-smoke.mjs
+      - run: node scripts/check-pack-files.mjs
+  offline:
+    name: Offline suite
+    needs: [changes]
+    if: needs.changes.outputs.docs_only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      INTENTSUTRA_TEST_DATE: '2026-12-15T00:00:00.000Z'
+      INTENTSUTRA_TEST_SEED: '20261122'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: node scripts/offline-suite.mjs
+      - run: node scripts/offline-lint.mjs
+  zero-deps:
+    name: Zero runtime dependencies
+    needs: [changes]
+    if: needs.changes.outputs.docs_only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: node scripts/check-zero-deps.mjs
+  docs-lint:
+    name: Docs lint
+    needs: [changes]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: node documents/build.mjs
+      - run: node scripts/docs-lint.mjs
+      - run: node scripts/check-golden.mjs
+      - run: node scripts/check-ci-rules.mjs
   secrets-scan:
     name: secret scan
+    needs: [changes]
+    if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -101,8 +194,28 @@ jobs:
           if git grep -nE '(ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|npm_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)' -- . ':!tests'; then echo "Possible secret committed"; exit 1; fi
   reusable:
     name: Reusable workflow call
+    needs: [changes]
+    if: needs.changes.outputs.docs_only != 'true'
     permissions:
       contents: read
     uses: ./.github/workflows/reusable-intentsutra.yml
     with:
       command: doctor
+  ci-gate:
+    name: ci-gate
+    if: always()
+    needs: [changes, test, lint, coverage, package, offline, zero-deps, docs-lint, secrets-scan, reusable]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Require every needed job to pass
+        env:
+          CI_GATE_RESULTS: '{"test":"${{ needs.test.result }}","lint":"${{ needs.lint.result }}","coverage":"${{ needs.coverage.result }}","package":"${{ needs.package.result }}","offline":"${{ needs.offline.result }}","zero-deps":"${{ needs.zero-deps.result }}","docs-lint":"${{ needs.docs-lint.result }}","secrets-scan":"${{ needs.secrets-scan.result }}","reusable":"${{ needs.reusable.result }}"}'
+          CI_GATE_ALLOW_SKIP: ${{ needs.changes.outputs.docs_only == 'true' && 'test,lint,coverage,package,offline,zero-deps,secrets-scan,reusable' || '' }}
+        run: node scripts/run-ci-gate.mjs

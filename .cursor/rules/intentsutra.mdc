@@ -4,3 +4,7 @@ alwaysApply: true
 ---
 
 Follow `AGENTS.md` in the repository root. Before working in this repository, read `docs/HANDOFF.md`; before any release, follow `docs/RELEASING.md`.
+
+Track work in JIRA project `OSC` only. Do not use ClickUp.
+
+STRICT: every terminal command must finish within 1-2 minutes. Set `block_until_ms` to at most 120000. Never higher. Split longer work. Stop a hung command at 2 minutes. Do not park a long job in the background.

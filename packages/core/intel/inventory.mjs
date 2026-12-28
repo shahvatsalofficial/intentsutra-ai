@@ -8,7 +8,12 @@ const IMAGES = [
   ['eclipse-temurin', 'java'], ['amazoncorretto', 'java']
 ];
 
-export function matchEol(product, version, rows, nowMs = Date.now()) {
+export function matchEol(product, version, rows, nowMs) {
+  if (nowMs == null) {
+    const raw = process.env.INTENTSUTRA_TEST_DATE;
+    const n = raw ? Date.parse(raw) : NaN;
+    nowMs = Number.isFinite(n) ? n : Date.now();
+  }
   const list = (rows ?? []).filter(r => r.product === product);
   if (!list.length) return {state: 'not-in-bundle', product, version};
   const raw = String(version ?? '');
@@ -22,7 +27,12 @@ export function matchEol(product, version, rows, nowMs = Date.now()) {
 
 function add(out, row) { if (row.product && row.version) out.push(row); }
 
-export function parseInventory(files, eolRows, nowMs = Date.now()) {
+export function parseInventory(files, eolRows, nowMs) {
+  if (nowMs == null) {
+    const raw = process.env.INTENTSUTRA_TEST_DATE;
+    const n = raw ? Date.parse(raw) : NaN;
+    nowMs = Number.isFinite(n) ? n : Date.now();
+  }
   const out = [];
   for (const {file, text} of files) {
     const base = file.split('/').pop();

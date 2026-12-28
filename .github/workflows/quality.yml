@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
   schedule:
     - cron: "11 1 * * 1"
 
@@ -14,7 +15,10 @@ jobs:
   coverage:
     name: Tests with a coverage floor
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
+    env:
+      INTENTSUTRA_TEST_DATE: '2026-12-15T00:00:00.000Z'
+      INTENTSUTRA_TEST_SEED: '20261122'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,7 +49,10 @@ jobs:
   proof:
     name: Reproduce the proof pack (tests, fuzzing, forged-record audit)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
+    env:
+      INTENTSUTRA_TEST_DATE: '2026-12-15T00:00:00.000Z'
+      INTENTSUTRA_TEST_SEED: '20261122'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

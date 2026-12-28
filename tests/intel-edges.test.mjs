@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+if (!process.env.INTENTSUTRA_TEST_DATE) process.env.INTENTSUTRA_TEST_DATE = '2026-12-15T00:00:00.000Z';
 import {temp, fixture, withReq, req} from './helpers.mjs';
 import {generateSigningKey, runAudit} from '../packages/core/assurance.mjs';
 import {link} from '../packages/core/registry.mjs';

@@ -20,7 +20,20 @@
     "audit": "node packages/cli/index.mjs audit --out audit-out",
     "proof": "node scripts/proof.mjs",
     "docs:build": "node documents/build.mjs",
-    "pack:check": "npm pack --dry-run"
+    "pack:check": "npm pack --dry-run",
+    "lint": "node scripts/check-lint.mjs",
+    "format:check": "node scripts/check-format.mjs",
+    "types:check": "node scripts/check-types.mjs",
+    "check:zero-deps": "node scripts/check-zero-deps.mjs",
+    "check:ci-rules": "node scripts/check-ci-rules.mjs",
+    "check:coverage-floor": "node scripts/check-coverage-floor.mjs",
+    "docs:lint": "node scripts/docs-lint.mjs",
+    "check:pack-files": "node scripts/check-pack-files.mjs",
+    "smoke:package": "node scripts/package-smoke.mjs",
+    "test:offline": "node scripts/offline-suite.mjs",
+    "check:golden": "node scripts/check-golden.mjs",
+    "check:ci-gate": "node scripts/run-ci-gate.mjs",
+    "check:paths": "node scripts/changed-paths.mjs"
   },
   "bin": {
     "intentsutra": "packages/cli/index.mjs",

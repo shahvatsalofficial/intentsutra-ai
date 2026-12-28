@@ -71,6 +71,10 @@ jobs:
 
 The Monday issue example is `examples/workflows/weekly-audit.yml`. It stays off until you copy it into `.github/workflows/`.
 
+## How this repo protects itself
+
+Pull requests must pass `ci-gate`. That job needs the Windows and Linux tests, lint, coverage floor, package smoke, offline checks and docs lint. A failed or skipped blocking job cannot merge. macOS check not done as of now (owner uses Windows).
+
 ## Honest limits
 
 Reviewer names are self-attested unless a signature checks. The tool does not run your tests. An audit PASS is not a certificate. Hindi and Gujarati are not in this release. A three-reader study was not run. Lighthouse and axe were not measured for this release. Three OS binaries, a published container digest and a Marketplace extension were not shipped.
