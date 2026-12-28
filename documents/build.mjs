@@ -7,6 +7,7 @@ import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {DIAGRAMS, FLOWS} from './site/diagrams.mjs';
+import {beginDocsBuild, endDocsBuild} from '../scripts/lib/docs-lock.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT = path.resolve(HERE, '..');
@@ -175,6 +176,8 @@ const plain = md => md.replace(/```[\s\S]*?```/g, ' ').replace(/\{\{[^}]*\}\}/g,
 const index = pages.map(p => ({t: p.title, u: `${p.slug}.html`, x: plain(p.raw).slice(0, 2500)}));
 const side = cur => `<aside class="sidebar" id="sidebar" aria-label="Documentation"><a class="nav-home" href="index.html">Home</a>${GROUPS.map(([g, slugs]) => `<div class="nav-group"><p class="nav-title">${g}</p><ol>${slugs.map(s => `<li><a href="${s}.html"${s === cur ? ' aria-current="page"' : ''}>${esc(pages.find(x => x.slug === s).title)}</a></li>`).join('')}</ol></div>`).join('')}</aside><div class="scrim" hidden></div>`;
 
+beginDocsBuild(PROJECT);
+process.on('exit', () => endDocsBuild(PROJECT));
 // keep proof artifacts served beside the pages
 for (const sub of ['samples', 'test-results']) fs.rmSync(path.join(OUT, sub), {recursive: true, force: true});
 for (const f of fs.readdirSync(OUT, {withFileTypes: true})) if (f.isFile() && /\.(html|xml|txt)$/.test(f.name)) fs.rmSync(path.join(OUT, f.name));
@@ -274,8 +277,9 @@ fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 fs.mkdirSync(path.join(HERE, 'md-rendered'), {recursive: true});
 for (const p of pages) fs.writeFileSync(path.join(HERE, 'md-rendered', p.slug + '.md'), p.raw);
 fs.writeFileSync(path.join(HERE, 'README.md'), `# IntentSutra AI — documents\n\nDocumentation website and Markdown set for **IntentSutra AI ${V}**.\n\n- Website source: \`md/\` (Markdown) built by \`build.mjs\` into \`html/\` (Auto, Light, Dark, Mix)\n- Rendered Markdown with real numbers: \`md-rendered/\`\n- Proof copied beside the pages: \`html/test-results/\`, \`html/samples/\`\n- Rebuild: \`npm run proof && npm run docs:build\`\n\nLive: ${SITE}/ · Repository: ${GH}\n`);
-for (const script of ['scripts/gen-benchmarks.mjs', 'scripts/build-compare.mjs', 'scripts/gen-site-pages.mjs']) {
+for (const script of ['scripts/render-architecture.mjs', 'scripts/gen-benchmarks.mjs', 'scripts/build-compare.mjs', 'scripts/gen-site-pages.mjs']) {
   const ran = spawnSync(process.execPath, [path.join(PROJECT, script)], {cwd: PROJECT, encoding: 'utf8'});
   if (ran.status !== 0) throw new Error(`${script} failed: ${ran.stderr || ran.stdout}`);
 }
+endDocsBuild(PROJECT);
 console.log(`built ${pages.length} pages + home + 404`);

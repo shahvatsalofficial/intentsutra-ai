@@ -58,5 +58,9 @@ const sitePages = spawnSync(process.execPath, [join(ROOT, 'scripts/gen-site-page
 if (sitePages.status !== 0) errors.push(`site pages generate failed\n${sitePages.stderr || sitePages.stdout}`);
 const pagesCheck = spawnSync(process.execPath, [join(ROOT, 'scripts/check-pages.mjs'), '--skip-build'], { cwd: ROOT, encoding: 'utf8' });
 if (pagesCheck.status !== 0) errors.push(`pages check failed\n${pagesCheck.stderr || pagesCheck.stdout}`);
+const archRender = spawnSync(process.execPath, [join(ROOT, 'scripts/render-architecture.mjs')], { cwd: ROOT, encoding: 'utf8' });
+if (archRender.status !== 0) errors.push(`architecture render failed\n${archRender.stderr || archRender.stdout}`);
+const archCheck = spawnSync(process.execPath, [join(ROOT, 'scripts/check-architecture.mjs')], { cwd: ROOT, encoding: 'utf8' });
+if (archCheck.status !== 0) errors.push(`architecture check failed\n${archCheck.stderr || archCheck.stdout}`);
 
 fail(errors, `docs-lint ok: ${agents} agents, ${skills} skills, ${commands.length} commands`);

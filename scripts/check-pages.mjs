@@ -7,8 +7,10 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { repoRoot, fail } from './lib/osc-root.mjs';
 import { loadPages } from './lib/page-shell.mjs';
+import { waitForDocs } from './lib/docs-lock.mjs';
 
 const ROOT = repoRoot();
+waitForDocs(ROOT);
 const HTML = join(ROOT, 'documents/html');
 const errors = [];
 

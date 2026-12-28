@@ -11,8 +11,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const run = (script, args = []) => spawnSync(process.execPath, [path.join(root, script), ...args], { cwd: root, encoding: 'utf8' });
 
 test('clean pages list and generated changelog exit 0', () => {
-  const built = run('scripts/gen-site-pages.mjs');
-  assert.equal(built.status, 0, built.stderr || built.stdout);
   const pages = run('scripts/check-pages.mjs', ['--skip-build']);
   assert.equal(pages.status, 0, pages.stderr || pages.stdout);
   const fixture = run('scripts/gen-site-pages.mjs', ['--fixture']);

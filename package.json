@@ -52,7 +52,9 @@
     "check:compare": "node scripts/check-compare.mjs",
     "docs:compare": "node scripts/build-compare.mjs",
     "docs:pages": "node scripts/gen-site-pages.mjs",
-    "check:pages": "node scripts/check-pages.mjs"
+    "check:pages": "node scripts/check-pages.mjs",
+    "docs:architecture": "node scripts/render-architecture.mjs",
+    "check:architecture": "node scripts/check-architecture.mjs"
   },
   "bin": {
     "intentsutra": "packages/cli/index.mjs",

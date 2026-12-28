@@ -1,0 +1,13 @@
+{
+  "modules": [
+    "packages/cli/index.mjs",
+    "packages/core/common.mjs",
+    "packages/core/registry.mjs",
+    "packages/core/requirements.mjs",
+    "packages/core/trace.mjs",
+    "packages/core/reports.mjs",
+    "packages/core/assurance.mjs",
+    "packages/core/audit.mjs",
+    "packages/server/server.mjs"
+  ]
+}
