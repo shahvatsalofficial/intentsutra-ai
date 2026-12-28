@@ -1,0 +1,15 @@
+{
+  "checkedAt": "2026-12-15T00:00:00.000Z",
+  "facts": [
+    { "id": "offline", "claim": "works offline", "value": true, "source": "scripts/offline-suite.mjs", "checkedAt": "2026-12-15T00:00:00.000Z" },
+    { "id": "tamper", "claim": "detects edited audit entries", "valueFrom": "bench/results.json#tamperDetectionRate", "source": "scripts/bench.mjs", "checkedAt": "2026-12-15T00:00:00.000Z" },
+    { "id": "zero-deps", "claim": "zero runtime dependencies", "valueFrom": "bench/results.json#runtimeDependencies", "source": "scripts/check-zero-deps.mjs", "checkedAt": "2026-12-15T00:00:00.000Z" },
+    { "id": "license", "claim": "Apache-2.0", "value": "Apache-2.0", "source": "LICENSE", "checkedAt": "2026-12-15T00:00:00.000Z" },
+    { "id": "install-bytes", "claim": "install size in bytes", "valueFrom": "bench/results.json#installBytes", "source": "scripts/bench.mjs", "checkedAt": "2026-12-15T00:00:00.000Z" }
+  ],
+  "rivals": [
+    { "name": "Doorstop", "status": "NOT_RUN", "chooseIf": "Choose Doorstop if you already store requirements as Markdown items in git and do not need IntentSutra audit seals.", "source": "bench/results.json", "checkedAt": "2026-12-15T00:00:00.000Z" },
+    { "name": "StrictDoc", "status": "NOT_RUN", "chooseIf": "Choose StrictDoc if you need its document model and did not run it on this bench set.", "source": "bench/results.json", "checkedAt": "2026-12-15T00:00:00.000Z" },
+    { "name": "OpenFastTrace", "status": "NOT_RUN", "chooseIf": "Choose OpenFastTrace if you already tag source comments for tracing and did not run it here.", "source": "bench/results.json", "checkedAt": "2026-12-15T00:00:00.000Z" }
+  ]
+}

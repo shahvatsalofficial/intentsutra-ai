@@ -48,7 +48,9 @@
     "bench": "node scripts/bench.mjs",
     "check:bench": "node scripts/check-bench.mjs",
     "check:claims": "node scripts/check-claims.mjs",
-    "docs:benchmarks": "node scripts/gen-benchmarks.mjs"
+    "docs:benchmarks": "node scripts/gen-benchmarks.mjs",
+    "check:compare": "node scripts/check-compare.mjs",
+    "docs:compare": "node scripts/build-compare.mjs"
   },
   "bin": {
     "intentsutra": "packages/cli/index.mjs",

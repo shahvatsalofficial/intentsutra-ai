@@ -52,5 +52,7 @@ const links = spawnSync(process.execPath, ['--test', 'tests/docs.test.mjs'], { c
 if (links.status !== 0) errors.push(`offline docs link check failed\n${links.stderr || links.stdout}`);
 const benchPage = spawnSync(process.execPath, [join(ROOT, 'scripts/gen-benchmarks.mjs')], { cwd: ROOT, encoding: 'utf8' });
 if (benchPage.status !== 0) errors.push(`benchmarks page generate failed\n${benchPage.stderr || benchPage.stdout}`);
+const comparePage = spawnSync(process.execPath, [join(ROOT, 'scripts/build-compare.mjs')], { cwd: ROOT, encoding: 'utf8' });
+if (comparePage.status !== 0) errors.push(`compare page generate failed\n${comparePage.stderr || comparePage.stdout}`);
 
 fail(errors, `docs-lint ok: ${agents} agents, ${skills} skills, ${commands.length} commands`);

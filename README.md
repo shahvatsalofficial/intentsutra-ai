@@ -79,6 +79,23 @@ Pull requests must pass `ci-gate`. That job needs the Windows and Linux tests, l
 
 Tamper detection rate `1`. Runtime dependencies `0`. Reproduce with `npm run bench`. Full table: [benchmarks](https://shahvatsalofficial.github.io/intentsutra-ai/benchmarks.html). Rival rows that did not run stay `NOT_RUN`.
 
+## How we compare, by the numbers
+
+| Claim | Value | Source | Checked |
+|---|---|---|---|
+| works offline | true | scripts/offline-suite.mjs | 2026-12-15T00:00:00.000Z |
+| detects edited audit entries | 1 | scripts/bench.mjs | 2026-12-15T00:00:00.000Z |
+| zero runtime dependencies | 0 | scripts/check-zero-deps.mjs | 2026-12-15T00:00:00.000Z |
+| Apache-2.0 | Apache-2.0 | LICENSE | 2026-12-15T00:00:00.000Z |
+| install size in bytes | 379668 | scripts/bench.mjs | 2026-12-15T00:00:00.000Z |
+
+| Rival | Status | Choose them if |
+|---|---|---|
+| Doorstop | NOT_RUN | Choose Doorstop if you already store requirements as Markdown items in git and do not need IntentSutra audit seals. |
+| StrictDoc | NOT_RUN | Choose StrictDoc if you need its document model and did not run it on this bench set. |
+| OpenFastTrace | NOT_RUN | Choose OpenFastTrace if you already tag source comments for tracing and did not run it here. |
+
+
 ## Honest limits
 
 Reviewer names are self-attested unless a signature checks. The tool does not run your tests. An audit PASS is not a certificate. Hindi and Gujarati are not in this release. A three-reader study was not run. Lighthouse and axe were not measured for this release. Three OS binaries, a published container digest and a Marketplace extension were not shipped.
