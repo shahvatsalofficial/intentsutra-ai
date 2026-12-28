@@ -1,0 +1,33 @@
+{
+  "pages": [
+    {"id": "home", "path": "index.html", "title": "IntentSutra AI · From intent to evidence", "description": "Offline CLI that records requirement revisions, human approvals and hashed evidence.", "owner": "OSC-1970", "menu": true},
+    {"id": "benchmarks", "path": "benchmarks.html", "title": "IntentSutra benchmarks", "description": "Offline IntentSutra benchmark results generated from bench/results.json.", "owner": "OSC-1969", "menu": true},
+    {"id": "compare", "path": "compare.html", "title": "IntentSutra compare", "description": "IntentSutra comparison facts generated from data/compare.json.", "owner": "OSC-164", "menu": true},
+    {"id": "architecture", "path": "architecture.html", "title": "IntentSutra architecture", "description": "How IntentSutra works, what runs offline, and what leaves the machine.", "owner": "OSC-151", "menu": true},
+    {"id": "faq", "path": "faq.html", "title": "FAQ · IntentSutra AI", "description": "Plain answers from documents/faq.json.", "owner": "OSC-1970", "menu": true},
+    {"id": "trust", "path": "trust.html", "title": "IntentSutra trust", "description": "What stays on the machine, which commands can use the network, and honest limits.", "owner": "OSC-1970", "menu": true},
+    {"id": "brand", "path": "brand.html", "title": "Brand · IntentSutra AI", "description": "Rose brand kit. Do not put rose text on the deep background.", "owner": "OSC-1970", "menu": true},
+    {"id": "changelog", "path": "changelog.html", "title": "IntentSutra changelog", "description": "Release notes generated from CHANGELOG.md.", "owner": "OSC-1970", "menu": true},
+    {"id": "roadmap", "path": "roadmap.html", "title": "IntentSutra roadmap", "description": "Milestones generated from ROADMAP.md.", "owner": "OSC-1970", "menu": true},
+    {"id": "status", "path": "status.html", "title": "IntentSutra status", "description": "Implementation status generated from docs/STATUS.md.", "owner": "OSC-1970", "menu": true},
+    {"id": "not-found", "path": "404.html", "title": "Page not found · IntentSutra AI", "description": "Page not found", "owner": "OSC-1970", "menu": false},
+    {"id": "executive-summary", "path": "01-executive-summary.html", "title": "Executive Summary · IntentSutra AI", "description": "What IntentSutra AI is, the problem it solves, and the evidence that it works.", "owner": "OSC-1970", "menu": false},
+    {"id": "user-guide", "path": "05-user-guide.html", "title": "User Guide · IntentSutra AI", "description": "Walk-through from import to a sealed audit report.", "owner": "OSC-1970", "menu": false},
+    {"id": "scenarios", "path": "14-real-world-scenarios.html", "title": "Real-World Scenarios · IntentSutra AI", "description": "Situations product teams recognise, each as a flowchart.", "owner": "OSC-1970", "menu": false},
+    {"id": "functional-spec", "path": "02-functional-specification.html", "title": "Functional Specification · IntentSutra AI", "description": "Scope, personas, numbered requirements and exit codes.", "owner": "OSC-1970", "menu": false},
+    {"id": "technical-reference", "path": "04-technical-reference.html", "title": "Technical Reference · IntentSutra AI", "description": "Install, every command and flag, data files and error codes.", "owner": "OSC-1970", "menu": false},
+    {"id": "rules", "path": "07-rules-and-evidence.html", "title": "Rules and Evidence Model · IntentSutra AI", "description": "Ten rules, evidence kinds, trust labels and twenty audit checks.", "owner": "OSC-1970", "menu": false},
+    {"id": "glossary", "path": "12-glossary.html", "title": "Glossary · IntentSutra AI", "description": "Every term used in the product, defined once.", "owner": "OSC-1970", "menu": false},
+    {"id": "architecture-doc", "path": "03-architecture.html", "title": "Architecture · IntentSutra AI", "description": "Principles, layers, components, data flow and known limits.", "owner": "OSC-151", "menu": false},
+    {"id": "security", "path": "06-security-and-privacy.html", "title": "Security and Privacy · IntentSutra AI", "description": "Threat model, controls, fuzzing results and honest limits.", "owner": "OSC-1970", "menu": false},
+    {"id": "offline-trust", "path": "15-offline-trust.html", "title": "Offline trust · IntentSutra AI", "description": "What this release can prove about the network and a rolled-back log.", "owner": "OSC-1970", "menu": false},
+    {"id": "test-report", "path": "08-test-report.html", "title": "Test Report · IntentSutra AI", "description": "Recorded test, audit and fuzz results with the exact machine.", "owner": "OSC-1970", "menu": false},
+    {"id": "assurance", "path": "13-assurance-and-evidence.html", "title": "Assurance and Evidence · IntentSutra AI", "description": "How a skeptical reader can check IntentSutra instead of trusting it.", "owner": "OSC-1970", "menu": false},
+    {"id": "legal", "path": "10-legal-and-governance.html", "title": "Legal and Governance · IntentSutra AI", "description": "License, trademarks, privacy and what the tool does not provide.", "owner": "OSC-1970", "menu": false},
+    {"id": "operations", "path": "09-operations-and-release.html", "title": "Operations and Release · IntentSutra AI", "description": "Backups, failure modes, the release process and CI.", "owner": "OSC-1970", "menu": false},
+    {"id": "roadmap-faq", "path": "11-roadmap-and-faq.html", "title": "Roadmap and FAQ · IntentSutra AI", "description": "Milestones with honest status, and answers people ask first.", "owner": "OSC-1970", "menu": false},
+    {"id": "playground", "path": "playground.html", "title": "Report playground · IntentSutra AI", "description": "Check an audit seal in the browser. Nothing is uploaded.", "owner": "OSC-1970", "menu": false},
+    {"id": "sample-audit", "path": "samples/audit/audit-report.html", "title": "Sample audit report", "description": "Honest sample audit report.", "owner": "OSC-1970", "menu": false},
+    {"id": "sample-forged", "path": "samples/audit-forged/audit-report.html", "title": "Forged sample audit report", "description": "Sample audit after a silent registry edit.", "owner": "OSC-1970", "menu": false}
+  ]
+}

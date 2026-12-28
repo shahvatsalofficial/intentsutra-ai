@@ -1,0 +1,79 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Vatsal Shah
+// Generate changelog, roadmap, status, architecture, trust pages, sitemap and search index.
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { repoRoot } from './lib/osc-root.mjs';
+import { loadPages, mdToSimpleHtml, menuHtml, pageShell } from './lib/page-shell.mjs';
+
+const ROOT = repoRoot();
+const HTML = join(ROOT, 'documents/html');
+const SITE = 'https://shahvatsalofficial.github.io/intentsutra-ai';
+const pages = loadPages(ROOT);
+const byId = Object.fromEntries(pages.map((p) => [p.id, p]));
+
+function writePage(id, body) {
+  const p = byId[id];
+  writeFileSync(join(HTML, p.path), pageShell({ title: p.title, desc: p.description, path: p.path, body, pages }));
+}
+
+const changelogSrc = process.argv.includes('--fixture')
+  ? readFileSync(join(ROOT, 'tests/fixtures/site/CHANGELOG.md'), 'utf8')
+  : readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8');
+const roadmapSrc = process.argv.includes('--fixture')
+  ? readFileSync(join(ROOT, 'tests/fixtures/site/ROADMAP.md'), 'utf8')
+  : readFileSync(join(ROOT, 'ROADMAP.md'), 'utf8');
+const statusSrc = process.argv.includes('--fixture')
+  ? readFileSync(join(ROOT, 'tests/fixtures/site/STATUS.md'), 'utf8')
+  : readFileSync(join(ROOT, 'docs/STATUS.md'), 'utf8');
+
+writePage('changelog', `<p class="eyebrow">Project</p>${mdToSimpleHtml(changelogSrc).replace('<h1>', '<h1>').replace(/<h1>Changelog<\/h1>/, '<h1>Changelog</h1>')}`);
+writePage('roadmap', `<p class="eyebrow">Project</p>${mdToSimpleHtml(roadmapSrc)}`);
+writePage('status', `<p class="eyebrow">Project</p>${mdToSimpleHtml(statusSrc)}`);
+writePage('architecture', '<p class="eyebrow">Design</p><h1>How IntentSutra works</h1><p>The CLI reads files in the workspace and writes <code>.intentsutra/</code> plus report folders you choose. Daily commands stay offline. <code>intel-sync</code> is the download and prints every URL.</p><figure class="dia"><div class="dia-scroll"><svg class="dia" viewBox="0 0 360 80" role="img" aria-label="CLI to registry to audit report"><rect x="8" y="16" width="100" height="48" rx="8"/><text x="58" y="44" text-anchor="middle">CLI</text><rect x="130" y="16" width="100" height="48" rx="8"/><text x="180" y="44" text-anchor="middle">Registry</text><rect x="252" y="16" width="100" height="48" rx="8"/><text x="302" y="44" text-anchor="middle">Audit</text></svg></div></figure><p><a href="03-architecture.html">Architecture notes</a> · <a href="docs-not-on-pages"> </a></p>'.replace(' · <a href="docs-not-on-pages"> </a>', ' · <a href="15-offline-trust.html">Offline trust</a>'));
+writePage('trust', '<p class="eyebrow">Trust</p><h1>Trust and security</h1><p>IntentSutra stays on your computer. There is no telemetry. An audit PASS is not a certificate.</p><p><a href="15-offline-trust.html">Offline trust</a> · <a href="06-security-and-privacy.html">Security and privacy</a> · <a href="https://github.com/shahvatsalofficial/intentsutra-ai/blob/main/TRUST.md">TRUST.md</a></p>');
+
+const sitemapPages = pages.filter((p) => p.path !== '404.html');
+writeFileSync(join(HTML, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemapPages.map((p) => `<url><loc>${p.path === 'index.html' ? `${SITE}/` : `${SITE}/${p.path}`}</loc></url>`).join('')}</urlset>\n`);
+writeFileSync(join(HTML, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+
+const index = [];
+for (const p of pages) {
+  const file = join(HTML, p.path);
+  if (!existsSync(file)) continue;
+  const html = readFileSync(file, 'utf8');
+  const text = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 2500);
+  index.push({ t: p.title, u: p.path, x: text });
+}
+writeFileSync(join(HTML, 'search-index.json'), `${JSON.stringify(index)}\n`);
+
+function walkHtml(dir, acc = []) {
+  for (const name of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, name.name);
+    if (name.isDirectory()) walkHtml(full, acc);
+    else if (name.name.endsWith('.html')) acc.push(full);
+  }
+  return acc;
+}
+
+for (const file of walkHtml(HTML)) {
+  const rel = file.slice(HTML.length + 1).replaceAll('\\', '/');
+  if (rel.startsWith('samples/')) continue;
+  let html = readFileSync(file, 'utf8');
+  if (!html.includes('sitemap-menu')) {
+    html = html.replace(/<body([^>]*)>/, `<body$1>${menuHtml(pages, rel)}`);
+  }
+  writeFileSync(file, html);
+}
+
+const notFound = join(HTML, '404.html');
+if (existsSync(notFound)) {
+  let html = readFileSync(notFound, 'utf8');
+  if (!html.includes('benchmarks.html')) {
+    html = html.replace('Back to the home page</a></p>', 'Back to the home page</a></p><p class="cta center"><a href="/intentsutra-ai/benchmarks.html">Benchmarks</a> · <a href="/intentsutra-ai/compare.html">Compare</a> · <a href="/intentsutra-ai/architecture.html">Architecture</a> · <a href="/intentsutra-ai/faq.html">FAQ</a> · <a href="/intentsutra-ai/trust.html">Trust</a></p>');
+  }
+  writeFileSync(notFound, html);
+}
+
+console.log(`generated site pages: ${pages.length}`);

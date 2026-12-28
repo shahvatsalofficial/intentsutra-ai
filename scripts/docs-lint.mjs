@@ -54,5 +54,9 @@ const benchPage = spawnSync(process.execPath, [join(ROOT, 'scripts/gen-benchmark
 if (benchPage.status !== 0) errors.push(`benchmarks page generate failed\n${benchPage.stderr || benchPage.stdout}`);
 const comparePage = spawnSync(process.execPath, [join(ROOT, 'scripts/build-compare.mjs')], { cwd: ROOT, encoding: 'utf8' });
 if (comparePage.status !== 0) errors.push(`compare page generate failed\n${comparePage.stderr || comparePage.stdout}`);
+const sitePages = spawnSync(process.execPath, [join(ROOT, 'scripts/gen-site-pages.mjs')], { cwd: ROOT, encoding: 'utf8' });
+if (sitePages.status !== 0) errors.push(`site pages generate failed\n${sitePages.stderr || sitePages.stdout}`);
+const pagesCheck = spawnSync(process.execPath, [join(ROOT, 'scripts/check-pages.mjs'), '--skip-build'], { cwd: ROOT, encoding: 'utf8' });
+if (pagesCheck.status !== 0) errors.push(`pages check failed\n${pagesCheck.stderr || pagesCheck.stdout}`);
 
 fail(errors, `docs-lint ok: ${agents} agents, ${skills} skills, ${commands.length} commands`);

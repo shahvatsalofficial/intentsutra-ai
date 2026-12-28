@@ -9,7 +9,7 @@ import { repoRoot } from './lib/osc-root.mjs';
 const ROOT = repoRoot();
 const event = process.env.GITHUB_EVENT_NAME || '';
 const base = process.env.GITHUB_BASE_REF || 'main';
-const docsOnlyPath = /^(documents\/|docs\/|assets\/|README\.md$|llms\.txt$|CHANGELOG\.md$|PRIVACY\.md$|TRUST\.md$)/;
+const docsOnlyPath = /^(documents\/|docs\/|assets\/|site\/|README\.md$|llms\.txt$|CHANGELOG\.md$|ROADMAP\.md$|PRIVACY\.md$|TRUST\.md$)/;
 
 function out(docsOnly) {
   const line = `docs_only=${docsOnly ? 'true' : 'false'}`;
