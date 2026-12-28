@@ -1,0 +1,3 @@
+# Does it work offline? · IntentSutra
+
+Does it work offline? · IntentSutra Skip to content home benchmarks compare architecture faq trust brand changelog roadmap status Auto Light Dark Mix Theme Does it work offline? Yes. Daily commands stay offline and read files in the workspace. The tool does not need the internet for ingest, approve, link, audit or verify. intel-sync is the download and prints every URL before it runs. A missing intel bundle is not a clean scan. You can pass an offline flag to refuse network commands. See trust.html and 15-offline-trust.html. Fact Value tamperDetectionRate 1 runtimeDependencies 0 Updated 2026-12-15. Source: docs/faq.json. FAQ · Compare · Benchmarks Home Bench Compare FAQ

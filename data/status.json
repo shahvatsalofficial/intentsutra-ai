@@ -1,0 +1,9 @@
+{
+  "updated": "2026-12-15",
+  "what": "Local-first CLI that records requirement revisions, human approvals and hashed evidence.",
+  "who": "Product owners, QA, release managers and auditors.",
+  "licence": "Apache-2.0",
+  "version": "0.10.1",
+  "offline": true,
+  "lastRelease": "0.10.1"
+}

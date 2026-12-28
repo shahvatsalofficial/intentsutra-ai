@@ -1,0 +1,3 @@
+# What is IntentSutra? · IntentSutra
+
+What is IntentSutra? · IntentSutra Skip to content home benchmarks compare architecture faq trust brand changelog roadmap status Auto Light Dark Mix Theme What is IntentSutra? IntentSutra AI is a local command-line tool that records what was agreed, who approved it, and what proves it. It keeps stable requirement IDs, human approvals bound to one revision, hash-pinned evidence, and an independent audit report. It stays on your computer. It is not a certificate and it is not legal advice. The strongest state is human-attested-evidence-linked. There is no completed state. Fact Value tamperDetectionRate 1 runtimeDependencies 0 Updated 2026-12-15. Source: docs/faq.json. FAQ · Compare · Benchmarks Home Bench Compare FAQ

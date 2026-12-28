@@ -55,10 +55,12 @@ jobs:
       - run: node scripts/build-compare.mjs
       - run: node scripts/gen-aeo.mjs
       - run: node scripts/gen-site-pages.mjs
+      - run: node scripts/gen-aieo.mjs
       - run: node scripts/check-pages.mjs --skip-build
       - run: node scripts/render-architecture.mjs
       - run: node scripts/check-architecture.mjs
       - run: node scripts/check-aeo.mjs
+      - run: node scripts/check-aieo.mjs
       - name: Fail if the build changed any committed file
         run: |
           git status --porcelain documents

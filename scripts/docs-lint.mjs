@@ -66,5 +66,9 @@ const archCheck = spawnSync(process.execPath, [join(ROOT, 'scripts/check-archite
 if (archCheck.status !== 0) errors.push(`architecture check failed\n${archCheck.stderr || archCheck.stdout}`);
 const aeoCheck = spawnSync(process.execPath, [join(ROOT, 'scripts/check-aeo.mjs')], { cwd: ROOT, encoding: 'utf8' });
 if (aeoCheck.status !== 0) errors.push(`aeo check failed\n${aeoCheck.stderr || aeoCheck.stdout}`);
+const aieoGen = spawnSync(process.execPath, [join(ROOT, 'scripts/gen-aieo.mjs')], { cwd: ROOT, encoding: 'utf8' });
+if (aieoGen.status !== 0) errors.push(`aieo generate failed\n${aieoGen.stderr || aieoGen.stdout}`);
+const aieoCheck = spawnSync(process.execPath, [join(ROOT, 'scripts/check-aieo.mjs')], { cwd: ROOT, encoding: 'utf8' });
+if (aieoCheck.status !== 0) errors.push(`aieo check failed\n${aieoCheck.stderr || aieoCheck.stdout}`);
 
 fail(errors, `docs-lint ok: ${agents} agents, ${skills} skills, ${commands.length} commands`);

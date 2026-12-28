@@ -1,0 +1,3 @@
+# What are the honest limits? · IntentSutra
+
+What are the honest limits? · IntentSutra Skip to content home benchmarks compare architecture faq trust brand changelog roadmap status Auto Light Dark Mix Theme What are the honest limits? Reviewer names are self-attested unless a signature checks. The tool does not run your tests. An audit PASS is not a certificate. Lighthouse and axe were not measured for this release. Three OS binaries, a published container digest and a Marketplace extension were not shipped. A three-reader study was not run. These limits stay in the README. Fact Value tamperDetectionRate 1 runtimeDependencies 0 Updated 2026-12-15. Source: docs/faq.json. FAQ · Compare · Benchmarks Home Bench Compare FAQ

@@ -42,7 +42,7 @@ writePage('trust', '<p class="eyebrow">Trust</p><h1>Trust and security</h1><p>In
 
 const sitemapPages = pages.filter((p) => p.path !== '404.html');
 writeFileSync(join(HTML, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemapPages.map((p) => `<url><loc>${p.path === 'index.html' ? `${SITE}/` : `${SITE}/${p.path}`}</loc></url>`).join('')}</urlset>\n`);
-writeFileSync(join(HTML, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+writeFileSync(join(HTML, 'robots.txt'), `User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: Claude-SearchBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
 const index = [];
 for (const p of pages) {

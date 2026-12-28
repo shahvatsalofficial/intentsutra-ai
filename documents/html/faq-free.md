@@ -1,0 +1,3 @@
+# Is it free? · IntentSutra
+
+Is it free? · IntentSutra Skip to content home benchmarks compare architecture faq trust brand changelog roadmap status Auto Light Dark Mix Theme Is it free? Yes. IntentSutra AI is free to use, including at work, under the Apache-2.0 license. There is no paid tier, no account and no API key. Keep LICENSE and NOTICE when you redistribute. The published package has zero runtime dependencies. You install it with Node.js and run the doctor command to check the host. The npm package name is intentsutra-ai. Fact Value tamperDetectionRate 1 runtimeDependencies 0 Updated 2026-12-15. Source: docs/faq.json. FAQ · Compare · Benchmarks Home Bench Compare FAQ

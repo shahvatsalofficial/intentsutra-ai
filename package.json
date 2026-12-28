@@ -56,7 +56,10 @@
     "docs:architecture": "node scripts/render-architecture.mjs",
     "check:architecture": "node scripts/check-architecture.mjs",
     "docs:aeo": "node scripts/gen-aeo.mjs",
-    "check:aeo": "node scripts/check-aeo.mjs"
+    "check:aeo": "node scripts/check-aeo.mjs",
+    "docs:aieo": "node scripts/gen-aieo.mjs",
+    "check:aieo": "node scripts/check-aieo.mjs",
+    "score:visibility": "node scripts/score-ai-visibility.mjs"
   },
   "bin": {
     "intentsutra": "packages/cli/index.mjs",
@@ -130,7 +133,8 @@
     "AGENTS.md",
     "CLAUDE.md",
     "GEMINI.md",
-    "llms.txt"
+    "llms.txt",
+    "llms-full.txt"
   ],
   "publishConfig": {
     "access": "public",

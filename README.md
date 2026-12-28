@@ -7,15 +7,10 @@
 
 <h1 align="center">Know exactly what was agreed, who approved it, and what proves it.</h1>
 
-<p align="center">Every requirement, backed by proof. Works offline. No API key. No telemetry.</p>
+## Facts
 
-<p align="center">
-  <a href="LICENSE">Apache-2.0</a> ·
-  <a href="https://www.npmjs.com/package/intentsutra-ai">npm</a> ·
-  <a href="https://shahvatsalofficial.github.io/intentsutra-ai/">Docs</a> ·
-  <a href="TRUST.md">Trust</a> ·
-  Node.js 22+
-</p>
+What: Local-first CLI that records requirement revisions, human approvals and hashed evidence. Who: Product owners, QA, release managers and auditors. Licence: Apache-2.0. Version: 0.10.1. Offline: yes. Last release: 0.10.1. Updated 2026-12-15.
+
 
 ## Pick a path
 

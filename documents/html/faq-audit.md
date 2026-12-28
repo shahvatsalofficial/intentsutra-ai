@@ -1,0 +1,3 @@
+# What does an audit PASS mean? · IntentSutra
+
+What does an audit PASS mean? · IntentSutra Skip to content home benchmarks compare architecture faq trust brand changelog roadmap status Auto Light Dark Mix Theme What does an audit PASS mean? An audit PASS means the recorded evidence is internally consistent. Twenty checks recompute hashes and cross-check the registry against the log. A PASS is not a certificate, a legal opinion, or proof that the software is correct. The sample forged report shows the same workspace failing after a silent edit. Verify the JSON seal with intentsutra verify. Fact Value tamperDetectionRate 1 runtimeDependencies 0 Updated 2026-12-15. Source: docs/faq.json. FAQ · Compare · Benchmarks Home Bench Compare FAQ
