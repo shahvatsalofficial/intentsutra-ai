@@ -75,6 +75,10 @@ The Monday issue example is `examples/workflows/weekly-audit.yml`. It stays off 
 
 Pull requests must pass `ci-gate`. That job needs the Windows and Linux tests, lint, coverage floor, package smoke, offline checks, docs lint, secret scan, offline OSV snapshot, workflow pin check and CodeQL. The committed ruleset names only `ci-gate`. Dependabot auto-merge waits for that check. A failed or skipped blocking job cannot merge. macOS check not done as of now (owner uses Windows).
 
+## How good is it, by the numbers
+
+Tamper detection rate `1`. Runtime dependencies `0`. Reproduce with `npm run bench`. Full table: [benchmarks](https://shahvatsalofficial.github.io/intentsutra-ai/benchmarks.html). Rival rows that did not run stay `NOT_RUN`.
+
 ## Honest limits
 
 Reviewer names are self-attested unless a signature checks. The tool does not run your tests. An audit PASS is not a certificate. Hindi and Gujarati are not in this release. A three-reader study was not run. Lighthouse and axe were not measured for this release. Three OS binaries, a published container digest and a Marketplace extension were not shipped.

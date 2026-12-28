@@ -51,6 +51,7 @@ jobs:
         with:
           node-version: '24'
       - run: node documents/build.mjs
+      - run: node scripts/gen-benchmarks.mjs
       - name: Fail if the build changed any committed file
         run: |
           git status --porcelain documents

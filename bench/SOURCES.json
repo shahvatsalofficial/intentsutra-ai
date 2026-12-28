@@ -1,0 +1,6 @@
+{
+  "samples": [
+    { "id": "team-invitations", "path": "fixtures/team-invitations.json", "license": "Apache-2.0", "note": "Shipped IntentSutra fixture" },
+    { "id": "audit-sample", "path": "docs/proof/audit-sample/audit-report.json", "license": "Apache-2.0", "note": "Proof pack sample" }
+  ]
+}

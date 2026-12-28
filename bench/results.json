@@ -1,0 +1,47 @@
+{
+  "tool": "intentsutra-ai",
+  "version": "0.10.1",
+  "date": "2026-12-15T00:00:00.000Z",
+  "seed": "20261122",
+  "linkDetection": {
+    "precision": 1,
+    "recall": 1,
+    "tp": 1,
+    "fp": 0,
+    "fn": 0
+  },
+  "staleEvidence": {
+    "precision": 1,
+    "recall": 1,
+    "tp": 1,
+    "fp": 0,
+    "fn": 0
+  },
+  "tamperDetectionRate": 1,
+  "falseAlarmRate": 0,
+  "installBytes": 379668,
+  "runtimeDependencies": 0,
+  "cleanAuditVerdict": "PASS",
+  "rivals": [
+    {
+      "name": "Doorstop",
+      "status": "NOT_RUN",
+      "reason": "CLI not installed in blocking CI"
+    },
+    {
+      "name": "StrictDoc",
+      "status": "NOT_RUN",
+      "reason": "CLI not installed in blocking CI"
+    },
+    {
+      "name": "OpenFastTrace",
+      "status": "NOT_RUN",
+      "reason": "CLI not installed in blocking CI"
+    },
+    {
+      "name": "ReqIF",
+      "status": "NOT_RUN",
+      "reason": "No rival ReqIF checker installed"
+    }
+  ]
+}

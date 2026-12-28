@@ -44,7 +44,11 @@
     "check:repo-settings": "node scripts/check-repo-settings.mjs",
     "apply:ruleset": "node scripts/apply-ruleset.mjs",
     "check:dependabot": "node scripts/check-dependabot.mjs",
-    "test:automerge": "node scripts/test-automerge-policy.mjs"
+    "test:automerge": "node scripts/test-automerge-policy.mjs",
+    "bench": "node scripts/bench.mjs",
+    "check:bench": "node scripts/check-bench.mjs",
+    "check:claims": "node scripts/check-claims.mjs",
+    "docs:benchmarks": "node scripts/gen-benchmarks.mjs"
   },
   "bin": {
     "intentsutra": "packages/cli/index.mjs",

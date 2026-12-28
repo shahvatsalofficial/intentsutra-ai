@@ -281,6 +281,28 @@ jobs:
       - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           category: /language:javascript-typescript
+  bench:
+    name: Offline benchmark gate
+    needs: [changes]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      INTENTSUTRA_TEST_DATE: '2026-12-15T00:00:00.000Z'
+      INTENTSUTRA_TEST_SEED: '20261122'
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: node scripts/bench.mjs
+      - run: node scripts/check-bench.mjs
+      - run: node scripts/check-claims.mjs
+      - run: node scripts/gen-benchmarks.mjs
   hygiene:
     name: PR title and CODEOWNERS
     needs: [changes]
@@ -330,7 +352,7 @@ jobs:
   ci-gate:
     name: ci-gate
     if: always()
-    needs: [changes, test, lint, coverage, package, offline, zero-deps, docs-lint, secrets-scan, reusable, secrets, osv, workflows, codeql, hygiene]
+    needs: [changes, test, lint, coverage, package, offline, zero-deps, docs-lint, secrets-scan, reusable, secrets, osv, workflows, codeql, hygiene, bench]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -345,6 +367,6 @@ jobs:
           node-version: '24'
       - name: Require every needed job to pass
         env:
-          CI_GATE_RESULTS: '{"test":"${{ needs.test.result }}","lint":"${{ needs.lint.result }}","coverage":"${{ needs.coverage.result }}","package":"${{ needs.package.result }}","offline":"${{ needs.offline.result }}","zero-deps":"${{ needs.zero-deps.result }}","docs-lint":"${{ needs.docs-lint.result }}","secrets-scan":"${{ needs.secrets-scan.result }}","reusable":"${{ needs.reusable.result }}","secrets":"${{ needs.secrets.result }}","osv":"${{ needs.osv.result }}","workflows":"${{ needs.workflows.result }}","codeql":"${{ needs.codeql.result }}","hygiene":"${{ needs.hygiene.result }}"}'
+          CI_GATE_RESULTS: '{"test":"${{ needs.test.result }}","lint":"${{ needs.lint.result }}","coverage":"${{ needs.coverage.result }}","package":"${{ needs.package.result }}","offline":"${{ needs.offline.result }}","zero-deps":"${{ needs.zero-deps.result }}","docs-lint":"${{ needs.docs-lint.result }}","secrets-scan":"${{ needs.secrets-scan.result }}","reusable":"${{ needs.reusable.result }}","secrets":"${{ needs.secrets.result }}","osv":"${{ needs.osv.result }}","workflows":"${{ needs.workflows.result }}","codeql":"${{ needs.codeql.result }}","hygiene":"${{ needs.hygiene.result }}","bench":"${{ needs.bench.result }}"}'
           CI_GATE_ALLOW_SKIP: ${{ needs.changes.outputs.docs_only == 'true' && 'test,lint,coverage,package,offline,zero-deps,secrets-scan,reusable,hygiene' || (github.event_name != 'pull_request' && 'hygiene' || '') }}
         run: node scripts/run-ci-gate.mjs
