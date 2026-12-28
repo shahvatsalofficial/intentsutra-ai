@@ -7,6 +7,7 @@ Plain-language list of the workflows. `ci-gate` is the one required check name. 
 | `brand.yml` | Brand and FAQ |
 | `ci.yml` | CI |
 | `codeql.yml` | CodeQL |
+| `dependabot-automerge.yml` | Dependabot automerge |
 | `intel-bundle.yml` | Intel bundle |
 | `pages.yml` | Pages |
 | `pr-title.yml` | PR title |

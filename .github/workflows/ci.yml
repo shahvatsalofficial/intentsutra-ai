@@ -254,6 +254,8 @@ jobs:
       - run: node scripts/check-codeowners.mjs
       - run: node scripts/check-ruleset.mjs
       - run: node scripts/check-repo-settings.mjs
+      - run: node scripts/check-dependabot.mjs
+      - run: node scripts/test-automerge-policy.mjs
   codeql:
     name: CodeQL javascript-typescript
     needs: [changes]
