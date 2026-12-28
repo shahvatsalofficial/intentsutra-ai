@@ -172,6 +172,7 @@
     "examples/reports/demo/traceability.json",
     "examples/reports/demo/traceability.md",
     "examples/workflows/weekly-audit.yml",
+    "fixtures/github-issues.json",
     "fixtures/github-repo.json",
     "fixtures/intel/bundle.json",
     "fixtures/intel/known-good/Dockerfile",

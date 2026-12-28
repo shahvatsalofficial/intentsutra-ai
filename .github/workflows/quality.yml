@@ -54,6 +54,8 @@ jobs:
       - run: node scripts/gen-benchmarks.mjs
       - run: node scripts/build-compare.mjs
       - run: node scripts/gen-aeo.mjs
+      - run: node scripts/build-flows.mjs
+      - run: node scripts/gen-gaps-page.mjs
       - run: node scripts/gen-site-pages.mjs
       - run: node scripts/gen-aieo.mjs
       - run: node scripts/gen-seo.mjs
@@ -70,6 +72,7 @@ jobs:
       - run: node scripts/check-launch.mjs
       - run: npm run demo
       - run: npm run doctor
+      - run: node scripts/check-site-pack.mjs
       - name: Fail if the build changed any committed file
         run: |
           git status --porcelain documents

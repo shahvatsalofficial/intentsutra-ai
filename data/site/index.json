@@ -1,0 +1,8 @@
+{
+  "gaps": "data/gaps.json",
+  "flows": "flows",
+  "scenarios": "data/scenarios.json",
+  "faq": "docs/faq.json",
+  "benchmark": "bench/results.json",
+  "compare": "data/compare.json"
+}

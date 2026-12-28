@@ -66,7 +66,10 @@
     "apply:repo-metadata": "node scripts/apply-repo-metadata.mjs",
     "check:readme": "node scripts/check-readme.mjs",
     "check:release-notes": "node scripts/check-release-notes.mjs",
-    "check:launch": "node scripts/check-launch.mjs"
+    "check:launch": "node scripts/check-launch.mjs",
+    "docs:flows": "node scripts/build-flows.mjs",
+    "docs:gaps": "node scripts/gen-gaps-page.mjs",
+    "check:site-pack": "node scripts/check-site-pack.mjs"
   },
   "bin": {
     "intentsutra": "packages/cli/index.mjs",

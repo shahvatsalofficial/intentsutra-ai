@@ -56,6 +56,10 @@ const comparePage = spawnSync(process.execPath, [join(ROOT, 'scripts/build-compa
 if (comparePage.status !== 0) errors.push(`compare page generate failed\n${comparePage.stderr || comparePage.stdout}`);
 const aeoGen = spawnSync(process.execPath, [join(ROOT, 'scripts/gen-aeo.mjs')], { cwd: ROOT, encoding: 'utf8' });
 if (aeoGen.status !== 0) errors.push(`aeo generate failed\n${aeoGen.stderr || aeoGen.stdout}`);
+const flowBuild = spawnSync(process.execPath, [join(ROOT, 'scripts/build-flows.mjs')], { cwd: ROOT, encoding: 'utf8' });
+if (flowBuild.status !== 0) errors.push(`flow build failed\n${flowBuild.stderr || flowBuild.stdout}`);
+const gapsPage = spawnSync(process.execPath, [join(ROOT, 'scripts/gen-gaps-page.mjs')], { cwd: ROOT, encoding: 'utf8' });
+if (gapsPage.status !== 0) errors.push(`gaps page failed\n${gapsPage.stderr || gapsPage.stdout}`);
 const sitePages = spawnSync(process.execPath, [join(ROOT, 'scripts/gen-site-pages.mjs')], { cwd: ROOT, encoding: 'utf8' });
 if (sitePages.status !== 0) errors.push(`site pages generate failed\n${sitePages.stderr || sitePages.stdout}`);
 const pagesCheck = spawnSync(process.execPath, [join(ROOT, 'scripts/check-pages.mjs'), '--skip-build'], { cwd: ROOT, encoding: 'utf8' });
@@ -80,5 +84,7 @@ const metaCheck = spawnSync(process.execPath, [join(ROOT, 'scripts/check-repo-me
 if (metaCheck.status !== 0) errors.push(`repo-metadata check failed\n${metaCheck.stderr || metaCheck.stdout}`);
 const launchCheck = spawnSync(process.execPath, [join(ROOT, 'scripts/check-launch.mjs')], { cwd: ROOT, encoding: 'utf8' });
 if (launchCheck.status !== 0) errors.push(`launch check failed\n${launchCheck.stderr || launchCheck.stdout}`);
+const packCheck = spawnSync(process.execPath, [join(ROOT, 'scripts/check-site-pack.mjs')], { cwd: ROOT, encoding: 'utf8' });
+if (packCheck.status !== 0) errors.push(`site-pack check failed\n${packCheck.stderr || packCheck.stdout}`);
 
 fail(errors, `docs-lint ok: ${agents} agents, ${skills} skills, ${commands.length} commands`);

@@ -39,6 +39,7 @@ What: Local-first CLI that records requirement revisions, human approvals and ha
 - [Report playground · IntentSutra AI](https://shahvatsalofficial.github.io/intentsutra-ai/playground.html)
 - [Sample audit report](https://shahvatsalofficial.github.io/intentsutra-ai/samples/audit/audit-report.html)
 - [Forged sample audit report](https://shahvatsalofficial.github.io/intentsutra-ai/samples/audit-forged/audit-report.html)
+- [IntentSutra gaps and flows](https://shahvatsalofficial.github.io/intentsutra-ai/gaps.html)
 - [What is IntentSutra? · IntentSutra](https://shahvatsalofficial.github.io/intentsutra-ai/faq-what.html)
 - [Is it free? · IntentSutra](https://shahvatsalofficial.github.io/intentsutra-ai/faq-free.html)
 - [Does it work offline? · IntentSutra](https://shahvatsalofficial.github.io/intentsutra-ai/faq-offline.html)
