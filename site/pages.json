@@ -14,6 +14,7 @@
     {"id": "executive-summary", "path": "01-executive-summary.html", "title": "Executive Summary · IntentSutra AI", "description": "What IntentSutra AI is, the problem it solves, and the evidence that it works.", "owner": "OSC-1970", "menu": false},
     {"id": "user-guide", "path": "05-user-guide.html", "title": "User Guide · IntentSutra AI", "description": "Walk-through from import to a sealed audit report.", "owner": "OSC-1970", "menu": false},
     {"id": "scenarios", "path": "14-real-world-scenarios.html", "title": "Real-World Scenarios · IntentSutra AI", "description": "Situations product teams recognise, each as a flowchart.", "owner": "OSC-1970", "menu": false},
+
     {"id": "functional-spec", "path": "02-functional-specification.html", "title": "Functional Specification · IntentSutra AI", "description": "Scope, personas, numbered requirements and exit codes.", "owner": "OSC-1970", "menu": false},
     {"id": "technical-reference", "path": "04-technical-reference.html", "title": "Technical Reference · IntentSutra AI", "description": "Install, every command and flag, data files and error codes.", "owner": "OSC-1970", "menu": false},
     {"id": "rules", "path": "07-rules-and-evidence.html", "title": "Rules and Evidence Model · IntentSutra AI", "description": "Ten rules, evidence kinds, trust labels and twenty audit checks.", "owner": "OSC-1970", "menu": false},

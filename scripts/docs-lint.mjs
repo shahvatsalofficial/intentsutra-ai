@@ -68,7 +68,11 @@ const aeoCheck = spawnSync(process.execPath, [join(ROOT, 'scripts/check-aeo.mjs'
 if (aeoCheck.status !== 0) errors.push(`aeo check failed\n${aeoCheck.stderr || aeoCheck.stdout}`);
 const aieoGen = spawnSync(process.execPath, [join(ROOT, 'scripts/gen-aieo.mjs')], { cwd: ROOT, encoding: 'utf8' });
 if (aieoGen.status !== 0) errors.push(`aieo generate failed\n${aieoGen.stderr || aieoGen.stdout}`);
+const seoGen = spawnSync(process.execPath, [join(ROOT, 'scripts/gen-seo.mjs')], { cwd: ROOT, encoding: 'utf8' });
+if (seoGen.status !== 0) errors.push(`seo generate failed\n${seoGen.stderr || seoGen.stdout}`);
 const aieoCheck = spawnSync(process.execPath, [join(ROOT, 'scripts/check-aieo.mjs')], { cwd: ROOT, encoding: 'utf8' });
 if (aieoCheck.status !== 0) errors.push(`aieo check failed\n${aieoCheck.stderr || aieoCheck.stdout}`);
+const seoCheck = spawnSync(process.execPath, [join(ROOT, 'scripts/check-seo.mjs')], { cwd: ROOT, encoding: 'utf8' });
+if (seoCheck.status !== 0) errors.push(`seo check failed\n${seoCheck.stderr || seoCheck.stdout}`);
 
 fail(errors, `docs-lint ok: ${agents} agents, ${skills} skills, ${commands.length} commands`);

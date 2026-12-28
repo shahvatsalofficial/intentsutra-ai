@@ -28,7 +28,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          node -e "console.log('report-only: live link check, Lighthouse, latest-Node canary and dependency freshness are not blocking')"
+          node -e "console.log('report-only: live link check, Lighthouse on the deployed Pages URL, Search Console coverage, latest-Node canary and dependency freshness are not blocking')"
           node scripts/check-repo-settings.mjs --live
           gh issue list --search "IntentSutra report-only nightly" --limit 1
         continue-on-error: true

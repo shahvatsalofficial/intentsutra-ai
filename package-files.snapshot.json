@@ -142,6 +142,7 @@
     "docs/proof/fuzz-results.json",
     "docs/proof/test-run.tap",
     "docs/seo/ai-bots.md",
+    "docs/seo/manual-settings.md",
     "editors/vscode/extension.js",
     "editors/vscode/package.json",
     "examples/interop/doorstop/REQ-LOGIN.yml",

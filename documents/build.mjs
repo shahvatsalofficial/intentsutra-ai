@@ -277,7 +277,7 @@ fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 fs.mkdirSync(path.join(HERE, 'md-rendered'), {recursive: true});
 for (const p of pages) fs.writeFileSync(path.join(HERE, 'md-rendered', p.slug + '.md'), p.raw);
 fs.writeFileSync(path.join(HERE, 'README.md'), `# IntentSutra AI — documents\n\nDocumentation website and Markdown set for **IntentSutra AI ${V}**.\n\n- Website source: \`md/\` (Markdown) built by \`build.mjs\` into \`html/\` (Auto, Light, Dark, Mix)\n- Rendered Markdown with real numbers: \`md-rendered/\`\n- Proof copied beside the pages: \`html/test-results/\`, \`html/samples/\`\n- Rebuild: \`npm run proof && npm run docs:build\`\n\nLive: ${SITE}/ · Repository: ${GH}\n`);
-for (const script of ['scripts/render-architecture.mjs', 'scripts/gen-benchmarks.mjs', 'scripts/build-compare.mjs', 'scripts/gen-aeo.mjs', 'scripts/gen-site-pages.mjs', 'scripts/gen-aieo.mjs']) {
+for (const script of ['scripts/render-architecture.mjs', 'scripts/gen-benchmarks.mjs', 'scripts/build-compare.mjs', 'scripts/gen-aeo.mjs', 'scripts/gen-site-pages.mjs', 'scripts/gen-aieo.mjs', 'scripts/gen-seo.mjs']) {
   const ran = spawnSync(process.execPath, [path.join(PROJECT, script)], {cwd: PROJECT, encoding: 'utf8'});
   if (ran.status !== 0) throw new Error(`${script} failed: ${ran.stderr || ran.stdout}`);
 }
