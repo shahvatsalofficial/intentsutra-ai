@@ -74,5 +74,9 @@ const aieoCheck = spawnSync(process.execPath, [join(ROOT, 'scripts/check-aieo.mj
 if (aieoCheck.status !== 0) errors.push(`aieo check failed\n${aieoCheck.stderr || aieoCheck.stdout}`);
 const seoCheck = spawnSync(process.execPath, [join(ROOT, 'scripts/check-seo.mjs')], { cwd: ROOT, encoding: 'utf8' });
 if (seoCheck.status !== 0) errors.push(`seo check failed\n${seoCheck.stderr || seoCheck.stdout}`);
+const readmeCheck = spawnSync(process.execPath, [join(ROOT, 'scripts/check-readme.mjs')], { cwd: ROOT, encoding: 'utf8' });
+if (readmeCheck.status !== 0) errors.push(`readme check failed\n${readmeCheck.stderr || readmeCheck.stdout}`);
+const metaCheck = spawnSync(process.execPath, [join(ROOT, 'scripts/check-repo-metadata.mjs')], { cwd: ROOT, encoding: 'utf8' });
+if (metaCheck.status !== 0) errors.push(`repo-metadata check failed\n${metaCheck.stderr || metaCheck.stdout}`);
 
 fail(errors, `docs-lint ok: ${agents} agents, ${skills} skills, ${commands.length} commands`);

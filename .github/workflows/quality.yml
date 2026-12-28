@@ -63,6 +63,10 @@ jobs:
       - run: node scripts/check-aeo.mjs
       - run: node scripts/check-aieo.mjs
       - run: node scripts/check-seo.mjs
+      - run: node scripts/check-readme.mjs
+      - run: node scripts/check-repo-metadata.mjs
+      - run: node scripts/apply-repo-metadata.mjs
+      - run: node scripts/check-release-notes.mjs --fixture
       - name: Fail if the build changed any committed file
         run: |
           git status --porcelain documents

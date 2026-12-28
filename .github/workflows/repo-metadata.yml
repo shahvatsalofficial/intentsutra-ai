@@ -1,0 +1,38 @@
+name: Repo metadata report
+
+on:
+  schedule:
+    - cron: "41 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: repo-metadata-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  drift:
+    name: Live repo metadata report
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Compare live repo with the metadata file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        continue-on-error: true
+        run: |
+          node scripts/check-repo-metadata.mjs
+          gh api repos/shahvatsalofficial/intentsutra-ai --jq "{description,homepage,topics}"
+          gh api repos/shahvatsalofficial/intentsutra-ai/community/profile --jq .health_percentage

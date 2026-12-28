@@ -1,0 +1,18 @@
+{
+  "about": "Offline requirements traceability CLI. Records requirement revisions, human approvals and hashed evidence.",
+  "homepage": "https://shahvatsalofficial.github.io/intentsutra-ai/",
+  "topics": [
+    "requirements-traceability",
+    "requirements",
+    "traceability-matrix",
+    "offline",
+    "audit-trail",
+    "human-approval",
+    "evidence",
+    "cli",
+    "local-first",
+    "nodejs",
+    "apache-2",
+    "github-pages"
+  ]
+}

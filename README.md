@@ -5,7 +5,19 @@
   </picture>
 </p>
 
-<h1 align="center">Know exactly what was agreed, who approved it, and what proves it.</h1>
+<h1 align="center">IntentSutra AI: requirements traceability</h1>
+
+IntentSutra AI records requirement revisions, human approvals and hashed evidence. It is for product owners, QA, release managers and auditors. You get a sealed audit report that says what was checked.
+
+Install: `npx intentsutra-ai doctor`
+
+![IntentSutra demo](docs/brand/demo.svg)
+
+[![npm](https://img.shields.io/npm/v/intentsutra-ai)](https://www.npmjs.com/package/intentsutra-ai) [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
+## Contents
+
+[Facts](#facts) · [FAQ](#faq) · [Compare](https://shahvatsalofficial.github.io/intentsutra-ai/compare.html) · [Benchmarks](https://shahvatsalofficial.github.io/intentsutra-ai/benchmarks.html)
 
 ## Facts
 

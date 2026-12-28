@@ -61,7 +61,11 @@
     "check:aieo": "node scripts/check-aieo.mjs",
     "score:visibility": "node scripts/score-ai-visibility.mjs",
     "docs:seo": "node scripts/gen-seo.mjs",
-    "check:seo": "node scripts/check-seo.mjs"
+    "check:seo": "node scripts/check-seo.mjs",
+    "check:repo-metadata": "node scripts/check-repo-metadata.mjs",
+    "apply:repo-metadata": "node scripts/apply-repo-metadata.mjs",
+    "check:readme": "node scripts/check-readme.mjs",
+    "check:release-notes": "node scripts/check-release-notes.mjs"
   },
   "bin": {
     "intentsutra": "packages/cli/index.mjs",
