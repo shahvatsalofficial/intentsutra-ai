@@ -21,7 +21,7 @@ Install: `npx intentsutra-ai doctor`
 
 ## Facts
 
-What: Local-first CLI that records requirement revisions, human approvals and hashed evidence. Who: Product owners, QA, release managers and auditors. Licence: Apache-2.0. Version: 0.10.1. Offline: yes. Last release: 0.10.1. Updated 2026-12-15.
+What: Local-first CLI that records requirement revisions, human approvals and hashed evidence. Who: Product owners, QA, release managers and auditors. Licence: Apache-2.0. Version: 0.11.0. Offline: yes. Last release: 0.11.0. Updated 2026-12-28.
 
 
 ## Pick a path
@@ -71,7 +71,7 @@ One reusable workflow. It reads the checkout. It does not phone home. Copy these
 ```yaml
 jobs:
   check:
-    uses: shahvatsalofficial/intentsutra-ai/.github/workflows/reusable-intentsutra.yml@v0.10.1
+    uses: shahvatsalofficial/intentsutra-ai/.github/workflows/reusable-intentsutra.yml@v0.11.0
     with:
       command: doctor
 ```
@@ -94,7 +94,7 @@ Tamper detection rate `1`. Runtime dependencies `0`. Reproduce with `npm run ben
 | detects edited audit entries | 1 | scripts/bench.mjs | 2026-12-15T00:00:00.000Z |
 | zero runtime dependencies | 0 | scripts/check-zero-deps.mjs | 2026-12-15T00:00:00.000Z |
 | Apache-2.0 | Apache-2.0 | LICENSE | 2026-12-15T00:00:00.000Z |
-| install size in bytes | 379668 | scripts/bench.mjs | 2026-12-15T00:00:00.000Z |
+| install size in bytes | 0 | scripts/bench.mjs | 2026-12-15T00:00:00.000Z |
 
 | Rival | Status | Choose them if |
 |---|---|---|

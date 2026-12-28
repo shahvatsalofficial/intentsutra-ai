@@ -6,7 +6,7 @@ This file is the shared memory of the repository. Tool-private memory is not vis
 
 | Item | State on 2026-12-28 |
 |---|---|
-| Version in this tree | `0.10.1` (action pins only; commands unchanged from 0.10.0). Confirm what npm and GitHub show with `npm view intentsutra-ai dist-tags.latest` and `gh release list` before saying it is published |
+| Version in this tree | `0.11.0` (OSC-1833 CI gate, docs, bench, compare, launch kit). Confirm what npm and GitHub show with `npm view intentsutra-ai dist-tags.latest` and `gh release list` before saying it is published |
 | Docs site | live at https://shahvatsalofficial.github.io/intentsutra-ai/ |
 | `main` protection | on. Required checks still the six names until `ci-gate` has gone green on `main`. Branch `feat/osc-1833` adds `ci-gate`. macOS is out of the CI matrix. macOS check not done as of now (owner uses Windows). |
 | Release rule | one JIRA epic, one version. Do not ship a second epic in the same tag |

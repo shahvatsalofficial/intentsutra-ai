@@ -27,7 +27,7 @@ if (!pkg.description.includes('21 agent roles') || agents !== 21) errors.push(`a
 if (!pkg.description.includes('26 portable skills') || skills !== 26) errors.push(`skill count drift: files=${skills}`);
 if (!readme.includes('How this repo protects itself')) errors.push('README missing How this repo protects itself');
 if (!readme.includes('ci-gate')) errors.push('README protect section must name ci-gate');
-if (!status.includes(pkg.version) && !status.includes('0.10.1') && !status.includes(pkg.version)) {
+if (!status.includes(pkg.version)) {
   errors.push('STATUS.md missing package version');
 }
 if (!llms.includes('IntentSutra')) errors.push('llms.txt missing product name');

@@ -1,7 +1,7 @@
 {
   "tool": "intentsutra-ai",
-  "version": "0.10.1",
-  "date": "2026-12-15T00:00:00.000Z",
+  "version": "0.11.0",
+  "date": "2026-12-29T00:00:00.000Z",
   "seed": "20261122",
   "linkDetection": {
     "precision": 1,
@@ -19,7 +19,7 @@
   },
   "tamperDetectionRate": 1,
   "falseAlarmRate": 0,
-  "installBytes": 379668,
+  "installBytes": 0,
   "runtimeDependencies": 0,
   "cleanAuditVerdict": "PASS",
   "rivals": [

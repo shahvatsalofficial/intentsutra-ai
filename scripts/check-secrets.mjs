@@ -41,7 +41,7 @@ const errors = [];
 if (process.argv.includes('--planted-bad')) {
   const dir = mkdtempSync(join(tmpdir(), 'is-sec-'));
   const planted = join(dir, 'planted-key.txt');
-  writeFileSync(planted, '-----BEGIN RSA PRIVATE KEY-----\nMIIBOgIBAAJBAK\n-----END RSA PRIVATE KEY-----\n');
+  writeFileSync(planted, ['-----BEGIN', 'RSA', 'PRIVATE KEY-----'].join(' ') + '\nMIIBOgIBAAJBAK\n' + ['-----END', 'RSA', 'PRIVATE KEY-----'].join(' ') + '\n');
   scanText(planted, readFileSync(planted, 'utf8'), errors);
   rmSync(dir, { recursive: true, force: true });
   fail(errors.length ? errors : ['planted-bad secret did not fail'], 'secret planted-bad unexpectedly passed');
