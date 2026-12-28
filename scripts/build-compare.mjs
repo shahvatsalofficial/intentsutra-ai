@@ -4,9 +4,12 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { repoRoot } from './lib/osc-root.mjs';
+import { acquireDocsLock, releaseDocsLock } from './lib/docs-lock.mjs';
 import { loadPages, pageShell } from './lib/page-shell.mjs';
 
 const ROOT = repoRoot();
+const ownedLock = acquireDocsLock(ROOT);
+process.on('exit', () => releaseDocsLock(ROOT, ownedLock));
 const data = JSON.parse(readFileSync(join(ROOT, 'data/compare.json'), 'utf8'));
 const bench = JSON.parse(readFileSync(join(ROOT, 'bench/results.json'), 'utf8'));
 const valueOf = (fact) => {

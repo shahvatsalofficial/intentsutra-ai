@@ -126,7 +126,7 @@ jobs:
         with:
           node-version: '24'
       - run: node scripts/check-coverage-floor.mjs
-      - run: node --test --experimental-test-coverage --test-coverage-include="packages/**" --test-coverage-lines=90 --test-coverage-branches=80 --test-coverage-functions=90 tests/*.test.mjs
+      - run: node --test --test-concurrency=1 --experimental-test-coverage --test-coverage-include="packages/**" --test-coverage-lines=90 --test-coverage-branches=80 --test-coverage-functions=90 tests/*.test.mjs
   package:
     name: Package smoke and contents lock
     needs: [changes]

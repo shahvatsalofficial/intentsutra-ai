@@ -34,7 +34,7 @@ jobs:
         with:
           node-version: '24'
       # Floors sit a few points under the measured values; raise them as coverage grows.
-      - run: node --test --experimental-test-coverage --test-coverage-include="packages/**" --test-coverage-lines=90 --test-coverage-branches=80 --test-coverage-functions=90 tests/*.test.mjs
+      - run: node --test --test-concurrency=1 --experimental-test-coverage --test-coverage-include="packages/**" --test-coverage-lines=90 --test-coverage-branches=80 --test-coverage-functions=90 tests/*.test.mjs
 
   docs:
     name: Committed docs site matches its sources
@@ -61,6 +61,7 @@ jobs:
       - run: node scripts/gen-seo.mjs
       - run: node scripts/check-pages.mjs --skip-build
       - run: node scripts/render-architecture.mjs
+      - run: node scripts/gen-site-pages.mjs --index-only
       - run: node scripts/check-architecture.mjs
       - run: node scripts/check-aeo.mjs
       - run: node scripts/check-aieo.mjs

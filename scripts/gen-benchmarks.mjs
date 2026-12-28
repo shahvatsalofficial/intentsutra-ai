@@ -4,9 +4,12 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { repoRoot } from './lib/osc-root.mjs';
+import { acquireDocsLock, releaseDocsLock } from './lib/docs-lock.mjs';
 import { loadPages, pageShell } from './lib/page-shell.mjs';
 
 const ROOT = repoRoot();
+const ownedLock = acquireDocsLock(ROOT);
+process.on('exit', () => releaseDocsLock(ROOT, ownedLock));
 const r = JSON.parse(readFileSync(join(ROOT, 'bench/results.json'), 'utf8'));
 const pages = loadPages(ROOT);
 const meta = pages.find((p) => p.id === 'benchmarks');

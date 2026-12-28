@@ -4,9 +4,12 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { repoRoot } from './lib/osc-root.mjs';
+import { acquireDocsLock, releaseDocsLock } from './lib/docs-lock.mjs';
 import { loadPages } from './lib/page-shell.mjs';
 
 const ROOT = repoRoot();
+const ownedLock = acquireDocsLock(ROOT);
+process.on('exit', () => releaseDocsLock(ROOT, ownedLock));
 const HTML = join(ROOT, 'documents/html');
 const SITE = 'https://shahvatsalofficial.github.io/intentsutra-ai';
 const status = JSON.parse(readFileSync(join(ROOT, 'data/status.json'), 'utf8'));

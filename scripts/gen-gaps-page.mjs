@@ -4,9 +4,12 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { repoRoot } from './lib/osc-root.mjs';
+import { acquireDocsLock, releaseDocsLock } from './lib/docs-lock.mjs';
 import { loadPages, pageShell } from './lib/page-shell.mjs';
 
 const ROOT = repoRoot();
+const ownedLock = acquireDocsLock(ROOT);
+process.on('exit', () => releaseDocsLock(ROOT, ownedLock));
 const pages = loadPages(ROOT);
 const gaps = JSON.parse(readFileSync(join(ROOT, 'data/gaps.json'), 'utf8')).gaps;
 const flows = ['how-it-works', 'architecture', 'setup', 'ci-use', 'results'];

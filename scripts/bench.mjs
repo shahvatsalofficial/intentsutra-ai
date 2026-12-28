@@ -3,9 +3,9 @@
 // Copyright 2026 Vatsal Shah
 // Offline benchmark. Writes bench/results.json. Rivals that cannot run are NOT_RUN.
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, statSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { repoRoot } from './lib/osc-root.mjs';
 import { init, ingest, link } from '../packages/core/registry.mjs';
 import { verifyAudit } from '../packages/core/audit.mjs';
@@ -91,13 +91,30 @@ try {
 }
 rmSync(staleDir, { recursive: true, force: true });
 
-const pack = spawnSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: ROOT, encoding: 'utf8', shell: process.platform === 'win32' });
+function npmCli() {
+  const candidates = [
+    join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js'),
+    join(dirname(process.execPath), '..', 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js'),
+  ];
+  return candidates.find((file) => existsSync(file)) || '';
+}
+const npmCliPath = npmCli();
+const pack = npmCliPath
+  ? spawnSync(process.execPath, [npmCliPath, 'pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: ROOT, encoding: 'utf8' })
+  : spawnSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: ROOT, encoding: 'utf8', shell: process.platform === 'win32' });
 let installBytes = 0;
 try {
-  const parsed = JSON.parse(pack.stdout);
-  installBytes = parsed[0]?.size || parsed[0]?.unpackedSize || 0;
+  const raw = String(pack.stdout || '');
+  const start = raw.indexOf('[') >= 0 ? raw.indexOf('[') : raw.indexOf('{');
+  const parsed = JSON.parse(start >= 0 ? raw.slice(start) : raw);
+  const row = Array.isArray(parsed) ? parsed[0] : parsed;
+  installBytes = Number(row?.size || row?.unpackedSize || 0);
 } catch {
-  installBytes = statSync(join(ROOT, 'package.json')).size;
+  installBytes = 0;
+}
+if (!Number.isInteger(installBytes) || installBytes < 1) {
+  console.error('bench: npm pack size missing');
+  process.exit(1);
 }
 const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
 const depCount = Object.keys(pkg.dependencies || {}).length;

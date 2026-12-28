@@ -19,7 +19,7 @@
   },
   "tamperDetectionRate": 1,
   "falseAlarmRate": 0,
-  "installBytes": 0,
+  "installBytes": 392498,
   "runtimeDependencies": 0,
   "cleanAuditVerdict": "PASS",
   "rivals": [

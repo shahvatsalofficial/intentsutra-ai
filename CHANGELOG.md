@@ -6,6 +6,7 @@
 - **Security pack.** CodeQL, dependency review, OSV offline snapshot, secret scan, actionlint, zizmor, pinned actions, harden-runner, Scorecard, provenance, and SBOM.
 - **Docs and discovery.** Pages site map, architecture page, AEO FAQ, `llms.txt` / `llms-full.txt`, Pages SEO, repo SEO, launch kit, public bench, compare page, and website data pack (`gaps.json`, flows, scenarios).
 - **Policy files.** Ruleset and Dependabot automerge live in the repo. Live ruleset apply is an owner step after `ci-gate` is green on `main`.
+- **Docs rebuild.** Generated pages keep `rel=alternate`. The search index is written after the last HTML generator. Parallel docs tests take the docs lock.
 
 ### Limits
 Rival tools Doorstop, StrictDoc, OpenFastTrace, and ReqIF stay `NOT_RUN`. Lighthouse and axe were not measured. The weekly example still does not run in this repository. shahvatsal.com was not updated. No container digest, no three-OS binaries, and no Marketplace publish. Gold is not claimed.

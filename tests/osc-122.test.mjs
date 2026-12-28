@@ -19,6 +19,12 @@ test('clean AIEO set exits 0', () => {
   assert.ok(readFileSync(path.join(root, 'README.md'), 'utf8').split(/\r?\n/).length < 120);
 });
 
+test('AEO rewrite keeps rel=alternate on FAQ pages', () => {
+  assert.equal(run('scripts/gen-aeo.mjs').status, 0);
+  const html = readFileSync(path.join(root, 'documents/html/faq-approve.html'), 'utf8');
+  assert.match(html, /rel="alternate"/);
+});
+
 test('planted-bad hand-edited llms, missing mirror or unknown command exits 1', () => {
   assert.equal(run('scripts/check-aieo.mjs', ['--planted-bad']).status, 1);
   assert.equal(run('scripts/check-aieo.mjs', ['--planted-bad', '--mirror']).status, 1);

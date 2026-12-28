@@ -5,13 +5,34 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { repoRoot } from './lib/osc-root.mjs';
+import { acquireDocsLock, releaseDocsLock } from './lib/docs-lock.mjs';
 import { loadPages, mdToSimpleHtml, menuHtml, pageShell } from './lib/page-shell.mjs';
 
 const ROOT = repoRoot();
+const ownedLock = acquireDocsLock(ROOT);
+process.on('exit', () => releaseDocsLock(ROOT, ownedLock));
 const HTML = join(ROOT, 'documents/html');
 const SITE = 'https://shahvatsalofficial.github.io/intentsutra-ai';
 const pages = loadPages(ROOT);
 const byId = Object.fromEntries(pages.map((p) => [p.id, p]));
+
+function writeSearchIndex() {
+  const index = [];
+  for (const p of pages) {
+    const file = join(HTML, p.path);
+    if (!existsSync(file)) continue;
+    const html = readFileSync(file, 'utf8');
+    const text = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 2500);
+    index.push({ t: p.title, u: p.path, x: text });
+  }
+  writeFileSync(join(HTML, 'search-index.json'), `${JSON.stringify(index)}\n`);
+}
+
+if (process.argv.includes('--index-only')) {
+  writeSearchIndex();
+  console.log(`search index: ${pages.length} pages`);
+  process.exit(0);
+}
 
 function writePage(id, body) {
   const p = byId[id];
@@ -44,15 +65,7 @@ const sitemapPages = pages.filter((p) => p.path !== '404.html');
 writeFileSync(join(HTML, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemapPages.map((p) => `<url><loc>${p.path === 'index.html' ? `${SITE}/` : `${SITE}/${p.path}`}</loc></url>`).join('')}</urlset>\n`);
 writeFileSync(join(HTML, 'robots.txt'), `User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: Claude-SearchBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
-const index = [];
-for (const p of pages) {
-  const file = join(HTML, p.path);
-  if (!existsSync(file)) continue;
-  const html = readFileSync(file, 'utf8');
-  const text = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 2500);
-  index.push({ t: p.title, u: p.path, x: text });
-}
-writeFileSync(join(HTML, 'search-index.json'), `${JSON.stringify(index)}\n`);
+writeSearchIndex();
 
 function walkHtml(dir, acc = []) {
   for (const name of readdirSync(dir, { withFileTypes: true })) {
