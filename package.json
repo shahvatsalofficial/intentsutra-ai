@@ -39,7 +39,10 @@
     "check:workflows": "node scripts/check-workflows.mjs",
     "check:pr-title": "node scripts/check-pr-title.mjs",
     "check:codeowners": "node scripts/check-codeowners.mjs",
-    "docs:ci": "node scripts/gen-ci-docs.mjs"
+    "docs:ci": "node scripts/gen-ci-docs.mjs",
+    "check:ruleset": "node scripts/check-ruleset.mjs",
+    "check:repo-settings": "node scripts/check-repo-settings.mjs",
+    "apply:ruleset": "node scripts/apply-ruleset.mjs"
   },
   "bin": {
     "intentsutra": "packages/cli/index.mjs",

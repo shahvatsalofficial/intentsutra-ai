@@ -15,4 +15,5 @@ export function fail(errors, okMessage) {
     process.exit(1);
   }
   console.log(okMessage);
+  process.exit(0);
 }

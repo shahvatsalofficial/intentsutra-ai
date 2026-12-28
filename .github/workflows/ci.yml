@@ -252,6 +252,8 @@ jobs:
           node-version: '24'
       - run: node scripts/check-workflows.mjs
       - run: node scripts/check-codeowners.mjs
+      - run: node scripts/check-ruleset.mjs
+      - run: node scripts/check-repo-settings.mjs
   codeql:
     name: CodeQL javascript-typescript
     needs: [changes]

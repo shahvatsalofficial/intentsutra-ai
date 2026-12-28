@@ -143,6 +143,7 @@
     "fixtures/intel/known-good/postgres.conf",
     "fixtures/intel/known-good/redis.conf",
     "fixtures/osv/snapshot.json",
+    "fixtures/repo-settings.json",
     "fixtures/rough-request.md",
     "fixtures/team-invitations.json",
     "fixtures/trust/diff-expected.json",
