@@ -1,6 +1,6 @@
 # Launch kit
 
-I built IntentSutra AI. These texts are drafts. Posting is an owner step.
+I built IntentSutra AI. `github.md` is posted in the repository Discussions. The other texts are ready to post. Posting on other sites is an owner step.
 
 Ethics: no bought stars, no star-for-star, no vote rings, no fake accounts.
 

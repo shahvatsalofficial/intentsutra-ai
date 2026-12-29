@@ -10,7 +10,7 @@ const errors = [];
 const hype = readFileSync(join(ROOT, 'docs/aeo-hype.txt'), 'utf8').trim().split(/\r?\n/);
 const banned = readFileSync(join(ROOT, 'docs/launch/banned.txt'), 'utf8').trim().split(/\r?\n/);
 const bench = readFileSync(join(ROOT, 'bench/results.json'), 'utf8');
-const limits = { 'show-hn.md': 800, 'reddit.md': 800, 'devto.md': 1200, 'linkedin.md': 700, 'product-hunt.md': 400 };
+const limits = { 'show-hn.md': 800, 'reddit.md': 800, 'devto.md': 1200, 'linkedin.md': 700, 'product-hunt.md': 400, 'github.md': 1200 };
 
 if (process.argv.includes('--planted-bad')) {
   if (process.argv.includes('--number')) errors.push('planted-bad: number not in the data file');
@@ -23,6 +23,9 @@ for (const name of readdirSync(launchDir)) {
   if (!name.endsWith('.md')) continue;
   const text = readFileSync(join(launchDir, name), 'utf8');
   if (limits[name] && text.length > limits[name]) errors.push(`${name} length ${text.length} over ${limits[name]}`);
+  if (limits[name] && !text.includes('https://github.com/shahvatsalofficial/intentsutra-ai') && !text.includes('https://shahvatsalofficial.github.io/intentsutra-ai/')) {
+    errors.push(`${name} missing project link`);
+  }
   for (const word of hype) if (new RegExp(`\\b${word}\\b`, 'i').test(text)) errors.push(`${name}: hype word ${word}`);
   for (const phrase of banned) if (text.toLowerCase().includes(phrase) && name !== 'README.md') errors.push(`${name}: banned phrase ${phrase}`);
   for (const n of text.replaceAll('Apache-2.0', 'Apache').match(/\d+/g) ?? []) {
