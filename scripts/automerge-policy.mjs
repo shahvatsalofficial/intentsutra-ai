@@ -13,14 +13,19 @@ export function mapUpdateType(raw) {
   return s || 'unknown';
 }
 
-export function allowAutomerge({ actor, updateType, depType, files, checksGreen, automergeEnabled, state }) {
+const MANIFESTS = new Set(['package.json', 'package-lock.json']);
+const WORKFLOW_FILE = /^\.github\/workflows\/[A-Za-z0-9._-]+\.ya?ml$/;
+
+export function allowAutomerge({ actor, sender, updateType, depType, files, checksGreen, automergeEnabled, state }) {
   if (state === 'merged' || state === 'closed') return false;
   if (automergeEnabled === false) return false;
   if (actor !== 'dependabot[bot]') return false;
+  if (sender !== undefined && sender !== 'dependabot[bot]') return false;
   if (!checksGreen) return false;
   const kind = mapUpdateType(updateType);
   if (kind === 'major' || kind === 'new' || kind === 'unknown') return false;
-  const allowed = (files ?? []).every((f) => /(^|\/)(package\.json|package-lock\.json)$/.test(f) || f.startsWith('.github/'));
+  const list = files ?? [];
+  const allowed = list.length > 0 && list.every((f) => MANIFESTS.has(f) || WORKFLOW_FILE.test(f));
   if (!allowed) return false;
   if (depType === 'runtime' && kind !== 'patch' && kind !== 'security') return false;
   return kind === 'patch' || kind === 'minor' || kind === 'security';
@@ -32,6 +37,9 @@ const cases = [
   [{ actor: 'dependabot[bot]', updateType: 'patch', depType: 'dev', files: ['.github/workflows/ci.yml'], checksGreen: false, automergeEnabled: true }, false],
   [{ actor: 'human', updateType: 'patch', depType: 'dev', files: ['package.json'], checksGreen: true, automergeEnabled: true }, false],
   [{ actor: 'dependabot[bot]', updateType: 'patch', depType: 'dev', files: ['.github/workflows/ci.yml'], checksGreen: true, automergeEnabled: true, state: 'merged' }, false],
+  [{ actor: 'dependabot[bot]', sender: 'human', updateType: 'patch', depType: 'dev', files: ['.github/workflows/ci.yml'], checksGreen: true, automergeEnabled: true }, false],
+  [{ actor: 'dependabot[bot]', updateType: 'patch', depType: 'dev', files: ['.github/rulesets/main.json'], checksGreen: true, automergeEnabled: true }, false],
+  [{ actor: 'dependabot[bot]', updateType: 'patch', depType: 'dev', files: [], checksGreen: true, automergeEnabled: true }, false],
 ];
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -47,6 +55,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if (process.argv.includes('--decide')) {
     const ok = allowAutomerge({
       actor: process.env.PR_ACTOR,
+      sender: process.env.PR_SENDER || undefined,
       updateType: process.env.UPDATE_TYPE,
       depType: process.env.DEP_TYPE || 'dev',
       files: (process.env.PR_FILES || '').split('\n').filter(Boolean),

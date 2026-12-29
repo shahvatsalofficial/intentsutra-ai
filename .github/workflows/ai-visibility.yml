@@ -6,8 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: ai-visibility-${{ github.ref }}
@@ -18,6 +17,10 @@ jobs:
     name: Local FAQ visibility score
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
     steps:
       - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
@@ -32,13 +35,7 @@ jobs:
       - name: Open a pull request with the score file
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B chore/ai-visibility
-          git add data/ai-visibility.json
-          git diff --cached --quiet && exit 0
-          git commit -m "Record local AI visibility scores." -m "Signed-off-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
-          gh auth setup-git
-          git push -u origin chore/ai-visibility
-          gh pr create --title "docs: record local AI visibility scores" --body "Local FAQ scoring only. No live assistant calls."
+          REFRESH_NAME: ai-visibility
+          REFRESH_TITLE: "docs: record local AI visibility scores"
+          REFRESH_BODY: "Local FAQ scoring only. No live assistant calls."
+        run: node scripts/refresh-pr.mjs
