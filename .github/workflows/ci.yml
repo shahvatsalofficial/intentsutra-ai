@@ -200,6 +200,14 @@ jobs:
           node-version: '24'
       - run: node documents/build.mjs
       - run: node scripts/docs-lint.mjs
+      - run: node scripts/gen-site-pages.mjs --index-only
+      - name: Fail if the build changed any committed docs file
+        run: |
+          git status --porcelain documents README.md llms.txt llms-full.txt
+          test -z "$(git status --porcelain documents README.md llms.txt llms-full.txt)"
+      - run: node packages/cli/index.mjs verify-pack
+      - if: needs.changes.outputs.docs_only == 'true'
+        run: node scripts/check-pack-files.mjs
       - run: node scripts/gen-ci-docs.mjs --check
       - run: node scripts/check-golden.mjs
       - run: node scripts/check-ci-rules.mjs
@@ -367,6 +375,6 @@ jobs:
           node-version: '24'
       - name: Require every needed job to pass
         env:
-          CI_GATE_RESULTS: '{"test":"${{ needs.test.result }}","lint":"${{ needs.lint.result }}","coverage":"${{ needs.coverage.result }}","package":"${{ needs.package.result }}","offline":"${{ needs.offline.result }}","zero-deps":"${{ needs.zero-deps.result }}","docs-lint":"${{ needs.docs-lint.result }}","secrets-scan":"${{ needs.secrets-scan.result }}","reusable":"${{ needs.reusable.result }}","secrets":"${{ needs.secrets.result }}","osv":"${{ needs.osv.result }}","workflows":"${{ needs.workflows.result }}","codeql":"${{ needs.codeql.result }}","hygiene":"${{ needs.hygiene.result }}","bench":"${{ needs.bench.result }}"}'
+          CI_GATE_RESULTS: '{"changes":"${{ needs.changes.result }}","test":"${{ needs.test.result }}","lint":"${{ needs.lint.result }}","coverage":"${{ needs.coverage.result }}","package":"${{ needs.package.result }}","offline":"${{ needs.offline.result }}","zero-deps":"${{ needs.zero-deps.result }}","docs-lint":"${{ needs.docs-lint.result }}","secrets-scan":"${{ needs.secrets-scan.result }}","reusable":"${{ needs.reusable.result }}","secrets":"${{ needs.secrets.result }}","osv":"${{ needs.osv.result }}","workflows":"${{ needs.workflows.result }}","codeql":"${{ needs.codeql.result }}","hygiene":"${{ needs.hygiene.result }}","bench":"${{ needs.bench.result }}"}'
           CI_GATE_ALLOW_SKIP: ${{ needs.changes.outputs.docs_only == 'true' && 'test,lint,coverage,package,offline,zero-deps,secrets-scan,reusable,hygiene' || (github.event_name != 'pull_request' && 'hygiene' || '') }}
         run: node scripts/run-ci-gate.mjs

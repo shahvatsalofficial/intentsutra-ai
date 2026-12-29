@@ -4,11 +4,11 @@ This file is the shared memory of the repository. Tool-private memory is not vis
 
 ## Now (update at the end of every session)
 
-| Item | State on 2026-12-28 |
+| Item | State on 2026-12-29 |
 |---|---|
 | Version in this tree | `0.11.0` (OSC-1833 CI gate, docs, bench, compare, launch kit). Confirm what npm and GitHub show with `npm view intentsutra-ai dist-tags.latest` and `gh release list` before saying it is published |
 | Docs site | live at https://shahvatsalofficial.github.io/intentsutra-ai/ |
-| `main` protection | on. Required checks still the six names until `ci-gate` has gone green on `main`. Branch `feat/osc-1833` adds `ci-gate`. macOS is out of the CI matrix. macOS check not done as of now (owner uses Windows). |
+| `main` protection | Rulesets `protect-main` and `protect-release-tags` in `.github/rulesets/`. `ci-gate` is the one required check. Apply with `node scripts/apply-ruleset.mjs --replace-classic`. OSC-1996 lets automated PR titles pass and routes scheduled refreshes through `scripts/refresh-pr.mjs`. macOS is out of the CI matrix. macOS check not done as of now (owner uses Windows). |
 | Release rule | one JIRA epic, one version. Do not ship a second epic in the same tag |
 | Interop | Doorstop, StrictDoc, OpenFastTrace and ReqIF fields listed in `docs/STATUS.md`. Not an OMG certificate. Example: `examples/interop/roundtrip.mjs` |
 | Trust extras | `TRUST.md`, `offline-check`, `checkpoint`, `audit --expect-checkpoint`, `verify-install`, `check-update` (fetch only with `--confirm-network`). `audit --timestamp local\|URL` and `audit --sign-keyless` remain. No Fulcio root pinned. No live Rekor. `npm pack` is not claimed byte-identical |

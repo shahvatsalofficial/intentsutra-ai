@@ -25,7 +25,7 @@ for (const name of readdirSync(launchDir)) {
   if (limits[name] && text.length > limits[name]) errors.push(`${name} length ${text.length} over ${limits[name]}`);
   for (const word of hype) if (new RegExp(`\\b${word}\\b`, 'i').test(text)) errors.push(`${name}: hype word ${word}`);
   for (const phrase of banned) if (text.toLowerCase().includes(phrase) && name !== 'README.md') errors.push(`${name}: banned phrase ${phrase}`);
-  for (const n of text.match(/\d+/g) ?? []) {
+  for (const n of text.replaceAll('Apache-2.0', 'Apache').match(/\d+/g) ?? []) {
     if (!bench.includes(n) && n !== '0' && n !== '1') errors.push(`${name}: number ${n} not in bench/results.json`);
   }
 }

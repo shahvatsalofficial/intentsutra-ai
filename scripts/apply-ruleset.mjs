@@ -31,3 +31,19 @@ for (const file of ['main.json', 'tags.json']) {
   else gh(['api', '--method', 'POST', `repos/${repo}/rulesets`, '--input', '-'], body);
   console.log(`applied ruleset ${want.name}`);
 }
+
+if (process.argv.includes('--replace-classic')) {
+  const rules = JSON.parse(gh(['api', `repos/${repo}/rules/branches/main`]) || '[]');
+  const gated = rules.some((r) => r.type === 'required_status_checks'
+    && (r.parameters?.required_status_checks || []).some((c) => c.context === 'ci-gate'));
+  if (!gated) throw new Error('ci-gate is not live on main; classic protection kept');
+  const classic = spawnSync('gh', ['api', `repos/${repo}/branches/main/protection`], { encoding: 'utf8' });
+  if (classic.status === 0) {
+    gh(['api', '--method', 'DELETE', `repos/${repo}/branches/main/protection`]);
+    console.log('removed classic branch protection on main');
+  } else if (/404/.test(classic.stderr || '')) {
+    console.log('no classic branch protection on main');
+  } else {
+    throw new Error(classic.stderr || 'could not read classic branch protection');
+  }
+}

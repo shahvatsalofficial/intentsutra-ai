@@ -6,6 +6,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'n
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { repoRoot, fail } from './lib/osc-root.mjs';
+import { automationTitleErrors } from './lib/pr-title.mjs';
 
 const ROOT = repoRoot();
 const dir = join(ROOT, '.github/workflows');
@@ -39,7 +40,11 @@ if (process.argv.includes('--planted-bad')) {
   fail(errors.length ? errors : ['planted-bad workflow did not fail'], 'workflow planted-bad unexpectedly passed');
 }
 
+const workflows = [];
 for (const name of readdirSync(dir).filter((n) => n.endsWith('.yml') || n.endsWith('.yaml'))) {
-  checkBody(name, readFileSync(join(dir, name), 'utf8'), errors);
+  const body = readFileSync(join(dir, name), 'utf8');
+  workflows.push([name, body]);
+  checkBody(name, body, errors);
 }
+errors.push(...automationTitleErrors(readFileSync(join(ROOT, '.github/dependabot.yml'), 'utf8'), workflows));
 fail(errors, 'workflows ok');

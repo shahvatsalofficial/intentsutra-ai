@@ -12,7 +12,9 @@ import { verifyAudit } from '../packages/core/audit.mjs';
 import { runAudit } from '../packages/core/assurance.mjs';
 
 const ROOT = repoRoot();
-const DATE = process.env.INTENTSUTRA_TEST_DATE || '2026-12-15T00:00:00.000Z';
+let previous = {};
+try { previous = JSON.parse(readFileSync(join(ROOT, 'bench/results.json'), 'utf8')); } catch { previous = {}; }
+const DATE = process.env.INTENTSUTRA_TEST_DATE || previous.date || '2026-12-29T00:00:00.000Z';
 const SEED = process.env.INTENTSUTRA_TEST_SEED || '20261122';
 const planted = process.argv.includes('--planted-bad');
 
@@ -117,6 +119,11 @@ if (!Number.isInteger(installBytes) || installBytes < 1) {
   process.exit(1);
 }
 const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+// npm pack is not byte-identical across machines. Keep the recorded size while it stays within 2%.
+if (previous.version === pkg.version && Number.isInteger(previous.installBytes) && previous.installBytes > 0
+  && Math.abs(installBytes - previous.installBytes) <= previous.installBytes * 0.02) {
+  installBytes = previous.installBytes;
+}
 const depCount = Object.keys(pkg.dependencies || {}).length;
 
 const tamperRate = tamperHits / tamperKinds.length;

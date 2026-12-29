@@ -34,6 +34,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           AUTOMERGE_ENABLED: ${{ vars.AUTOMERGE_ENABLED }}
           PR_ACTOR: ${{ github.event.pull_request.user.login }}
+          PR_SENDER: ${{ github.actor }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_STATE: ${{ github.event.pull_request.state }}
           UPDATE_TYPE: ${{ steps.meta.outputs.update-type }}
           DEP_TYPE: ${{ steps.meta.outputs.dependency-type }}
@@ -41,10 +43,16 @@ jobs:
         run: |
           files=$(gh pr diff "$PR_NUMBER" --name-only)
           export PR_FILES="$files"
-          if node scripts/automerge-policy.mjs --decide; then
-            gh pr merge --auto --squash "$PR_NUMBER"
-          else
+          skip() {
             gh label create needs-attention --color B60205 --description "Automerge skipped" 2>/dev/null || true
             gh pr edit "$PR_NUMBER" --add-label needs-attention
-            gh pr comment "$PR_NUMBER" --body "Automerge skipped. Policy allows only safe Dependabot patch or minor updates after ci-gate is green. See https://github.com/${GITHUB_REPOSITORY}/pull/${PR_NUMBER}/checks"
+            gh pr comment "$PR_NUMBER" --body "$1 See https://github.com/${GITHUB_REPOSITORY}/pull/${PR_NUMBER}/checks"
+            echo "$1" >> "$GITHUB_STEP_SUMMARY"
+          }
+          if node scripts/automerge-policy.mjs --decide; then
+            if ! gh pr merge --auto --squash --match-head-commit "$PR_HEAD_SHA" "$PR_NUMBER"; then
+              skip "Automerge skipped. GitHub refused to enable auto-merge. Check that Settings > General > Allow auto-merge is on."
+            fi
+          else
+            skip "Automerge skipped. Policy allows only safe Dependabot patch or minor updates after ci-gate is green."
           fi
