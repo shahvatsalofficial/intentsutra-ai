@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { automatedTitles, automationTitleErrors, isConventionalTitle } from '../scripts/lib/pr-title.mjs';
 import { allowAutomerge } from '../scripts/automerge-policy.mjs';
 import { creationBlocked, openRefreshPr, refreshConfig } from '../scripts/refresh-pr.mjs';
+import { dispatchAfterMerge, POSTMERGE_WORKFLOWS } from '../scripts/postmerge-dispatch.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(path.join(root, f), 'utf8');
@@ -90,4 +91,36 @@ test('refresh opens one PR and starts CI', () => {
   assert.match(lines.at(-1), /compare\/main\.\.\.chore\/bench-weekly-42/);
   assert.throws(() => openRefreshPr(config, fake({ 'gh pr create': { status: 1, stderr: 'boom' } }).run, summary), /boom/);
   assert.throws(() => openRefreshPr(config, fake({ 'git push': { status: 1 } }).run, summary), /git push failed/);
+});
+
+test('automerge starts main workflows after the merge', async () => {
+  const headSha = 'a'.repeat(40);
+  const pr = { number: 3, state: 'open', head: { sha: headSha }, user: { login: 'dependabot[bot]' }, auto_merge: {} };
+  const merged = { ...pr, state: 'closed', merged_at: 'now' };
+  const go = async (seq, by = 'github-actions[bot]', files = '.github/workflows/pages.yml\n') => {
+    const sent = [];
+    let i = 0;
+    const run = (_cmd, args) => {
+      if (args[0] === 'workflow') { sent.push(args[2]); return { status: 0, stdout: '' }; }
+      if (args[1].includes('/commits/')) return { status: 0, stdout: JSON.stringify(seq[Math.min(i++, seq.length - 1)]) };
+      if (args[1].endsWith('/files')) return { status: 0, stdout: files };
+      return { status: 0, stdout: JSON.stringify({ merged_by: { login: by } }) };
+    };
+    const result = await dispatchAfterMerge({ repo: 'o/r', headSha, run, sleep: async () => {}, tries: 2 });
+    return { result, sent };
+  };
+  const done = await go([[pr], [merged]]);
+  assert.equal(done.result, 'dispatched 7');
+  assert.ok(done.sent.includes('pages.yml'));
+  assert.equal((await go([[merged]], 'github-actions[bot]', 'package.json\n')).result, 'dispatched 6');
+  assert.equal((await go([[merged]], 'owner')).result, 'merged-by-user');
+  assert.equal((await go([[]])).result, 'no-pr');
+  assert.equal((await go([[{ ...pr, auto_merge: null }]])).result, 'not-automerging');
+  assert.equal((await go([[pr]])).result, 'still-waiting');
+  await assert.rejects(dispatchAfterMerge({ repo: '', headSha }), /GITHUB_REPOSITORY/);
+  await assert.rejects(dispatchAfterMerge({ repo: 'o/r', headSha: 'x' }), /HEAD_SHA/);
+  await assert.rejects(dispatchAfterMerge({ repo: 'o/r', headSha, run: () => ({ status: 1 }) }), /gh api failed/);
+  for (const wf of [...POSTMERGE_WORKFLOWS, 'pages.yml']) assert.match(read(`.github/workflows/${wf}`), /workflow_dispatch:/, wf);
+  const r = spawnSync(process.execPath, [path.join(root, 'scripts/postmerge-dispatch.mjs')], { encoding: 'utf8', env: { ...process.env, GITHUB_REPOSITORY: '' } });
+  assert.equal(r.status, 1);
 });
