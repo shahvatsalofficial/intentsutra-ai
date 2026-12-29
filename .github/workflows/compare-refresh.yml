@@ -40,5 +40,6 @@ jobs:
           git add data/compare.json data/compare.csv documents/html/compare.html README.md
           git diff --cached --quiet && exit 0
           git commit -m "Refresh compare facts." -m "Signed-off-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
+          gh auth setup-git
           git push -u origin chore/compare-refresh
           gh pr create --title "docs: refresh compare facts" --body "Scheduled compare refresh. This pull request must pass ci-gate."

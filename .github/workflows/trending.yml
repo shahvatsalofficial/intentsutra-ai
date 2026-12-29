@@ -39,5 +39,6 @@ jobs:
           git add docs/trending.md
           git diff --cached --quiet && exit 0
           git commit -m "Refresh the trending watchlist." -m "Signed-off-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
+          gh auth setup-git
           git push -u origin chore/trending
           gh pr create --title "docs: refresh trending watchlist" --body "Monthly watchlist refresh. No live ranking claims."

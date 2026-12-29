@@ -22,7 +22,7 @@ function writeSearchIndex() {
     const file = join(HTML, p.path);
     let html = '';
     try { html = readFileSync(file, 'utf8'); } catch { continue; }
-    const text = html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 2500);
+    const text = html.replace(/<script\b[^>]*>[\s\S]*?<\/script[^>]*>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 2500);
     index.push({ t: p.title, u: p.path, x: text });
   }
   writeFileSync(join(HTML, 'search-index.json'), `${JSON.stringify(index)}\n`);
@@ -87,12 +87,13 @@ for (const file of walkHtml(HTML)) {
 }
 
 const notFound = join(HTML, '404.html');
-if (existsSync(notFound)) {
-  let html = readFileSync(notFound, 'utf8');
-  if (!html.includes('benchmarks.html')) {
-    html = html.replace('Back to the home page</a></p>', 'Back to the home page</a></p><p class="cta center"><a href="/intentsutra-ai/benchmarks.html">Benchmarks</a> · <a href="/intentsutra-ai/compare.html">Compare</a> · <a href="/intentsutra-ai/architecture.html">Architecture</a> · <a href="/intentsutra-ai/faq.html">FAQ</a> · <a href="/intentsutra-ai/trust.html">Trust</a></p>');
+let notFoundHtml = '';
+try { notFoundHtml = readFileSync(notFound, 'utf8'); } catch { notFoundHtml = ''; }
+if (notFoundHtml) {
+  if (!notFoundHtml.includes('benchmarks.html')) {
+    notFoundHtml = notFoundHtml.replace('Back to the home page</a></p>', 'Back to the home page</a></p><p class="cta center"><a href="/intentsutra-ai/benchmarks.html">Benchmarks</a> · <a href="/intentsutra-ai/compare.html">Compare</a> · <a href="/intentsutra-ai/architecture.html">Architecture</a> · <a href="/intentsutra-ai/faq.html">FAQ</a> · <a href="/intentsutra-ai/trust.html">Trust</a></p>');
   }
-  writeFileSync(notFound, html);
+  writeFileSync(notFound, notFoundHtml);
 }
 
 console.log(`generated site pages: ${pages.length}`);

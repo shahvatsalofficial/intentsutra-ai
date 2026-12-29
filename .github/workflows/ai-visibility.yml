@@ -39,5 +39,6 @@ jobs:
           git add data/ai-visibility.json
           git diff --cached --quiet && exit 0
           git commit -m "Record local AI visibility scores." -m "Signed-off-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
+          gh auth setup-git
           git push -u origin chore/ai-visibility
           gh pr create --title "docs: record local AI visibility scores" --body "Local FAQ scoring only. No live assistant calls."

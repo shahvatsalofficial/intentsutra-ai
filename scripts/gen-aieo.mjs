@@ -21,7 +21,7 @@ const offline = status.offline ? 'yes' : 'no';
 const facts = `What: ${status.what} Who: ${status.who} Licence: ${status.licence}. Version: ${status.version}. Offline: ${offline}. Last release: ${status.lastRelease}. Updated ${status.updated}.`;
 
 function htmlText(html) {
-  return html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, ' ').replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  return html.replace(/<script\b[^>]*>[\s\S]*?<\/script[^>]*>/gi, ' ').replace(/<style\b[^>]*>[\s\S]*?<\/style[^>]*>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 function walkHtml(dir, acc = []) {

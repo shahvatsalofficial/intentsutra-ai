@@ -19,7 +19,7 @@ const status = JSON.parse(readFileSync(join(ROOT, 'data/status.json'), 'utf8'));
 mkdirSync(join(HTML, 'assets/cards'), { recursive: true });
 
 function htmlText(html) {
-  return html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, ' ').replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  return html.replace(/<script\b[^>]*>[\s\S]*?<\/script[^>]*>/gi, ' ').replace(/<style\b[^>]*>[\s\S]*?<\/style[^>]*>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 function walkHtml(dir, acc = []) {
   if (!existsSync(dir)) return acc;
