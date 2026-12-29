@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1.0",
   "tool": "intentsutra-ai",
-  "toolVersion": "0.11.0",
-  "generatedAt": "2026-12-28T18:55:52.217Z",
+  "toolVersion": "0.11.1",
+  "generatedAt": "2026-12-29T16:12:36.430Z",
   "source": {
     "gitCommit": null
   },
-  "projectId": "intent-22ac4d078f",
+  "projectId": "intent-bebaa062a2",
   "verdict": "FAIL",
   "summary": {
     "requirements": 5,
@@ -22,7 +22,7 @@
     },
     "attested": 0,
     "auditEvents": 8,
-    "auditChainHead": "2dbf423848c95105e2a84952d9bb60ed04417008810a5ce739a7e21797989f0b"
+    "auditChainHead": "206a50a3bf842a0ce44db74e6423953a8e3ebb256e022bcbb97b40c4fd039f27"
   },
   "checks": [
     {
@@ -260,5 +260,5 @@
     "AUD-18 and AUD-19 do not fail a workspace that has no intel bundle or no pipeline file. The note says not evaluated. intel-scan fails closed when the bundle is missing.",
     "AUD-20 does not fail a workspace that has no trust.json. The note says not evaluated."
   ],
-  "seal": "0a154e411c0c1ee0205e10282aa86f607c258656d116fe82821f690f75745ebf"
+  "seal": "940e34d9166a00d79b01196978bae13bf0e3e544f79ca44b5c7c32f311c99e4d"
 }

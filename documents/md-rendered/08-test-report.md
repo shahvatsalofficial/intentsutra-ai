@@ -2,17 +2,17 @@
 
 > Recorded test, audit and fuzz results with the exact machine, plus defects found and fixed.
 
-Recorded by `npm run proof` on **2026-12-28T18:55:52.479Z**, Node **v24.15.0**, **win32/x64**, IntentSutra **0.11.0**. Raw output: [test-results/test-run.tap](test-results/test-run.tap). Nothing here is hand-edited.
+Recorded by `npm run proof` on **2026-12-29T16:12:36.436Z**, Node **v24.24.0**, **linux/x64**, IntentSutra **0.11.1**. Raw output: [test-results/test-run.tap](test-results/test-run.tap). Nothing here is hand-edited.
 
 ## Summary
 | Suite | Result |
 |---|---|
-| Automated tests (`node --test`) | 247 total, **243 passed**, 0 failed, 4 skipped |
+| Automated tests (`node --test`) | 256 total, **256 passed**, 0 failed, 0 skipped |
 | Independent audit (honest demo workspace) | 20 checks: 20 passed, 0 failed; verdict `PASS` |
 | Independent audit (after silent registry edit) | verdict `FAIL` |
 | Fuzzing, fixed seed | 5398 generated inputs; 0 unexpected exceptions or undetected tampering |
 
-The 4 skipped tests create **file** symlinks, which Windows forbids without Developer Mode. They are reported as skipped, not passed. Directory-link tests use junctions and ran.
+The 0 skipped tests create **file** symlinks, which Windows forbids without Developer Mode. They are reported as skipped, not passed. Directory-link tests use junctions and ran.
 
 {{chart:tests}}
 
