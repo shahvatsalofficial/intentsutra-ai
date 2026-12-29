@@ -14,6 +14,7 @@ Plain-language list of the workflows. `ci-gate` is the one required check name. 
 | `growth.yml` | Growth report |
 | `intel-bundle.yml` | Intel bundle |
 | `pages.yml` | Pages |
+| `postmerge.yml` | After automerge |
 | `pr-title.yml` | PR title |
 | `quality.yml` | Quality |
 | `release.yml` | Release |
