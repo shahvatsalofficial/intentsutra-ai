@@ -2,7 +2,7 @@ $ intentsutra audit --out audit-sample
 {
   "valid": true,
   "count": 8,
-  "lastHash": "206a50a3bf842a0ce44db74e6423953a8e3ebb256e022bcbb97b40c4fd039f27",
+  "lastHash": "364c6682161192d695ca62d1e302daf004909a74b1b094256a889fdf88ef15dd",
   "verdict": "PASS",
   "summary": {
     "requirements": 5,
@@ -18,16 +18,16 @@ $ intentsutra audit --out audit-sample
     },
     "attested": 0,
     "auditEvents": 8,
-    "auditChainHead": "206a50a3bf842a0ce44db74e6423953a8e3ebb256e022bcbb97b40c4fd039f27"
+    "auditChainHead": "364c6682161192d695ca62d1e302daf004909a74b1b094256a889fdf88ef15dd"
   },
   "files": {
-    "json": "/tmp/intsut-proof-3QDS7R/audit-sample/audit-report.json",
-    "markdown": "/tmp/intsut-proof-3QDS7R/audit-sample/audit-report.md",
-    "html": "/tmp/intsut-proof-3QDS7R/audit-sample/audit-report.html"
+    "json": "/tmp/intsut-proof-NgMYqs/audit-sample/audit-report.json",
+    "markdown": "/tmp/intsut-proof-NgMYqs/audit-sample/audit-report.md",
+    "html": "/tmp/intsut-proof-NgMYqs/audit-sample/audit-report.html"
   }
 }
 
 [stderr]
-workspace: /tmp/intsut-proof-3QDS7R
+workspace: /tmp/intsut-proof-NgMYqs
 
 [exit 0]

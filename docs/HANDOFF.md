@@ -6,7 +6,7 @@ This file is the shared memory of the repository. Tool-private memory is not vis
 
 | Item | State on 2026-12-29 |
 |---|---|
-| Version in this tree | `0.11.1` (OSC-1998 patch release after the OSC-1996 CI fixes). Confirm what npm and GitHub show with `npm view intentsutra-ai dist-tags.latest` and `gh release list` before saying it is published |
+| Version in this tree | `0.11.2` (OSC-2002 patch release with the social post page builder). Confirm what npm and GitHub show with `npm view intentsutra-ai dist-tags.latest` and `gh release list` before saying it is published |
 | Docs site | live at https://shahvatsalofficial.github.io/intentsutra-ai/ |
 | `main` protection | Rulesets `protect-main` and `protect-release-tags` in `.github/rulesets/`. `ci-gate` is the one required check. Apply with `node scripts/apply-ruleset.mjs --replace-classic`. OSC-1996 lets automated PR titles pass and routes scheduled refreshes through `scripts/refresh-pr.mjs`. macOS is out of the CI matrix. macOS check not done as of now (owner uses Windows). |
 | Release rule | one JIRA epic, one version. Do not ship a second epic in the same tag |

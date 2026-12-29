@@ -1,6 +1,6 @@
 {
   "name": "intentsutra-ai",
-  "version": "0.11.1",
+  "version": "0.11.2",
   "private": false,
   "type": "module",
   "description": "IntentSutra AI: local-first requirements-to-evidence traceability CLI. Revision-bound requirement IDs, explicit unknowns, human approvals, hash-pinned evidence, stale-evidence detection, hash-chained audit log, independent audit reports, and a signed offline intel bundle. 21 agent roles, 26 portable skills. Zero runtime dependencies, no API keys.",
@@ -67,6 +67,7 @@
     "check:readme": "node scripts/check-readme.mjs",
     "check:release-notes": "node scripts/check-release-notes.mjs",
     "check:launch": "node scripts/check-launch.mjs",
+    "docs:social-post": "node scripts/build-social-post.mjs",
     "docs:flows": "node scripts/build-flows.mjs",
     "docs:gaps": "node scripts/gen-gaps-page.mjs",
     "check:site-pack": "node scripts/check-site-pack.mjs"

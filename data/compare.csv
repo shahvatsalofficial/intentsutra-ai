@@ -3,4 +3,4 @@ works offline,true,scripts/offline-suite.mjs
 detects edited audit entries,1,scripts/bench.mjs
 zero runtime dependencies,0,scripts/check-zero-deps.mjs
 Apache-2.0,Apache-2.0,LICENSE
-install size in bytes,395487,scripts/bench.mjs
+install size in bytes,396024,scripts/bench.mjs

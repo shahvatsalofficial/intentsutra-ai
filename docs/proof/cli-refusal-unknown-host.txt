@@ -1,4 +1,4 @@
-$ intentsutra install-ide --host ../x --target /tmp/intsut-proof-3QDS7R/ide
+$ intentsutra install-ide --host ../x --target /tmp/intsut-proof-NgMYqs/ide
 
 [stderr]
 IS-E030 INVALID_HOST: Unknown host
