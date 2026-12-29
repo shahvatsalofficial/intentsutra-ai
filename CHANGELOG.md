@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.11.1 — 2026-12-29
+What changed for me: Commands stay the same. The repository is protected by live rulesets, safe Dependabot updates merge on their own, and the launch texts are ready to post.
+
+### Fixed
+- **Automated pull requests.** Dependabot `deps:` titles pass the title check, and CI checks every automated PR title.
+- **Automerge.** Automerge only accepts Dependabot pushes to manifests and workflow files. `postmerge.yml` starts the main workflows after a bot merge.
+- **Scheduled refreshes.** Refresh workflows rebuild generated docs and open one pull request through `scripts/refresh-pr.mjs`.
+- **CI gate.** `ci-gate` also checks docs drift and `verify-pack`.
+
+### Changed
+- **Repository settings.** Live rulesets `protect-main` and `protect-release-tags` are applied. `apply-repo-metadata --live` writes the About text and topics.
+- **Action pins.** `github/codeql-action` 4.39.7 and a newer `actions/upload-pages-artifact`.
+- **Launch kit.** Drafts are rewritten with a project link. The GitHub Discussions announcement is posted.
+
+### Limits
+Rival tools Doorstop, StrictDoc, OpenFastTrace, and ReqIF stay `NOT_RUN`. Lighthouse and axe were not measured. shahvatsal.com was not updated. Gold is not claimed.
+
 ## 0.11.0 — 2026-12-28
 ### Added
 - **CI gate.** `ci-gate` is the one required check name. Windows and Linux, Node 22 and 24. macOS is out of the matrix. macOS check not done as of now (owner uses Windows).

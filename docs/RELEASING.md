@@ -7,9 +7,7 @@ Pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`. It runs the tests, 
 
 `pages.yml` publishes `documents/html/` when `documents/**` changes on `main`.
 
-`quality.yml` also runs `node scripts/offline-lint.mjs`. That job is not a required check. Do not add it to branch protection until it has gone green on `main`.
-
-`ci.yml` calls `.github/workflows/reusable-intentsutra.yml`. That check is not required. Do not add it until it has gone green on `main`. The weekly issue file in `examples/workflows/` is not enabled on this repository.
+`ci-gate` is the one required check in the `protect-main` ruleset. It needs the offline suite and the reusable workflow call in `ci.yml`. The weekly issue file in `examples/workflows/` is not enabled on this repository.
 
 ## Steps
 Order matters: bump the version **before** the proof, so the proof records the version you ship.
@@ -21,7 +19,7 @@ Order matters: bump the version **before** the proof, so the proof records the v
 5. `npm run docs:build`.
 6. `npm test` (this includes the version-consistency and docs tests).
 7. Update the **Now** table in `docs/HANDOFF.md`.
-8. Commit on a branch and open a pull request. `main` is protected (required checks, strict, no force-push, no deletion, admins included, review threads must be resolved). Do not push straight to `main`. Wait until every required check is green, then merge.
+8. Commit on a branch and open a pull request. `main` is protected by the `protect-main` ruleset (`ci-gate`, strict, no force-push, no deletion, no bypass, review threads must be resolved). Do not push straight to `main`. Wait until every required check is green, then merge.
 9. From the merged `main`: `git tag -a vX.Y.Z -m "IntentSutra AI X.Y.Z"` and `git push origin vX.Y.Z`.
 10. `.github/workflows/release.yml` publishes npm (OIDC, provenance). It does not create the GitHub Release. After that workflow succeeds: `gh release create vX.Y.Z --notes "..."`. State the limits in the notes.
 
@@ -38,7 +36,7 @@ Open the docs site and check `test-results/environment.json` shows the new versi
 |---|---|
 | Release run fails with E404 on `PUT` | the trusted publisher is missing or "Allow npm publish" is unticked on npmjs.com; the owner fixes it, then re-run the workflow |
 | Bad version already published | never reuse or move the tag; fix and release the next patch version |
-| macOS job `cancelled` | no runner was assigned; re-run the failed jobs |
+| `ci-gate` fails | open the job named in its output, fix it, and push again |
 
 `docs/RELEASE_CHECKLIST.md` lists the broader quality gates that are **not** yet met.
 

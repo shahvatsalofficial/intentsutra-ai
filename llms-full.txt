@@ -1,6 +1,6 @@
 # IntentSutra AI
 
-What: Local-first CLI that records requirement revisions, human approvals and hashed evidence. Who: Product owners, QA, release managers and auditors. Licence: Apache-2.0. Version: 0.11.0. Offline: yes. Last release: 0.11.0. Updated 2026-12-28.
+What: Local-first CLI that records requirement revisions, human approvals and hashed evidence. Who: Product owners, QA, release managers and auditors. Licence: Apache-2.0. Version: 0.11.1. Offline: yes. Last release: 0.11.1. Updated 2026-12-29.
 
 Updated 2026-12-15.
 

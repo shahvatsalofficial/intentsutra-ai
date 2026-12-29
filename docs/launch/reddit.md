@@ -1,5 +1,7 @@
-Reddit draft
+I made an offline CLI that links requirements to approvals and evidence
 
-Follow each community rule. No vote requests.
+I built IntentSutra AI because requirement approvals and test evidence often end up in different places. It records each requirement revision, the person who approved it, and the evidence linked to it. If that evidence changes later, the link is marked stale. It runs locally on Node.js, needs no API key, and is Apache-2.0 licensed. It does not run your tests, and an audit PASS is not a certificate.
 
-I built IntentSutra AI. It is an offline requirements traceability CLI. tamperDetectionRate 1. runtimeDependencies 0. It does not run your tests.
+https://github.com/shahvatsalofficial/intentsutra-ai
+
+Feedback on the workflow is welcome.
