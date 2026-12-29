@@ -1,0 +1,74 @@
+{
+  "gaps": [
+    {
+      "id": "self-attested",
+      "missing": "Verified reviewer identity",
+      "why": "There is no SSO.",
+      "workaround": "Use an Ed25519 signature when you need a signer.",
+      "planned": "yes",
+      "source": "README.md",
+      "quote": "Reviewer names are self-attested unless a signature checks.",
+      "issue": "https://github.com/shahvatsalofficial/intentsutra-ai/issues"
+    },
+    {
+      "id": "no-test-run",
+      "missing": "The tool does not run your tests",
+      "why": "Imported results stay user claims.",
+      "workaround": "Import a test-run file and read the not independently verified label.",
+      "planned": "yes",
+      "source": "README.md",
+      "quote": "The tool does not run your tests.",
+      "issue": "https://github.com/shahvatsalofficial/intentsutra-ai/issues"
+    },
+    {
+      "id": "not-certificate",
+      "missing": "An audit PASS is not a certificate",
+      "why": "PASS means the records match.",
+      "workaround": "Read Honest limits before you share a report.",
+      "planned": "no",
+      "source": "README.md",
+      "quote": "An audit PASS is not a certificate.",
+      "issue": "https://github.com/shahvatsalofficial/intentsutra-ai/issues"
+    },
+    {
+      "id": "no-hindi",
+      "missing": "Hindi and Gujarati translations",
+      "why": "Those translations are not in this release.",
+      "workaround": "Use the English docs.",
+      "planned": "yes",
+      "source": "README.md",
+      "quote": "Hindi and Gujarati are not in this release.",
+      "issue": "https://github.com/shahvatsalofficial/intentsutra-ai/issues"
+    },
+    {
+      "id": "no-reader-study",
+      "missing": "Three-reader FAQ study",
+      "why": "A human reading test was not run.",
+      "workaround": "Read the FAQ source in documents/faq.json.",
+      "planned": "yes",
+      "source": "README.md",
+      "quote": "A three-reader study was not run.",
+      "issue": "https://github.com/shahvatsalofficial/intentsutra-ai/issues"
+    },
+    {
+      "id": "no-lighthouse",
+      "missing": "Lighthouse and axe measurements",
+      "why": "They were not measured for this release.",
+      "workaround": "Use the first-party page checks in CI.",
+      "planned": "yes",
+      "source": "README.md",
+      "quote": "Lighthouse and axe were not measured for this release.",
+      "issue": "https://github.com/shahvatsalofficial/intentsutra-ai/issues"
+    },
+    {
+      "id": "no-binaries",
+      "missing": "Three OS binaries, container digest and Marketplace extension",
+      "why": "Those artifacts were not shipped.",
+      "workaround": "Install with Node.js 22 or newer.",
+      "planned": "yes",
+      "source": "README.md",
+      "quote": "Three OS binaries, a published container digest and a Marketplace extension were not shipped.",
+      "issue": "https://github.com/shahvatsalofficial/intentsutra-ai/issues"
+    }
+  ]
+}

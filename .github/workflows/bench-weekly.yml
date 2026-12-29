@@ -1,0 +1,45 @@
+name: Weekly benchmark
+
+on:
+  schedule:
+    - cron: "13 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: bench-weekly-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rerun:
+    name: Re-run benchmark and open a pull request
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: node scripts/bench.mjs
+      - run: node scripts/check-bench.mjs
+      - name: Open a pull request with new results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B chore/bench-weekly
+          git add bench/results.json bench/results.csv
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh benchmark results." -m "Signed-off-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
+          gh auth setup-git
+          git push -u origin chore/bench-weekly
+          gh pr create --title "bench: refresh weekly results" --body "Weekly benchmark re-run. Rival rows stay NOT_RUN when the rival CLI is absent. This pull request must pass ci-gate."

@@ -1,0 +1,10 @@
+{
+  "requiredCheck": "ci-gate",
+  "approvals": 0,
+  "codeOwnerReviewRequired": false,
+  "forcePush": false,
+  "deletion": false,
+  "linearHistory": true,
+  "strict": true,
+  "tagTarget": "refs/tags/v*"
+}

@@ -1,0 +1,8 @@
+{
+  "links": [
+    { "name": "EvalSutra", "href": "https://github.com/shahvatsalofficial/evalsutra" },
+    { "name": "GovernSutra", "href": "https://github.com/shahvatsalofficial/governsutra-ai" },
+    { "name": "DeploySutra", "href": "https://github.com/shahvatsalofficial/deploysutra-ai" },
+    { "name": "LocalSutra", "href": "https://github.com/shahvatsalofficial/localsutra-ai" }
+  ]
+}

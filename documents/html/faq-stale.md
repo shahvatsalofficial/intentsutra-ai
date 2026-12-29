@@ -1,0 +1,3 @@
+# What is stale evidence? · IntentSutra
+
+What is stale evidence? · IntentSutra Skip to content home benchmarks compare architecture faq trust brand changelog roadmap status Auto Light Dark Mix Theme Home · What is stale evidence? · IntentSutra What is stale evidence? Stale evidence is proof that was linked to an older revision of a requirement. When the need changes, old approvals and links stay in the history and stop counting for the new revision. The audit lists them as stale. You link fresh evidence to the current revision. The tool does not silently reuse old proof. A revision is a new version of a need. Fact Value tamperDetectionRate 1 runtimeDependencies 0 Updated 2026-12-15. Source: docs/faq.json. FAQ · Compare · Benchmarks Home Bench Compare FAQ

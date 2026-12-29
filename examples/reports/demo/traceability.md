@@ -1,13 +1,13 @@
 # IntentSutra AI — Requirement Traceability
 
-Project: `intent-10d6aee40a`
+Project: `intent-a037969909`
 Requirements: 6 · Self-attested approvals: 0 · Human-attested evidence-linked: 0
 
 > This is a traceability and evidence review, not an automatic completion, certification or compliance determination.
 
 | ID | Revision | Approval | Evidence state | Open questions | Stale evidence |
 | --- | ---: | --- | --- | ---: | ---: |
-| REQ-TEAM-001 | 1 | not-approved | needs-stakeholder-approval | 2 | 0 |
+| REQ-TEAM-001 | 1 | not-approved | needs-stakeholder-approval | 3 | 0 |
 | REQ-TEAM-002 | 1 | not-approved | needs-stakeholder-approval | 2 | 0 |
 | REQ-TEAM-003 | 1 | not-approved | needs-stakeholder-approval | 2 | 0 |
 | REQ-TEAM-004 | 1 | not-approved | needs-stakeholder-approval | 2 | 0 |
@@ -24,6 +24,7 @@ Current evidence: 1
 Unanswered questions:
 - Who can invite whom, assign which roles, revoke invitations, and prevent privilege escalation?
 - What happens when an invitation expires, is duplicated, is rejected, or delivery fails?
+- What session, lockout and recovery rules apply, and which actors stay signed out?
 
 _Limit: References and imported results do not independently establish implementation, test execution, or release completion._
 

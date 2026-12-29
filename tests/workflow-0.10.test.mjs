@@ -23,7 +23,8 @@ test('reusable workflow has typed inputs, outputs, read-only token and pinned ac
     seen += 1;
     assert.match(ref, /@[0-9a-f]{40}$/, ref);
   }
-  assert.equal(seen, 2);
+  assert.equal(seen, 3);
+  assert.match(y, /step-security\/harden-runner@[0-9a-f]{40}/);
 });
 
 test('weekly example stays opt-in, updates one issue, and pins third-party actions', () => {

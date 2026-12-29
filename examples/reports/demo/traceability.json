@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1.0",
-  "projectId": "intent-10d6aee40a",
+  "projectId": "intent-a037969909",
   "summary": {
     "total": 6,
     "approved": 0,
     "humanAttested": 0,
     "unverified": 6,
-    "unansweredQuestions": 16
+    "unansweredQuestions": 17
   },
   "audit": {
     "valid": true,
@@ -30,6 +30,7 @@
       },
       "currentEvidence": [
         {
+          "n": 1,
           "kind": "test",
           "ref": "fixtures/evidence-1.txt",
           "sha256": "c8d863e9caf220272cf055f06e2533c2bc15107d49ed41efab24e2244da42fde",
@@ -39,9 +40,11 @@
         }
       ],
       "staleEvidenceCount": 0,
+      "voided": [],
       "unansweredQuestions": [
         "Who can invite whom, assign which roles, revoke invitations, and prevent privilege escalation?",
-        "What happens when an invitation expires, is duplicated, is rejected, or delivery fails?"
+        "What happens when an invitation expires, is duplicated, is rejected, or delivery fails?",
+        "What session, lockout and recovery rules apply, and which actors stay signed out?"
       ],
       "caveat": "References and imported results do not independently establish implementation, test execution, or release completion."
     },
@@ -62,6 +65,7 @@
       },
       "currentEvidence": [
         {
+          "n": 1,
           "kind": "test",
           "ref": "fixtures/evidence-2.txt",
           "sha256": "b948fc4c83248f27bc89e9355adb60271acc6c87b5b452525562fadcf810d2e1",
@@ -71,6 +75,7 @@
         }
       ],
       "staleEvidenceCount": 0,
+      "voided": [],
       "unansweredQuestions": [
         "Who can invite whom, assign which roles, revoke invitations, and prevent privilege escalation?",
         "What happens when an invitation expires, is duplicated, is rejected, or delivery fails?"
@@ -94,6 +99,7 @@
       },
       "currentEvidence": [
         {
+          "n": 1,
           "kind": "test",
           "ref": "fixtures/evidence-3.txt",
           "sha256": "e372690b4fc346fcecfb834231b55cef3121a82a14bcc42a1fc63eb518250784",
@@ -103,6 +109,7 @@
         }
       ],
       "staleEvidenceCount": 0,
+      "voided": [],
       "unansweredQuestions": [
         "Who can invite whom, assign which roles, revoke invitations, and prevent privilege escalation?",
         "What happens when an invitation expires, is duplicated, is rejected, or delivery fails?"
@@ -126,6 +133,7 @@
       },
       "currentEvidence": [],
       "staleEvidenceCount": 0,
+      "voided": [],
       "unansweredQuestions": [
         "Who can invite whom, assign which roles, revoke invitations, and prevent privilege escalation?",
         "What happens when an invitation expires, is duplicated, is rejected, or delivery fails?"
@@ -149,6 +157,7 @@
       },
       "currentEvidence": [],
       "staleEvidenceCount": 0,
+      "voided": [],
       "unansweredQuestions": [
         "Who can invite whom, assign which roles, revoke invitations, and prevent privilege escalation?",
         "What happens when an invitation expires, is duplicated, is rejected, or delivery fails?"
@@ -172,6 +181,7 @@
       },
       "currentEvidence": [],
       "staleEvidenceCount": 0,
+      "voided": [],
       "unansweredQuestions": [
         "Who is authorized to perform this task, and which personas are excluded?",
         "What event or user action starts the behavior?",

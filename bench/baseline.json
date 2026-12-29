@@ -1,0 +1,7 @@
+{
+  "tamperDetectionRate": 1,
+  "linkPrecision": 1,
+  "staleRecall": 1,
+  "installBytesMax": 500000,
+  "runtimeDependenciesMax": 0
+}

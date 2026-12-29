@@ -21,7 +21,7 @@ const cli = path.join(ROOT, 'packages/cli/index.mjs');
 
 // 1. Raw TAP test run
 const testFiles = fs.readdirSync(path.join(ROOT, 'tests')).filter(f => f.endsWith('.test.mjs')).sort().map(f => path.join('tests', f));
-const t = spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...testFiles], {cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024});
+const t = spawnSync(process.execPath, ['--test', '--test-concurrency=1', '--test-reporter=tap', ...testFiles], {cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024});
 // The docs test builds the site from the previous proof, so wipe docs/proof only after the test run.
 fs.rmSync(OUT, {recursive: true, force: true});
 fs.mkdirSync(OUT, {recursive: true});

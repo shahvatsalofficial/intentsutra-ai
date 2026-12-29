@@ -4,8 +4,10 @@
 // Directives in Markdown (alone on a line): {{svg:name}} {{flow:name}} {{chart:name}} {{checks}}; plain {{VARS}} are filled from docs/proof.
 import fs from 'node:fs';
 import path from 'node:path';
+import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {DIAGRAMS, FLOWS} from './site/diagrams.mjs';
+import {beginDocsBuild, endDocsBuild} from '../scripts/lib/docs-lock.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT = path.resolve(HERE, '..');
@@ -174,6 +176,9 @@ const plain = md => md.replace(/```[\s\S]*?```/g, ' ').replace(/\{\{[^}]*\}\}/g,
 const index = pages.map(p => ({t: p.title, u: `${p.slug}.html`, x: plain(p.raw).slice(0, 2500)}));
 const side = cur => `<aside class="sidebar" id="sidebar" aria-label="Documentation"><a class="nav-home" href="index.html">Home</a>${GROUPS.map(([g, slugs]) => `<div class="nav-group"><p class="nav-title">${g}</p><ol>${slugs.map(s => `<li><a href="${s}.html"${s === cur ? ' aria-current="page"' : ''}>${esc(pages.find(x => x.slug === s).title)}</a></li>`).join('')}</ol></div>`).join('')}</aside><div class="scrim" hidden></div>`;
 
+process.env.INTENTSUTRA_DOCS_BUILD = '1';
+beginDocsBuild(PROJECT);
+process.on('exit', () => endDocsBuild(PROJECT));
 // keep proof artifacts served beside the pages
 for (const sub of ['samples', 'test-results']) fs.rmSync(path.join(OUT, sub), {recursive: true, force: true});
 for (const f of fs.readdirSync(OUT, {withFileTypes: true})) if (f.isFile() && /\.(html|xml|txt)$/.test(f.name)) fs.rmSync(path.join(OUT, f.name));
@@ -206,7 +211,7 @@ const scnLink = n => { const m = mdToHtml(scnPage.raw, ctx).toc.find(t => t.text
 const faqAll = JSON.parse(fs.readFileSync(path.join(HERE, 'faq.json'), 'utf8'));
 const faq = faqAll.slice(0, 6).map(q => [q.question, q.short]);
 const INSTALL = 'npx intentsutra-ai doctor';
-const homeDesc = 'Local-first requirements-to-evidence traceability CLI: revision-bound IDs, human approvals, hash-pinned evidence, stale-evidence detection and independent audit reports in Markdown, HTML and JSON.';
+const homeDesc = 'Offline CLI that records requirement revisions, human approvals and hashed evidence.';
 const home = `${head({title: 'IntentSutra AI · From intent to evidence', desc: homeDesc, canon: `${SITE}/`})}<script type="application/ld+json">${LD}</script></head><body class="home-page" id="top"><a class="skip" href="#main">Skip to content</a>${sprite}${topbar(true, '')}
 <main id="main"><section class="hero"><div class="wrap hero-grid"><div><p class="badge"><span class="dot"></span>Version ${V}</p><h1>From intent to <span class="grad">evidence</span>.</h1><p class="lead">IntentSutra AI turns a rough request into versioned requirements, records who approved which revision, links hashed evidence, and flags everything that went stale. Then an independent audit says what it could and could not verify. Local by default. Honest.</p>
 <div class="cta"><a class="btn primary" href="05-user-guide.html">Get started ${ic('arrow', 18)}</a><a class="btn" href="14-real-world-scenarios.html">See real scenarios</a></div>
@@ -224,7 +229,7 @@ const home = `${head({title: 'IntentSutra AI · From intent to evidence', desc: 
 <section class="sec alt"><div class="wrap home-faq"><p class="kicker">FAQ</p><h2>Quick answers</h2><div class="faq-list">${faq.map(([q, a]) => `<details class="faq-item"><summary>${esc(q)}</summary><div class="faq-a"><div><p>${esc(a)}</p></div></div></details>`).join('')}</div><p class="cta"><a class="btn" href="faq.html">All ${faqAll.length} questions</a></p></div></section>
 <section class="cta-band"><div class="wrap"><h2>Make "done" mean something</h2><p>Free, offline and open source.</p><div class="install on-dark"><span class="prompt" aria-hidden="true">$</span><code>${INSTALL}</code><button class="copy-inline" type="button" aria-label="Copy install command">${ic('copy', 16)}<span>Copy</span></button></div><div class="cta"><a class="btn light" href="${GH}" rel="noopener">View on GitHub</a><a class="btn outline" href="05-user-guide.html">Read the guide</a></div></div></section></main>${footer('home')}${tail(index)}`;
 fs.writeFileSync(path.join(OUT, 'index.html'), home);
-fs.writeFileSync(path.join(OUT, '404.html'), `${head({title: 'Page not found · IntentSutra AI', desc: 'Page not found', canon: `${SITE}/404.html`}).replace('href="assets/', 'href="/intentsutra-ai/assets/')}</head><body>${sprite}<main class="wrap narrow center" style="padding:5rem 0"><h1>Page not found</h1><p class="lead" style="margin-inline:auto">This page does not exist. Unlike a requirement, it has no revision history.</p><p class="cta center"><a class="btn primary" href="/intentsutra-ai/">Back to the home page</a></p></main>${consent('/intentsutra-ai/06-security-and-privacy.html#docs-site-analytics')}<script src="/intentsutra-ai/assets/site.js" defer></script></body></html>`);
+fs.writeFileSync(path.join(OUT, '404.html'), `${head({title: 'Page not found · IntentSutra AI', desc: 'Page not found', canon: `${SITE}/404.html`}).replace('href="assets/', 'href="/intentsutra-ai/assets/')}</head><body>${sprite}<main class="wrap narrow center" style="padding:5rem 0"><h1>Page not found</h1><p class="lead" style="margin-inline:auto">This page does not exist. Unlike a requirement, it has no revision history.</p><p class="cta center"><a class="btn primary" href="/intentsutra-ai/">Back to the home page</a></p><p class="cta center"><a href="/intentsutra-ai/benchmarks.html">Benchmarks</a> · <a href="/intentsutra-ai/compare.html">Compare</a> · <a href="/intentsutra-ai/architecture.html">Architecture</a> · <a href="/intentsutra-ai/faq.html">FAQ</a> · <a href="/intentsutra-ai/trust.html">Trust</a></p></main>${consent('/intentsutra-ai/06-security-and-privacy.html#docs-site-analytics')}<script src="/intentsutra-ai/assets/site.js" defer></script></body></html>`);
 const faqLd = JSON.stringify({'@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqAll.map(q => ({'@type': 'Question', name: q.question, acceptedAnswer: {'@type': 'Answer', text: q.short}}))});
 const TAGS = {basics: 'Start', offline: 'Stays on your computer', using: 'Day to day', reports: 'Reports', security: 'Trust', intel: 'Intel bundle', ides: 'Editors', brand: 'Brand', planned: 'Not in this release', limits: 'Limits', troubleshooting: 'When a check fails', trust: 'Offline trust', privacy: 'Docs site'};
 const faqGroups = [];
@@ -266,11 +271,20 @@ self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE).then(
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(keys){return Promise.all(keys.filter(function(k){return k!==CACHE;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
 self.addEventListener('fetch',function(e){var u=new URL(e.request.url);if(u.origin!==location.origin||e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(function(r){var copy=r.clone();caches.open(CACHE).then(function(c){c.put(e.request,copy);});return r;}).catch(function(){return caches.match(e.request);}));});
 `);
-fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', ...pages.map(p => p.slug + '.html'), 'faq.html', 'brand.html', 'playground.html', 'samples/audit/audit-report.html', 'samples/audit-forged/audit-report.html'].map(u => `<url><loc>${SITE}/${u}</loc></url>`).join('')}</urlset>\n`);
+fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', ...pages.map(p => p.slug + '.html'), 'faq.html', 'brand.html', 'playground.html', 'benchmarks.html', 'compare.html', 'architecture.html', 'trust.html', 'changelog.html', 'roadmap.html', 'status.html', 'samples/audit/audit-report.html', 'samples/audit-forged/audit-report.html'].map(u => `<url><loc>${SITE}/${u}</loc></url>`).join('')}</urlset>\n`);
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 fs.copyFileSync(path.join(PROJECT, 'llms.txt'), path.join(OUT, 'llms.txt'));
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 fs.mkdirSync(path.join(HERE, 'md-rendered'), {recursive: true});
 for (const p of pages) fs.writeFileSync(path.join(HERE, 'md-rendered', p.slug + '.md'), p.raw);
 fs.writeFileSync(path.join(HERE, 'README.md'), `# IntentSutra AI — documents\n\nDocumentation website and Markdown set for **IntentSutra AI ${V}**.\n\n- Website source: \`md/\` (Markdown) built by \`build.mjs\` into \`html/\` (Auto, Light, Dark, Mix)\n- Rendered Markdown with real numbers: \`md-rendered/\`\n- Proof copied beside the pages: \`html/test-results/\`, \`html/samples/\`\n- Rebuild: \`npm run proof && npm run docs:build\`\n\nLive: ${SITE}/ · Repository: ${GH}\n`);
+for (const script of ['scripts/render-architecture.mjs', 'scripts/gen-benchmarks.mjs', 'scripts/build-compare.mjs', 'scripts/gen-aeo.mjs', 'scripts/build-flows.mjs', 'scripts/gen-gaps-page.mjs', 'scripts/gen-site-pages.mjs', 'scripts/gen-aieo.mjs', 'scripts/gen-seo.mjs']) {
+  const ran = spawnSync(process.execPath, [path.join(PROJECT, script)], {cwd: PROJECT, encoding: 'utf8', env: process.env});
+  if (ran.status !== 0) throw new Error(`${script} failed: ${ran.stderr || ran.stdout}`);
+}
+{
+  const ran = spawnSync(process.execPath, [path.join(PROJECT, 'scripts/gen-site-pages.mjs'), '--index-only'], {cwd: PROJECT, encoding: 'utf8', env: process.env});
+  if (ran.status !== 0) throw new Error(`search index failed: ${ran.stderr || ran.stdout}`);
+}
+endDocsBuild(PROJECT);
 console.log(`built ${pages.length} pages + home + 404`);

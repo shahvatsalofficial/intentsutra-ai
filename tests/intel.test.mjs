@@ -2,16 +2,16 @@
 // Copyright 2026 Vatsal Shah
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
+if (!process.env.INTENTSUTRA_TEST_DATE) process.env.INTENTSUTRA_TEST_DATE = '2026-12-29T00:00:00.000Z';
 import {fileURLToPath} from 'node:url';
 import {temp, fixture, withReq, req} from './helpers.mjs';
 import {generateSigningKey} from '../packages/core/assurance.mjs';
 import {runAudit} from '../packages/core/assurance.mjs';
 import {link} from '../packages/core/registry.mjs';
-import {applyDelta, bundleStatus, freshness, loadInstalled, signBundle, storeBundle, MAX_BUNDLE_BYTES} from '../packages/core/intel/bundle.mjs';
+import {applyDelta, bundleStatus, clockMs, freshness, loadInstalled, signBundle, storeBundle, MAX_BUNDLE_BYTES} from '../packages/core/intel/bundle.mjs';
 import {matchPackage, packageHints} from '../packages/core/intel/match.mjs';
 import {parseDeps} from '../packages/core/intel/lockfiles.mjs';
 import {matchEol, toIcs} from '../packages/core/intel/inventory.mjs';
@@ -45,6 +45,7 @@ test('signed bundle verifies offline and rejects tamper, downgrade, key change a
     assert.equal(loaded.bundle.sequence, 3);
     assert.equal(freshness(loaded.bundle, Date.parse('2026-12-29T00:00:00.000Z')).stale, false);
     assert.equal(bundleStatus(t.path, Date.parse('2027-01-06T00:00:00.000Z')).stale, true);
+    assert.equal(clockMs(), Date.parse('2026-12-29T00:00:00.000Z'));
     const part = path.join(t.path, '.intentsutra/intel/part-000003.json');
     const original = fs.readFileSync(part, 'utf8');
     fs.writeFileSync(part, original.replace('"sequence": 3', '"sequence": 9'));

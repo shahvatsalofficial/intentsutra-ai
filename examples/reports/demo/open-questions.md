@@ -5,6 +5,7 @@ Unanswered questions are not approved requirements.
 ## REQ-TEAM-001 (revision 1)
 - **authorization:** Who can invite whom, assign which roles, revoke invitations, and prevent privilege escalation?
 - **delivery:** What happens when an invitation expires, is duplicated, is rejected, or delivery fails?
+- **auth:** What session, lockout and recovery rules apply, and which actors stay signed out?
 
 ## REQ-TEAM-002 (revision 1)
 - **authorization:** Who can invite whom, assign which roles, revoke invitations, and prevent privilege escalation?

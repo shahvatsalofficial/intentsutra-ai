@@ -66,7 +66,14 @@ export function assertBundleShape(bundle) {
   }
 }
 
-export function freshness(bundle, nowMs = Date.now()) {
+export function clockMs() {
+  const raw = process.env.INTENTSUTRA_TEST_DATE;
+  if (!raw) return Date.now();
+  const n = Date.parse(raw);
+  return Number.isFinite(n) ? n : Date.now();
+}
+
+export function freshness(bundle, nowMs = clockMs()) {
   const at = Date.parse(bundle.generatedAt);
   const ageMs = nowMs - at;
   return {
@@ -162,7 +169,7 @@ export function storeBundle(workspace, doc, sig, trustedPem) {
   return loadInstalled(workspace);
 }
 
-export function bundleStatus(workspace, nowMs = Date.now()) {
+export function bundleStatus(workspace, nowMs = clockMs()) {
   const installed = loadInstalled(workspace);
   if (!installed) return {installed: false, evaluated: false, message: 'No intel bundle. This is not a clean result. Run intel-sync.'};
   const fresh = freshness(installed.bundle, nowMs);

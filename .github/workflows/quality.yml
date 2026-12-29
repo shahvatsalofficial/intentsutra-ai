@@ -4,18 +4,29 @@ on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
   schedule:
     - cron: "11 1 * * 1"
 
 permissions:
   contents: read
 
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   coverage:
     name: Tests with a coverage floor
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
+    env:
+      INTENTSUTRA_TEST_DATE: '2026-12-29T00:00:00.000Z'
+      INTENTSUTRA_TEST_SEED: '20261122'
     steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -23,13 +34,16 @@ jobs:
         with:
           node-version: '24'
       # Floors sit a few points under the measured values; raise them as coverage grows.
-      - run: node --test --experimental-test-coverage --test-coverage-include="packages/**" --test-coverage-lines=90 --test-coverage-branches=80 --test-coverage-functions=90 tests/*.test.mjs
+      - run: node --test --test-concurrency=1 --experimental-test-coverage --test-coverage-include="packages/**" --test-coverage-lines=90 --test-coverage-branches=80 --test-coverage-functions=90 tests/*.test.mjs
 
   docs:
     name: Committed docs site matches its sources
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -37,6 +51,29 @@ jobs:
         with:
           node-version: '24'
       - run: node documents/build.mjs
+      - run: node scripts/gen-benchmarks.mjs
+      - run: node scripts/build-compare.mjs
+      - run: node scripts/gen-aeo.mjs
+      - run: node scripts/build-flows.mjs
+      - run: node scripts/gen-gaps-page.mjs
+      - run: node scripts/gen-site-pages.mjs
+      - run: node scripts/gen-aieo.mjs
+      - run: node scripts/gen-seo.mjs
+      - run: node scripts/check-pages.mjs --skip-build
+      - run: node scripts/render-architecture.mjs
+      - run: node scripts/gen-site-pages.mjs --index-only
+      - run: node scripts/check-architecture.mjs
+      - run: node scripts/check-aeo.mjs
+      - run: node scripts/check-aieo.mjs
+      - run: node scripts/check-seo.mjs
+      - run: node scripts/check-readme.mjs
+      - run: node scripts/check-repo-metadata.mjs
+      - run: node scripts/apply-repo-metadata.mjs
+      - run: node scripts/check-release-notes.mjs --fixture
+      - run: node scripts/check-launch.mjs
+      - run: npm run demo
+      - run: npm run doctor
+      - run: node scripts/check-site-pack.mjs
       - name: Fail if the build changed any committed file
         run: |
           git status --porcelain documents
@@ -45,8 +82,14 @@ jobs:
   proof:
     name: Reproduce the proof pack (tests, fuzzing, forged-record audit)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
+    env:
+      INTENTSUTRA_TEST_DATE: '2026-12-29T00:00:00.000Z'
+      INTENTSUTRA_TEST_SEED: '20261122'
     steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -66,6 +109,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false

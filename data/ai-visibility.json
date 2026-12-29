@@ -1,0 +1,126 @@
+{
+  "updated": "2026-12-15",
+  "source": "local FAQ scoring only",
+  "rows": [
+    {
+      "q": "What is IntentSutra?",
+      "score": 1,
+      "hit": 2,
+      "words": 2
+    },
+    {
+      "q": "Is it free?",
+      "score": 1,
+      "hit": 1,
+      "words": 1
+    },
+    {
+      "q": "Does it work offline?",
+      "score": 1,
+      "hit": 3,
+      "words": 3
+    },
+    {
+      "q": "Does it send my code or data anywhere?",
+      "score": 1,
+      "hit": 5,
+      "words": 5
+    },
+    {
+      "q": "How is it different from the closest rivals?",
+      "score": 1,
+      "hit": 4,
+      "words": 4
+    },
+    {
+      "q": "How do I install it?",
+      "score": 1,
+      "hit": 1,
+      "words": 1
+    },
+    {
+      "q": "What does it not do?",
+      "score": 1,
+      "hit": 2,
+      "words": 2
+    },
+    {
+      "q": "Who can approve a requirement?",
+      "score": 1,
+      "hit": 2,
+      "words": 2
+    },
+    {
+      "q": "What is stale evidence?",
+      "score": 1,
+      "hit": 3,
+      "words": 3
+    },
+    {
+      "q": "What does an audit PASS mean?",
+      "score": 1,
+      "hit": 5,
+      "words": 5
+    },
+    {
+      "q": "Does it run my tests?",
+      "score": 1,
+      "hit": 2,
+      "words": 2
+    },
+    {
+      "q": "Where is a rival better?",
+      "score": 1,
+      "hit": 3,
+      "words": 3
+    },
+    {
+      "q": "Which Node.js version do I need?",
+      "score": 1,
+      "hit": 4,
+      "words": 4
+    },
+    {
+      "q": "How do I check a report offline?",
+      "score": 1,
+      "hit": 3,
+      "words": 3
+    },
+    {
+      "q": "What are the honest limits?",
+      "score": 1,
+      "hit": 3,
+      "words": 3
+    },
+    {
+      "q": "Does it need an API key?",
+      "score": 1,
+      "hit": 3,
+      "words": 3
+    },
+    {
+      "q": "Does it need the internet?",
+      "score": 1,
+      "hit": 3,
+      "words": 3
+    },
+    {
+      "q": "Can a requirement be marked complete?",
+      "score": 1,
+      "hit": 3,
+      "words": 3
+    },
+    {
+      "q": "Is an audit PASS a certificate?",
+      "score": 1,
+      "hit": 3,
+      "words": 3
+    },
+    {
+      "q": "Where is my data?",
+      "score": 1,
+      "hit": 2,
+      "words": 2
+    }
+  ]
+}

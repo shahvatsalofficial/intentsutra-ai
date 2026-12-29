@@ -1,0 +1,3 @@
+1. pull request
+2. ci-gate
+3. merge

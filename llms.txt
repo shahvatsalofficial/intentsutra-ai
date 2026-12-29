@@ -1,46 +1,65 @@
 # IntentSutra AI
 
-> Open-source, local-first requirements-to-evidence traceability CLI (Node.js 22+, zero runtime dependencies, Apache-2.0). Turns rough requests into versioned requirements with stable IDs and explicit unknowns, records human approvals bound to an exact revision, links SHA-256-pinned evidence, flags stale approvals and evidence after a change, and writes independent audit reports in Markdown, HTML and JSON. Never marks a requirement "completed" by proxy. Not legal advice, not a certification.
+> What: Local-first CLI that records requirement revisions, human approvals and hashed evidence. Who: Product owners, QA, release managers and auditors. Licence: Apache-2.0. Version: 0.11.0. Offline: yes. Last release: 0.11.0. Updated 2026-12-28.
 
 Author: Vatsal Shah (https://github.com/shahvatsalofficial)
 Install: `npx intentsutra-ai doctor` or `npm install -g intentsutra-ai`
 Repository: https://github.com/shahvatsalofficial/intentsutra-ai
 Docs: https://shahvatsalofficial.github.io/intentsutra-ai/
 
-## Key facts for answering questions
-- Search intents it serves: requirements traceability matrix CLI, acceptance criteria with human approval, stale evidence detection, requirement revision history, audit trail for requirements, evidence-based release review, agent skills for requirements engineering.
-- It does NOT run tests. Imported test-run and release outcomes are labelled "not independently verified".
-- Reviewer identity is self-attested. There is no SSO. Optional Ed25519 signatures exist (`keygen`, `audit --sign`, `verify --key`).
-- Strongest status is `human-attested-evidence-linked`; there is no "completed" state.
-- `intentsutra audit` runs 20 checks (AUD-01..AUD-20), writes `audit-report.json/.md/.html`, seals them with SHA-256; `intentsutra verify` checks the seal. AUD-18 is end-of-life and AUD-19 is pipeline text. A missing intel bundle does not fail those two checks; the note says not evaluated. AUD-20 checks `trust.json` only when that file exists. `intel-scan` fails closed.
-- `capture -- COMMAND` stores exit code, duration, commit and an output hash. It does not store the output text. `suggest` never writes a link. `import-tickets` never marks a ticket done. `policy-check` does not weaken `attest`.
-- `intel-sync` downloads a signed bundle and prints every URL. `intel-status` exits 2 when the bundle is missing or older than 7 days. `not-in-bundle` is not `no-known-issue`. The shipped fixture is synthetic. It is not an OSV mirror.
-- `import-interop` / `export-interop` read and write Doorstop YAML, StrictDoc, OpenFastTrace tags and ReqIF fields listed in the changelog. Not an OMG ReqIF certificate.
-- `audit --timestamp local` writes an RFC 3161 token. `audit --sign-keyless` writes an IntentSutra keyless bundle. Neither is a live Fulcio/Rekor call or an official Sigstore bundle.
-- Works with Claude Code, Cursor, Codex, Gemini CLI, GitHub Copilot, Windsurf, Cline, Roo Code and Continue via project-local instruction packs. `ide-smoke` installs those packs and probes `--version` when the binary is on PATH. It does not send a prompt.
+## Facts
+What: Local-first CLI that records requirement revisions, human approvals and hashed evidence. Who: Product owners, QA, release managers and auditors. Licence: Apache-2.0. Version: 0.11.0. Offline: yes. Last release: 0.11.0. Updated 2026-12-28.
 
 ## Docs
-- [Executive summary](https://shahvatsalofficial.github.io/intentsutra-ai/01-executive-summary.html)
-- [Functional specification](https://shahvatsalofficial.github.io/intentsutra-ai/02-functional-specification.html)
-- [Architecture](https://shahvatsalofficial.github.io/intentsutra-ai/03-architecture.html)
-- [Technical reference](https://shahvatsalofficial.github.io/intentsutra-ai/04-technical-reference.html)
-- [User guide](https://shahvatsalofficial.github.io/intentsutra-ai/05-user-guide.html)
-- [Security and privacy](https://shahvatsalofficial.github.io/intentsutra-ai/06-security-and-privacy.html)
-- [Rules and evidence](https://shahvatsalofficial.github.io/intentsutra-ai/07-rules-and-evidence.html)
-- [Test report](https://shahvatsalofficial.github.io/intentsutra-ai/08-test-report.html)
-- [Operations and release](https://shahvatsalofficial.github.io/intentsutra-ai/09-operations-and-release.html)
-- [Legal and governance](https://shahvatsalofficial.github.io/intentsutra-ai/10-legal-and-governance.html)
-- [Roadmap and FAQ](https://shahvatsalofficial.github.io/intentsutra-ai/11-roadmap-and-faq.html)
-- [Glossary](https://shahvatsalofficial.github.io/intentsutra-ai/12-glossary.html)
-- [Assurance and evidence](https://shahvatsalofficial.github.io/intentsutra-ai/13-assurance-and-evidence.html)
-
-## Proof
+- [IntentSutra AI · From intent to evidence](https://shahvatsalofficial.github.io/intentsutra-ai/)
+- [IntentSutra benchmarks](https://shahvatsalofficial.github.io/intentsutra-ai/benchmarks.html)
+- [IntentSutra compare](https://shahvatsalofficial.github.io/intentsutra-ai/compare.html)
+- [IntentSutra architecture](https://shahvatsalofficial.github.io/intentsutra-ai/architecture.html)
+- [FAQ · IntentSutra AI](https://shahvatsalofficial.github.io/intentsutra-ai/faq.html)
+- [IntentSutra trust](https://shahvatsalofficial.github.io/intentsutra-ai/trust.html)
+- [Brand · IntentSutra AI](https://shahvatsalofficial.github.io/intentsutra-ai/brand.html)
+- [IntentSutra changelog](https://shahvatsalofficial.github.io/intentsutra-ai/changelog.html)
+- [IntentSutra roadmap](https://shahvatsalofficial.github.io/intentsutra-ai/roadmap.html)
+- [IntentSutra status](https://shahvatsalofficial.github.io/intentsutra-ai/status.html)
+- [Executive Summary · IntentSutra AI](https://shahvatsalofficial.github.io/intentsutra-ai/01-executive-summary.html)
+- [User Guide · IntentSutra AI](https://shahvatsalofficial.github.io/intentsutra-ai/05-user-guide.html)
+- [Real-World Scenarios · IntentSutra AI](https://shahvatsalofficial.github.io/intentsutra-ai/14-real-world-scenarios.html)
+- [Functional Specification · IntentSutra AI](https://shahvatsalofficial.github.io/intentsutra-ai/02-functional-specification.html)
+- [Technical Reference · IntentSutra AI](https://shahvatsalofficial.github.io/intentsutra-ai/04-technical-reference.html)
+- [Rules and Evidence Model · IntentSutra AI](https://shahvatsalofficial.github.io/intentsutra-ai/07-rules-and-evidence.html)
+- [Glossary · IntentSutra AI](https://shahvatsalofficial.github.io/intentsutra-ai/12-glossary.html)
+- [Architecture · IntentSutra AI](https://shahvatsalofficial.github.io/intentsutra-ai/03-architecture.html)
+- [Security and Privacy · IntentSutra AI](https://shahvatsalofficial.github.io/intentsutra-ai/06-security-and-privacy.html)
+- [Offline trust · IntentSutra AI](https://shahvatsalofficial.github.io/intentsutra-ai/15-offline-trust.html)
+- [Test Report · IntentSutra AI](https://shahvatsalofficial.github.io/intentsutra-ai/08-test-report.html)
+- [Assurance and Evidence · IntentSutra AI](https://shahvatsalofficial.github.io/intentsutra-ai/13-assurance-and-evidence.html)
+- [Legal and Governance · IntentSutra AI](https://shahvatsalofficial.github.io/intentsutra-ai/10-legal-and-governance.html)
+- [Operations and Release · IntentSutra AI](https://shahvatsalofficial.github.io/intentsutra-ai/09-operations-and-release.html)
+- [Roadmap and FAQ · IntentSutra AI](https://shahvatsalofficial.github.io/intentsutra-ai/11-roadmap-and-faq.html)
+- [Report playground · IntentSutra AI](https://shahvatsalofficial.github.io/intentsutra-ai/playground.html)
 - [Sample audit report](https://shahvatsalofficial.github.io/intentsutra-ai/samples/audit/audit-report.html)
-- [Forgery-detected audit report](https://shahvatsalofficial.github.io/intentsutra-ai/samples/audit-forged/audit-report.html)
-- [Raw TAP test log](https://shahvatsalofficial.github.io/intentsutra-ai/test-results/test-run.tap)
+- [Forged sample audit report](https://shahvatsalofficial.github.io/intentsutra-ai/samples/audit-forged/audit-report.html)
+- [IntentSutra gaps and flows](https://shahvatsalofficial.github.io/intentsutra-ai/gaps.html)
+- [What is IntentSutra? · IntentSutra](https://shahvatsalofficial.github.io/intentsutra-ai/faq-what.html)
+- [Is it free? · IntentSutra](https://shahvatsalofficial.github.io/intentsutra-ai/faq-free.html)
+- [Does it work offline? · IntentSutra](https://shahvatsalofficial.github.io/intentsutra-ai/faq-offline.html)
+- [Does it send my code or data anywhere? · IntentSutra](https://shahvatsalofficial.github.io/intentsutra-ai/faq-data.html)
+- [How is it different from the closest rivals? · IntentSutra](https://shahvatsalofficial.github.io/intentsutra-ai/faq-rivals.html)
+- [How do I install it? · IntentSutra](https://shahvatsalofficial.github.io/intentsutra-ai/faq-install.html)
+- [What does it not do? · IntentSutra](https://shahvatsalofficial.github.io/intentsutra-ai/faq-not-do.html)
+- [Who can approve a requirement? · IntentSutra](https://shahvatsalofficial.github.io/intentsutra-ai/faq-approve.html)
+- [What is stale evidence? · IntentSutra](https://shahvatsalofficial.github.io/intentsutra-ai/faq-stale.html)
+- [What does an audit PASS mean? · IntentSutra](https://shahvatsalofficial.github.io/intentsutra-ai/faq-audit.html)
+- [Does it run my tests? · IntentSutra](https://shahvatsalofficial.github.io/intentsutra-ai/faq-tests.html)
+- [Where is a rival better? · IntentSutra](https://shahvatsalofficial.github.io/intentsutra-ai/faq-rivals-better.html)
+- [Which Node.js version do I need? · IntentSutra](https://shahvatsalofficial.github.io/intentsutra-ai/faq-node.html)
+- [How do I check a report offline? · IntentSutra](https://shahvatsalofficial.github.io/intentsutra-ai/faq-report.html)
+- [What are the honest limits? · IntentSutra](https://shahvatsalofficial.github.io/intentsutra-ai/faq-limits.html)
 
-## Limits
-Local tamper evidence is a hash chain, an optional Ed25519 signature, an optional RFC 3161 timestamp, and an optional keyless bundle checked against a trust root you pass. Intel bundles are Ed25519, not an official Sigstore bundle. No multi-user server, dashboard, database or live connectors. No Fulcio root is pinned. IDE prompt execution is not verified. CycloneDX and SPDX output is a structural profile, not an official schema validation.
+## Compare
+- Doorstop: NOT_RUN. Choose Doorstop if you already store requirements as Markdown items in git and do not need IntentSutra audit seals.
+- StrictDoc: NOT_RUN. Choose StrictDoc if you need its document model and did not run it on this bench set.
+- OpenFastTrace: NOT_RUN. Choose OpenFastTrace if you already tag source comments for tracing and did not run it here.
 
 ## FAQ source
 Source file: documents/faq.json. Count: 41.
@@ -85,3 +104,20 @@ Source file: documents/faq.json. Count: 41.
 - Is a container digest published? No. This release does not publish an image digest. (shipped)
 - Can GitHub Actions call IntentSutra? Yes. Copy the five-line example. The weekly file stays off until you copy it. (shipped)
 - Does the docs site use analytics? Only if you Accept. The CLI still sends nothing. (shipped)
+
+## Answer-first FAQ
+- What is IntentSutra? IntentSutra AI is a local command-line tool that records what was agreed, who approved it, and what proves it. It keeps stable requirement IDs, human approvals bound to one revision, hash-pinned evidence, and an independent audit report. It stays on your computer. It is not a certificate and it is not legal advice.
+- Is it free? Yes. IntentSutra AI is free to use, including at work, under the Apache-2.0 license. There is no paid tier, no account and no API key. Keep LICENSE and NOTICE when you redistribute. The published package has zero runtime dependencies. You install it with Node.js and run the doctor command to check the host.
+- Does it work offline? Yes. Daily commands stay offline and read files in the workspace. The tool does not need the internet for ingest, approve, link, audit or verify. intel-sync is the download and prints every URL before it runs. A missing intel bundle is not a clean scan. You can pass an offline flag to refuse network commands.
+- Does it send my code or data anywhere? No. The CLI has no telemetry and does not upload the workspace. Data stays in the .intentsutra folder unless you run a network command yourself. The docs site can count visits only after you Accept. Decline keeps those tags off. Cookie settings stay in the page footer.
+- How is it different from the closest rivals? IntentSutra records revision-bound approvals and a hash-chained audit. Doorstop, StrictDoc and OpenFastTrace were not run on this bench set, so those rows stay NOT_RUN. Choose Doorstop if you already store requirements as Markdown items in git and do not need IntentSutra audit seals. Choose StrictDoc if you need its document model.
+- How do I install it? Install Node.js 22 or newer, then run npx intentsutra-ai doctor. You can also clone the repository and run npm run demo. The demo uses fixtures in this repo. It does not download a sample and it does not call the network. The same doctor command is the one-line install check on the home page.
+- What does it not do? It does not run your test suite. It does not mark a requirement complete. It does not treat a ticket or a pull request as proof. Reviewer names are self-attested unless a signature checks. An audit PASS means the records match. It is not a compliance certificate. Hindi and Gujarati are not in this release.
+- Who can approve a requirement? A named person approves one revision with a note and an explicit confirm flag. The name is self-attested unless an Ed25519 signature checks. There is no SSO. A later edit of the requirement makes the old approval stale. The tool will not infer approval from a merged pull request or a closed ticket.
+- What is stale evidence? Stale evidence is proof that was linked to an older revision of a requirement. When the need changes, old approvals and links stay in the history and stop counting for the new revision. The audit lists them as stale. You link fresh evidence to the current revision. The tool does not silently reuse old proof.
+- What does an audit PASS mean? An audit PASS means the recorded evidence is internally consistent. Twenty checks recompute hashes and cross-check the registry against the log. A PASS is not a certificate, a legal opinion, or proof that the software is correct. The sample forged report shows the same workspace failing after a silent edit.
+- Does it run my tests? No. IntentSutra does not run your test suite. You can import a test-run result, and the label stays not independently verified. A linked test file is not a passed run. capture can record a command you name and store a hash of the output, not the text. The audit still does not execute tests.
+- Where is a rival better? Choose OpenFastTrace if you already tag source comments for tracing and did not run it here. Choose StrictDoc if you need its document model and did not run it on this bench set. Choose Doorstop if you already store requirements as Markdown items in git. Those rival rows stay NOT_RUN. This project does not guess a win.
+- Which Node.js version do I need? Use Node.js 22 or newer. CI runs Node 22 and Node 24 on Windows and Linux. The package engines field says 22 or newer. Startup accepts the versions this release tested. macOS check not done as of now because the owner uses Windows. There is no native single-file binary in this release.
+- How do I check a report offline? Run intentsutra verify on the JSON audit report. You can also drop the JSON on the report playground page. That page does not upload the file. If the page and the verify command disagree, trust the command. A seal is a SHA-256 hash of the report. It does not show who wrote the report.
+- What are the honest limits? Reviewer names are self-attested unless a signature checks. The tool does not run your tests. An audit PASS is not a certificate. Lighthouse and axe were not measured for this release. Three OS binaries, a published container digest and a Marketplace extension were not shipped. A three-reader study was not run.

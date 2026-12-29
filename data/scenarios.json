@@ -1,0 +1,8 @@
+{
+  "scenarios": [
+    { "id": "doctor", "who": "New user", "problem": "Need to know if the host can run the CLI", "command": "doctor", "expect": "exit 0" },
+    { "id": "demo", "who": "Evaluator", "problem": "Need a first success without network", "command": "demo", "expect": "exit 0" },
+    { "id": "audit", "who": "Auditor", "problem": "Need a sealed report", "command": "audit", "expect": "JSON MD HTML" },
+    { "id": "verify", "who": "Reviewer", "problem": "Need to check a report offline", "command": "verify", "expect": "seal check" }
+  ]
+}

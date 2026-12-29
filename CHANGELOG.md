@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.11.0 — 2026-12-28
+### Added
+- **CI gate.** `ci-gate` is the one required check name. Windows and Linux, Node 22 and 24. macOS is out of the matrix. macOS check not done as of now (owner uses Windows).
+- **Security pack.** CodeQL, dependency review, OSV offline snapshot, secret scan, actionlint, zizmor, pinned actions, harden-runner, Scorecard, provenance, and SBOM.
+- **Docs and discovery.** Pages site map, architecture page, AEO FAQ, `llms.txt` / `llms-full.txt`, Pages SEO, repo SEO, launch kit, public bench, compare page, and website data pack (`gaps.json`, flows, scenarios).
+- **Policy files.** Ruleset and Dependabot automerge live in the repo. Live ruleset apply is an owner step after `ci-gate` is green on `main`.
+- **Docs rebuild.** Generated pages keep `rel=alternate`. The search index is written after the last HTML generator. Parallel docs tests take the docs lock.
+- **Scan cleanups.** HTML strip regexes, URL checks, unused imports, and checkout `persist-credentials: false` on the new scheduled workflows.
+
+### Limits
+Rival tools Doorstop, StrictDoc, OpenFastTrace, and ReqIF stay `NOT_RUN`. Lighthouse and axe were not measured. The weekly example still does not run in this repository. shahvatsal.com was not updated. No container digest, no three-OS binaries, and no Marketplace publish. Gold is not claimed.
+
 ## 0.10.1 — 2026-12-17
 ### Changed
 - **Action pins.** `actions/setup-node` is v7.2.0. `ossf/scorecard-action` is v2.6.0. `github/codeql-action` init, analyze, and upload-sarif are v4.39.6, the same commit on every step. `intel-watch` writes that setup-node pin. The copy-paste example uses `@v0.10.1`.

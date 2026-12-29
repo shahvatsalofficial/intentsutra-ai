@@ -1,0 +1,3 @@
+# How do I check a report offline? · IntentSutra
+
+How do I check a report offline? · IntentSutra Skip to content home benchmarks compare architecture faq trust brand changelog roadmap status Auto Light Dark Mix Theme Home · How do I check a report offline? · IntentSutra How do I check a report offline? Run intentsutra verify on the JSON audit report. You can also drop the JSON on the report playground page. That page does not upload the file. If the page and the verify command disagree, trust the command. A seal is a SHA-256 hash of the report. It does not show who wrote the report. Use a signature when you need a signer. Fact Value tamperDetectionRate 1 runtimeDependencies 0 Updated 2026-12-15. Source: docs/faq.json. FAQ · Compare · Benchmarks Home Bench Compare FAQ
