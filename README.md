@@ -21,7 +21,7 @@ Install: `npx intentsutra-ai doctor`
 
 ## Facts
 
-What: Local-first CLI that records requirement revisions, human approvals and hashed evidence. Who: Product owners, QA, release managers and auditors. Licence: Apache-2.0. Version: 0.11.1. Offline: yes. Last release: 0.11.1. Updated 2026-12-29.
+What: Local-first CLI that records requirement revisions, human approvals and hashed evidence. Who: Product owners, QA, release managers and auditors. Licence: Apache-2.0. Version: 0.11.2. Offline: yes. Last release: 0.11.2. Updated 2026-12-29.
 
 
 ## Pick a path
@@ -71,7 +71,7 @@ One reusable workflow. It reads the checkout. It does not phone home. Copy these
 ```yaml
 jobs:
   check:
-    uses: shahvatsalofficial/intentsutra-ai/.github/workflows/reusable-intentsutra.yml@v0.11.1
+    uses: shahvatsalofficial/intentsutra-ai/.github/workflows/reusable-intentsutra.yml@v0.11.2
     with:
       command: doctor
 ```
