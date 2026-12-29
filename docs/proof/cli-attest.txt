@@ -3,13 +3,13 @@ $ intentsutra attest --id REQ-TEAM-001 --revision 1 --reviewer Asha --note Evide
   "revision": 1,
   "reviewer": "Asha",
   "note": "Evidence reviewed by hand",
-  "time": "2026-12-29T16:12:35.752Z",
+  "time": "2026-12-29T17:16:26.154Z",
   "kind": "local-self-attested-review",
   "identityVerified": false,
   "n": 1
 }
 
 [stderr]
-workspace: /tmp/intsut-proof-3QDS7R
+workspace: /tmp/intsut-proof-NgMYqs
 
 [exit 0]

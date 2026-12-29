@@ -1,6 +1,6 @@
 # IntentSutra AI
 
-> What: Local-first CLI that records requirement revisions, human approvals and hashed evidence. Who: Product owners, QA, release managers and auditors. Licence: Apache-2.0. Version: 0.11.1. Offline: yes. Last release: 0.11.1. Updated 2026-12-29.
+> What: Local-first CLI that records requirement revisions, human approvals and hashed evidence. Who: Product owners, QA, release managers and auditors. Licence: Apache-2.0. Version: 0.11.2. Offline: yes. Last release: 0.11.2. Updated 2026-12-29.
 
 Author: Vatsal Shah (https://github.com/shahvatsalofficial)
 Install: `npx intentsutra-ai doctor` or `npm install -g intentsutra-ai`
@@ -8,7 +8,7 @@ Repository: https://github.com/shahvatsalofficial/intentsutra-ai
 Docs: https://shahvatsalofficial.github.io/intentsutra-ai/
 
 ## Facts
-What: Local-first CLI that records requirement revisions, human approvals and hashed evidence. Who: Product owners, QA, release managers and auditors. Licence: Apache-2.0. Version: 0.11.1. Offline: yes. Last release: 0.11.1. Updated 2026-12-29.
+What: Local-first CLI that records requirement revisions, human approvals and hashed evidence. Who: Product owners, QA, release managers and auditors. Licence: Apache-2.0. Version: 0.11.2. Offline: yes. Last release: 0.11.2. Updated 2026-12-29.
 
 ## Docs
 - [IntentSutra AI · From intent to evidence](https://shahvatsalofficial.github.io/intentsutra-ai/)

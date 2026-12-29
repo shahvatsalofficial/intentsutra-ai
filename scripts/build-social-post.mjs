@@ -293,7 +293,8 @@ figure img{width:100%;height:150px;object-fit:contain;background:var(--fog);bord
 figcaption{font-size:14px;margin-top:6px}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--magenta);outline-offset:2px}
 footer{padding:0 20px 32px;color:#6b5560;font-size:14px}
-@media (max-width:820px){.grid{grid-template-columns:1fr;gap:4px}#progress{margin-left:0}}`;
+#status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:820px){nav{position:static}.card{scroll-margin-top:12px}.grid{grid-template-columns:1fr;gap:4px}#progress{margin-left:0}}`;
 
 const SCRIPT = `const status = document.getElementById('status');
 async function copyText(text, node) {

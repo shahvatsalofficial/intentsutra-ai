@@ -7,6 +7,6 @@ $ intentsutra revise --id REQ-TEAM-001 --revision 1 --file v2.json
 }
 
 [stderr]
-workspace: /tmp/intsut-proof-3QDS7R
+workspace: /tmp/intsut-proof-NgMYqs
 
 [exit 0]

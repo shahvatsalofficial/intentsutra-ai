@@ -94,7 +94,7 @@ Tamper detection rate `1`. Runtime dependencies `0`. Reproduce with `npm run ben
 | detects edited audit entries | 1 | scripts/bench.mjs | 2026-12-15T00:00:00.000Z |
 | zero runtime dependencies | 0 | scripts/check-zero-deps.mjs | 2026-12-15T00:00:00.000Z |
 | Apache-2.0 | Apache-2.0 | LICENSE | 2026-12-15T00:00:00.000Z |
-| install size in bytes | 395487 | scripts/bench.mjs | 2026-12-15T00:00:00.000Z |
+| install size in bytes | 396024 | scripts/bench.mjs | 2026-12-15T00:00:00.000Z |
 
 | Rival | Status | Choose them if |
 |---|---|---|

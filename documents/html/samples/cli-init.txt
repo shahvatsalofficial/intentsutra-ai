@@ -1,12 +1,12 @@
 $ intentsutra init
 {
   "schemaVersion": "1.0",
-  "projectId": "intent-bebaa062a2",
-  "createdAt": "2026-12-29T16:12:35.058Z",
+  "projectId": "intent-8086d4cc48",
+  "createdAt": "2026-12-29T17:16:25.589Z",
   "requirements": []
 }
 
 [stderr]
-workspace: /tmp/intsut-proof-3QDS7R
+workspace: /tmp/intsut-proof-NgMYqs
 
 [exit 0]

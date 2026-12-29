@@ -6,9 +6,6 @@ What changed for me: Commands stay the same. The launch texts can now be turned 
 ### Added
 - **Social post page.** `scripts/build-social-post.mjs --out=<page.html>` builds an offline page from `docs/launch/` for Hacker News, Reddit, dev.to, LinkedIn, Product Hunt and the other listings.
 
-### Changed
-- **Reviewers.** `vatsalshah-ai` and `vatsalshah12` have accepted their repository invitations.
-
 ## 0.11.1 — 2026-12-29
 What changed for me: Commands stay the same. The repository is protected by live rulesets, safe Dependabot updates merge on their own, and the launch texts are ready to post.
 

@@ -1,7 +1,7 @@
 $ intentsutra ingest --file ../outside.json
 
 [stderr]
-workspace: /tmp/intsut-proof-3QDS7R
+workspace: /tmp/intsut-proof-NgMYqs
 IS-E020 PATH_ESCAPE: Path escapes approved workspace
   next: Use a path inside the workspace folder.
 
